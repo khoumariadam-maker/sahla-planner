@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+html,
+body {
+  background: #ffffff;
+  color: #0a0a0a;
+}
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line bg-paper p-4;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-50;
+  }
+  .btn-red {
+    @apply btn bg-brand hover:bg-red-700;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-paper px-3 py-2 text-sm font-medium text-ink transition hover:bg-mist;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm outline-none transition placeholder:text-muted focus:border-ink;
+  }
+  .label {
+    @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-muted;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold;
+  }
+  .h1 {
+    @apply text-2xl font-black tracking-tight sm:text-3xl;
+  }
+  .h2 {
+    @apply text-base font-bold;
+  }
+}
+
+/* rendered markdown */
+.md {
+  @apply text-[15px] leading-relaxed;
+}
+.md h1 { @apply mb-3 mt-5 text-2xl font-black; }
+.md h2 { @apply mb-2 mt-5 text-xl font-bold; }
+.md h3 { @apply mb-2 mt-4 text-lg font-bold; }
+.md h4 { @apply mb-1 mt-3 font-bold; }
+.md p { @apply my-2; }
+.md ul { @apply my-2 list-disc ps-6; }
+.md ol { @apply my-2 list-decimal ps-6; }
+.md li.task { @apply -ms-6 list-none; }
+.md blockquote { @apply my-3 border-s-4 border-brand bg-mist px-4 py-2 text-neutral-700; }
+.md code { @apply rounded bg-mist px-1 py-0.5 text-[13px]; }
+.md pre { @apply my-3 overflow-x-auto rounded-xl bg-ink p-4 text-[13px] text-white; }
+.md pre code { @apply bg-transparent p-0 text-white; }
+.md a { @apply font-medium text-brand underline; }
+.md hr { @apply my-5 border-line; }
+.md .md-table { @apply my-3 overflow-x-auto; }
+.md table { @apply w-full border-collapse text-sm; }
+.md th { @apply border border-line bg-mist px-2 py-1 text-start font-semibold; }
+.md td { @apply border border-line px-2 py-1 align-top; }
