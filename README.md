@@ -57,8 +57,7 @@ npm run dev                    # http://localhost:3000, data in .data/db.json
 - Every page, server action and API route checks the session or the MCP token itself (the middleware is only a redirect).
 - Login cookie: HMAC-signed, httpOnly, 30 days. Markdown is rendered with HTML escaped and safe links only.
 - Pages send `noindex` and `X-Frame-Options: DENY`.
-- **To do when online:** update Next.js to the latest 14.2.x patch (`npm i next@14 && npm run build`) and commit
-  the new `package-lock.json`. The first version was built offline from a cached 14.2.15.
+- Next.js is on 14.2.35 (latest 14.2 patch, December 2026). Keep it updated: `npm i next@14 && npm run build`.
 
 ## Structure
 
