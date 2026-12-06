@@ -65,11 +65,22 @@ async function fileOps() {
       return {};
     }
   };
+  // atomic: write a temp file, then rename over the real one (readers never see half a file)
   const write = async (db: FileDb) => {
     await fs.mkdir(path.dirname(file), { recursive: true });
-    await fs.writeFile(file, JSON.stringify(db, null, 2), "utf8");
+    const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
+    await fs.writeFile(tmp, JSON.stringify(db, null, 2), "utf8");
+    await fs.rename(tmp, file);
   };
   return { read, write };
+}
+
+// one write at a time (read-modify-write must not interleave between requests)
+let queue: Promise<unknown> = Promise.resolve();
+function serial<T>(op: () => Promise<T>): Promise<T> {
+  const next = queue.then(op, op);
+  queue = next.catch(() => undefined);
+  return next;
 }
 
 const fileStore: Store = {
@@ -81,21 +92,25 @@ const fileStore: Store = {
     const db = await (await fileOps()).read();
     return ((db[c] ?? {}) as Record<string, never>)[id] ?? null;
   },
-  async put(c, obj) {
-    const ops = await fileOps();
-    const db = await ops.read();
-    const coll = (db[c] ?? {}) as Record<string, unknown>;
-    coll[obj.id] = obj;
-    (db as Record<string, unknown>)[c] = coll;
-    await ops.write(db);
+  put(c, obj) {
+    return serial(async () => {
+      const ops = await fileOps();
+      const db = await ops.read();
+      const coll = (db[c] ?? {}) as Record<string, unknown>;
+      coll[obj.id] = obj;
+      (db as Record<string, unknown>)[c] = coll;
+      await ops.write(db);
+    });
   },
-  async del(c, id) {
-    const ops = await fileOps();
-    const db = await ops.read();
-    const coll = (db[c] ?? {}) as Record<string, unknown>;
-    delete coll[id];
-    (db as Record<string, unknown>)[c] = coll;
-    await ops.write(db);
+  del(c, id) {
+    return serial(async () => {
+      const ops = await fileOps();
+      const db = await ops.read();
+      const coll = (db[c] ?? {}) as Record<string, unknown>;
+      delete coll[id];
+      (db as Record<string, unknown>)[c] = coll;
+      await ops.write(db);
+    });
   },
 };
 

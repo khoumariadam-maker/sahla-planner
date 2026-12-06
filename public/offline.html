@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Offline · Sahla Planner</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0A0A0A; color: #fff; font-family: Inter, system-ui, sans-serif; }
+  .card { text-align: center; padding: 32px; }
+  img { width: 72px; height: 72px; border-radius: 18px; animation: pulse 1.8s ease-in-out infinite; }
+  h1 { font-size: 22px; margin: 18px 0 6px; font-weight: 900; }
+  p { color: rgba(255,255,255,.6); font-size: 14px; margin: 0 0 20px; }
+  button { background: #fff; color: #0A0A0A; border: 0; border-radius: 12px; padding: 10px 18px; font-weight: 700; font-size: 14px; }
+  @keyframes pulse { 50% { transform: scale(1.06); opacity: .8; } }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img src="/icons/icon-192.png" alt="" />
+    <h1>You’re offline</h1>
+    <p>Your planner needs the internet. It’ll be right here when you’re back.</p>
+    <button onclick="location.reload()">Try again</button>
+  </div>
+</body>
+</html>

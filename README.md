@@ -1,22 +1,31 @@
 # Sahla Planner
 
-Private planner for Sahla: **projects, tasks (board + list), plans & notes (markdown), daily log, metrics**,
-and a built-in **MCP endpoint** so Claude Code can read and update everything.
+A life planner with **Sahla first**: every task, project, note, habit, goal and metric belongs to an **area**
+(Sahla, Studies, Work, Sport & health, Personal: rename, recolour, reorder or add your own). Built-in **MCP endpoint**
+so Claude Code can read and update it.
 
-Next.js 14 (App Router) · Tailwind · Upstash Redis (REST, no SDK) · deployed on Vercel.
+Next.js 14 (App Router) · Tailwind · Framer Motion · Upstash Redis (REST, no SDK) · Vercel · installable on phones (PWA).
 
 ## What's inside
 
-- **Dashboard:** greeting, day streak, week progress ring, animated stats, Focus + Next up, 14-day activity
-  chart, status donut, project rings, log timeline, metric sparklines, **focus timer** (Pomodoro, logs sessions).
-- **Smart quick-add:** `Film bot flow #store !high @claude fri`. `#project`, `!high/!med/!low`,
-  `@me/@claude/@codex/@ag/@dev`, `today/tomorrow/mon…sun/+3d/2026-12-10/10/12`, with a live preview.
-- **Command palette:** `Ctrl/⌘ K` or `/`: jump to pages, projects, tasks, notes, or add a task.
-  Shortcuts: `N` new task, `G` then `D/T/P/N/L/M` to switch pages.
-- **Tasks:** one-click done (round checkbox), grouped by Overdue / Today / Next 7 days / Later / No date, filters.
-- **Projects:** progress rings, kanban board with **drag & drop** (status menu on phones).
-- **Plans & notes:** markdown with live split preview, `Ctrl/⌘ S` to save, RTL-aware for Darija.
-- **Log** timeline and **Metrics** with trend charts. Mobile: bottom tab bar. Respects "reduce motion".
+- **Areas:** switch area in the sidebar (or the chips on a phone); every page filters to it. Sahla is always first.
+- **Today:** everything due or in progress today, grouped by area (Sahla on top), habits, focus timer, week balance.
+- **Dashboard:** greeting, day streak, week ring, animated stats, **time balance vs your Sahla target**, Focus + Next up,
+  habits, goals, 14-day activity, status donut, project rings, log timeline, metric trends.
+- **Smart quick-add:** `Revise chapter 3 in:studies !high fri every:mon,thu` · `#project` `in:area` `!high/!med/!low`
+  `@me/@claude/@codex/@ag/@dev` `today/tomorrow/mon…sun/+3d/+2w/2026-12-10/10/12` `every:day|week|month|mon,wed,fri`.
+- **Recurring tasks:** completing one creates the next automatically.
+- **Habits:** daily or X times a week, one-tap check with confetti, streaks, best streak, last-7-days fixer,
+  20-week heatmap. "Sahla minimum" (1 Sahla task done) is checked automatically.
+- **Goals:** per area and period; progress from a metric (sum or latest), a project's tasks, or by hand (+/−),
+  with a pace marker (where you should be today) and on-track / behind status.
+- **Focus timer:** one timer for the whole app (floating pill on other pages), per area and task, saves sessions
+  automatically, feeds the time balance.
+- **Weekly review:** numbers by area, habits rate, Sahla time vs target, Sahla metrics, goals; wins / blocks / lessons;
+  top 3 per area for next week (optionally created as tasks); saved as a note.
+- **Settings:** your name, **Sahla target %** (slider), timer lengths, week start (Sunday default), areas manager.
+- **Also:** command palette (`Ctrl/⌘ K`, `/`, `N`, `G` then `Y/D/T/P/N/H/G/R/L/M/S`), drag-and-drop board,
+  markdown notes with live preview (`Ctrl/⌘ S`), log timeline, metric charts, page transitions, reduced-motion support.
 
 ## Deploy (one time, about 15 minutes)
 
@@ -40,8 +49,9 @@ claude mcp add --transport http --scope user sahla-planner https://<your-app>.ve
 ```
 The app's **Claude** page shows the exact URL. Then, in any Claude Code session: *"check my planner"*.
 
-Claude's tools: `get_overview`, `list_projects`, `save_project`, `list_tasks`, `get_task`, `create_task`,
-`update_task`, `list_docs`, `get_doc`, `save_doc`, `add_log`, `list_logs`, `list_metrics`, `add_metric`.
+Claude's tools: `get_today`, `get_overview`, `list_areas`, `list_habits`, `list_goals`, `list_projects`, `save_project`,
+`list_tasks`, `get_task`, `create_task`, `update_task`, `list_docs`, `get_doc`, `save_doc`, `add_log`, `list_logs`,
+`list_metrics`, `add_metric` (most accept `area`).
 Claude cannot delete anything; deletions are done in the app.
 
 ## Run locally
@@ -52,6 +62,11 @@ npm install
 npm run dev                    # http://localhost:3000, data in .data/db.json
 ```
 
+## Install on your phone
+
+Open the site in Chrome (Android) → menu → **Install app**, or Safari (iPhone) → Share → **Add to Home Screen**.
+It opens full screen on **Today**.
+
 ## Security notes
 
 - Every page, server action and API route checks the session or the MCP token itself (the middleware is only a redirect).
@@ -61,5 +76,5 @@ npm run dev                    # http://localhost:3000, data in .data/db.json
 
 ## Structure
 
-`lib/data.ts` (all logic) · `lib/store.ts` (Redis/local file) · `lib/mcp.ts` + `app/api/mcp/route.ts` (Claude) ·
-`lib/auth.ts`, `lib/session.ts`, `middleware.ts` (login) · `app/*` (pages) · `components/*` (UI).
+`lib/data.ts` (all logic) · `lib/quickadd.ts` · `lib/store.ts` (Redis/local file, atomic writes) · `lib/mcp.ts` + `app/api/mcp/route.ts` (Claude) ·
+`lib/auth.ts`, `lib/session.ts`, `middleware.ts` (login) · `app/(app)/*` (pages, shared layout) · `components/*` (UI, animations).

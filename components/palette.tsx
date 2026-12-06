@@ -2,31 +2,39 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowRight, Bot, ChartLine, CircleCheck, FileText, FolderKanban, LayoutDashboard, NotebookPen, Plus, Search, SquareCheckBig,
+  ArrowRight, Bot, CalendarCheck, ChartLine, CircleCheck, FileText, FolderKanban, Goal, LayoutDashboard, NotebookPen, Plus, Repeat, Search,
+  Settings, SquareCheckBig, Sunrise,
 } from "lucide-react";
 import { quickAddAction } from "@/app/actions";
 
 type Item = { kind: string; label: string; hint?: string; href?: string; icon: typeof Search; run?: () => void };
 
 const PAGES: Item[] = [
+  { kind: "Go to", label: "Today", href: "/today", icon: Sunrise, hint: "G Y" },
   { kind: "Go to", label: "Dashboard", href: "/", icon: LayoutDashboard, hint: "G D" },
   { kind: "Go to", label: "Tasks", href: "/tasks", icon: SquareCheckBig, hint: "G T" },
   { kind: "Go to", label: "Projects", href: "/projects", icon: FolderKanban, hint: "G P" },
   { kind: "Go to", label: "Plans & notes", href: "/docs", icon: FileText, hint: "G N" },
+  { kind: "Go to", label: "Habits", href: "/habits", icon: Repeat, hint: "G H" },
+  { kind: "Go to", label: "Goals", href: "/goals", icon: Goal, hint: "G G" },
+  { kind: "Go to", label: "Weekly review", href: "/review", icon: CalendarCheck, hint: "G R" },
   { kind: "Go to", label: "Daily log", href: "/log", icon: NotebookPen, hint: "G L" },
   { kind: "Go to", label: "Metrics", href: "/metrics", icon: ChartLine, hint: "G M" },
+  { kind: "Go to", label: "Settings", href: "/settings", icon: Settings, hint: "G S" },
   { kind: "Go to", label: "Connect Claude", href: "/connect", icon: Bot },
   { kind: "Create", label: "New plan / note", href: "/docs/new", icon: Plus },
 ];
-const SHORT: Record<string, string> = { d: "/", t: "/tasks", p: "/projects", n: "/docs", l: "/log", m: "/metrics" };
+const SHORT: Record<string, string> = { y: "/today", d: "/", t: "/tasks", p: "/projects", n: "/docs", h: "/habits", g: "/goals", r: "/review", l: "/log", m: "/metrics", s: "/settings" };
 
 export function CommandPalette({
-  projects, tasks, docs,
+  projects, tasks, docs, areaId,
 }: {
   projects: { id: string; name: string }[];
   tasks: { id: string; title: string }[];
   docs: { id: string; title: string }[];
+  areaId?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -51,8 +59,8 @@ export function CommandPalette({
         const qa = document.getElementById("quick-add-input");
         if (qa) { e.preventDefault(); qa.focus(); } else { e.preventDefault(); setOpen(true); }
       }
+      if (Date.now() - gPressed.current < 900 && SHORT[e.key]) { router.push(SHORT[e.key]); gPressed.current = 0; return; }
       if (e.key === "g") { gPressed.current = Date.now(); return; }
-      if (Date.now() - gPressed.current < 900 && SHORT[e.key]) { router.push(SHORT[e.key]); gPressed.current = 0; }
     };
     const onOpen = () => setOpen(true);
     window.addEventListener("keydown", onKey);
@@ -76,12 +84,12 @@ export function CommandPalette({
       // "add task" comes first only when nothing matches; otherwise it's the last option
       const add: Item = {
         kind: "Create", label: `Add task: “${q.trim()}”`, icon: Plus, hint: list.length ? "task" : "↵",
-        run: () => start(async () => { await quickAddAction(q.trim()); setOpen(false); router.refresh(); }),
+        run: () => start(async () => { await quickAddAction(q.trim(), { areaId }); setOpen(false); router.refresh(); }),
       };
       if (list.length) list.push(add); else list.unshift(add);
     }
     return list;
-  }, [q, projects, tasks, docs, router]);
+  }, [q, projects, tasks, docs, router, areaId]);
 
   useEffect(() => setSel(0), [q]);
 
@@ -92,10 +100,13 @@ export function CommandPalette({
     if (it.href) router.push(it.href);
   }
 
-  if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-ink/30 px-4 pt-[12vh] backdrop-blur-sm animate-fade-in" onMouseDown={() => setOpen(false)}>
-      <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-paper shadow-lift animate-scale-in" onMouseDown={(e) => e.stopPropagation()}>
+    <AnimatePresence>
+    {open && (
+    <motion.div className="fixed inset-0 z-50 flex items-start justify-center bg-ink/30 px-4 pt-[12vh] backdrop-blur-sm" onMouseDown={() => setOpen(false)}
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+      <motion.div className="w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-paper shadow-lift" onMouseDown={(e) => e.stopPropagation()}
+        initial={{ opacity: 0, scale: 0.95, y: -10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97, y: -6 }} transition={{ type: "spring", stiffness: 500, damping: 34 }}>
         <div className="flex items-center gap-3 border-b border-line px-4">
           <Search className="h-4 w-4 text-muted" />
           <input
@@ -119,12 +130,13 @@ export function CommandPalette({
               <button
                 onMouseEnter={() => setSel(i)}
                 onClick={() => choose(it)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm transition ${i === sel ? "bg-ink text-white" : "text-ink hover:bg-mist"}`}
+                className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm ${i === sel ? "text-white" : "text-ink"}`}
               >
-                <it.icon className={`h-4 w-4 shrink-0 ${i === sel ? "text-white" : "text-muted"}`} />
-                <span className="min-w-0 flex-1 truncate" dir="auto">{it.label}</span>
-                <span className={`text-[11px] ${i === sel ? "text-white/60" : "text-muted"}`}>{it.hint ?? it.kind}</span>
-                {i === sel && <ArrowRight className="h-3.5 w-3.5" />}
+                {i === sel && <motion.span layoutId="palette-sel" className="absolute inset-0 -z-0 rounded-xl bg-ink" transition={{ type: "spring", stiffness: 600, damping: 40 }} />}
+                <it.icon className={`relative h-4 w-4 shrink-0 ${i === sel ? "text-white" : "text-muted"}`} />
+                <span className="relative min-w-0 flex-1 truncate" dir="auto">{it.label}</span>
+                <span className={`relative text-[11px] ${i === sel ? "text-white/60" : "text-muted"}`}>{it.hint ?? it.kind}</span>
+                {i === sel && <ArrowRight className="relative h-3.5 w-3.5" />}
               </button>
             </li>
           ))}
@@ -134,10 +146,12 @@ export function CommandPalette({
           <span><span className="kbd">↑</span> <span className="kbd">↓</span> move</span>
           <span><span className="kbd">↵</span> open</span>
           <span><span className="kbd">N</span> new task</span>
-          <span className="hidden sm:inline"><span className="kbd">G</span> then <span className="kbd">T</span> tasks</span>
+          <span className="hidden sm:inline"><span className="kbd">G</span> then <span className="kbd">Y</span> today</span>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
+    )}
+    </AnimatePresence>
   );
 }
 

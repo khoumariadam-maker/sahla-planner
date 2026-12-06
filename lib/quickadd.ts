@@ -1,13 +1,15 @@
 import { addDays, today, weekday } from "./dates";
-import type { Assignee, Priority } from "./types";
+import type { Assignee, Priority, Repeat } from "./types";
 
 /**
- * Smart quick-add: "Film the bot flow #store !high @claude tomorrow"
- *   #project   (name, start of a word or no spaces: #store, #organic-content)
- *   !high !med !low  (also !h !m !l, !1 !2 !3)
- *   @me @claude @codex @ag @antigravity @dev
- *   today, tomorrow (tmr), mon…sun, +3d, 2026-12-10, 10/12 (day/month)
- * Anything else stays in the title. Pure function: used live in the browser (preview) and on the server.
+ * Smart quick-add: "Revise chapter 3 in:studies !high fri every:mon,thu"
+ *   #project            name or start of a word: #store, #organic
+ *   in:area             in:sahla, in:studies, in:sport…
+ *   !high !med !low     also !h !m !l, !1 !2 !3
+ *   @me @claude @codex @ag @dev
+ *   today, tomorrow (tmr), mon…sun, +3d, +2w, 2026-12-10, 10/12 (day/month)
+ *   every:day  every:week  every:month  every:mon,wed,fri
+ * Everything else stays in the title. Pure: runs live in the browser (preview) and on the server.
  */
 export interface Parsed {
   title: string;
@@ -15,16 +17,18 @@ export interface Parsed {
   assignee?: Assignee;
   projectId?: string;
   projectName?: string;
+  areaId?: string;
+  areaName?: string;
   due?: string;
+  repeat?: Repeat;
 }
+type Named = { id: string; name: string };
 
 const PRIO: Record<string, Priority> = { h: "high", high: "high", "1": "high", m: "medium", med: "medium", medium: "medium", "2": "medium", l: "low", low: "low", "3": "low" };
 const WHO: Record<string, Assignee> = { me: "owner", owner: "owner", claude: "claude", codex: "codex", ag: "antigravity", antigravity: "antigravity", dev: "dev" };
-const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-const DAY_ALIASES: Record<string, string> = {
-  sun: "sun", sunday: "sun", mon: "mon", monday: "mon", tue: "tue", tues: "tue", tuesday: "tue",
-  wed: "wed", weds: "wed", wednesday: "wed", thu: "thu", thur: "thu", thurs: "thu", thursday: "thu",
-  fri: "fri", friday: "fri", sat: "sat", saturday: "sat",
+const DAY_ALIASES: Record<string, number> = {
+  sun: 0, sunday: 0, mon: 1, monday: 1, tue: 2, tues: 2, tuesday: 2, wed: 3, weds: 3, wednesday: 3,
+  thu: 4, thur: 4, thurs: 4, thursday: 4, fri: 5, friday: 5, sat: 6, saturday: 6,
 };
 const slug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]+/gu, "");
 
@@ -32,9 +36,8 @@ function parseDate(tok: string): string | null {
   const t = tok.toLowerCase();
   if (t === "today" || t === "tdy") return today();
   if (t === "tomorrow" || t === "tmr" || t === "tmrw") return addDays(today(), 1);
-  const d = DAYS.indexOf(DAY_ALIASES[t] ?? "");
-  if (d >= 0) {
-    let n = (d - weekday(today()) + 7) % 7;
+  if (t in DAY_ALIASES) {
+    let n = (DAY_ALIASES[t] - weekday(today()) + 7) % 7;
     if (n === 0) n = 7; // "fri" on a Friday = next Friday
     return addDays(today(), n);
   }
@@ -53,37 +56,46 @@ function parseDate(tok: string): string | null {
   return null;
 }
 
-export function parseQuickAdd(text: string, projects: { id: string; name: string }[]): Parsed {
+function parseRepeat(spec: string): Repeat | null {
+  const s = spec.toLowerCase();
+  if (["day", "daily", "d"].includes(s)) return { freq: "daily" };
+  if (["week", "weekly", "w"].includes(s)) return { freq: "weekly" };
+  if (["month", "monthly", "m"].includes(s)) return { freq: "monthly" };
+  const days = s.split(",").map((x) => DAY_ALIASES[x.trim()]);
+  if (days.length && days.every((d) => d !== undefined)) return { freq: "weekly", days: Array.from(new Set(days)).sort() };
+  return null;
+}
+
+function match(list: Named[], q: string): Named | undefined {
+  const s = slug(q);
+  if (!s) return undefined;
+  return list.find((x) => slug(x.name) === s) ?? list.find((x) => slug(x.name).startsWith(s)) ??
+    list.find((x) => x.name.toLowerCase().split(/[\s&]+/).some((w) => slug(w).startsWith(s)));
+}
+
+export function parseQuickAdd(text: string, projects: Named[], areas: Named[] = []): Parsed {
   const out: Parsed = { title: "" };
   const keep: string[] = [];
   for (const tok of text.trim().split(/\s+/)) {
     if (!tok) continue;
-    if (tok.startsWith("!") && PRIO[tok.slice(1).toLowerCase()] && !out.priority) {
-      out.priority = PRIO[tok.slice(1).toLowerCase()];
-      continue;
+    const low = tok.toLowerCase();
+    if (low.startsWith("!") && PRIO[low.slice(1)] && !out.priority) { out.priority = PRIO[low.slice(1)]; continue; }
+    if (low.startsWith("@") && WHO[low.slice(1)] && !out.assignee) { out.assignee = WHO[low.slice(1)]; continue; }
+    if (low.startsWith("in:") && !out.areaId) {
+      const a = match(areas, tok.slice(3));
+      if (a) { out.areaId = a.id; out.areaName = a.name; continue; }
     }
-    if (tok.startsWith("@") && WHO[tok.slice(1).toLowerCase()] && !out.assignee) {
-      out.assignee = WHO[tok.slice(1).toLowerCase()];
-      continue;
+    if (low.startsWith("every:") && !out.repeat) {
+      const r = parseRepeat(tok.slice(6));
+      if (r) { out.repeat = r; continue; }
     }
     if (tok.startsWith("#") && tok.length > 1 && !out.projectId) {
-      const s = slug(tok.slice(1));
-      const p =
-        projects.find((x) => slug(x.name) === s) ??
-        projects.find((x) => slug(x.name).startsWith(s)) ??
-        projects.find((x) => x.name.toLowerCase().split(/\s+/).some((w) => slug(w).startsWith(s)));
-      if (p) {
-        out.projectId = p.id;
-        out.projectName = p.name;
-        continue;
-      }
+      const p = match(projects, tok.slice(1));
+      if (p) { out.projectId = p.id; out.projectName = p.name; continue; }
     }
     if (!out.due) {
       const d = parseDate(tok);
-      if (d) {
-        out.due = d;
-        continue;
-      }
+      if (d) { out.due = d; continue; }
     }
     keep.push(tok);
   }

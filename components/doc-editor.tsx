@@ -10,7 +10,7 @@ import type { Doc } from "@/lib/types";
 type View = "write" | "split" | "preview";
 
 /** Markdown editor with live preview and Ctrl/Cmd+S to save. */
-export function DocEditor({ doc, projects, projectId }: { doc?: Doc; projects: { id: string; name: string }[]; projectId?: string | null }) {
+export function DocEditor({ doc, projects, projectId, areas, areaId }: { doc?: Doc; projects: { id: string; name: string }[]; projectId?: string | null; areas: { id: string; name: string }[]; areaId?: string }) {
   const [body, setBody] = useState(doc?.body ?? "");
   const [view, setView] = useState<View>("split");
   const form = useRef<HTMLFormElement>(null);
@@ -35,6 +35,9 @@ export function DocEditor({ doc, projects, projectId }: { doc?: Doc; projects: {
       {doc && <input type="hidden" name="id" value={doc.id} />}
       <input name="title" defaultValue={doc?.title} required placeholder="Title" className="input border-0 px-0 text-2xl font-black shadow-none focus:ring-0" dir="auto" />
       <div className="flex flex-wrap items-center gap-2">
+        <select name="areaId" defaultValue={doc?.areaId ?? (areaId && areaId !== "all" ? areaId : areas[0]?.id)} className="input w-auto" aria-label="Area">
+          {areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+        </select>
         <select name="projectId" defaultValue={doc?.projectId ?? projectId ?? ""} className="input w-auto">
           <option value="">No project</option>
           {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
