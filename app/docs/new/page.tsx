@@ -9,8 +9,8 @@ export default async function NewDocPage({ searchParams }: { searchParams: { pro
   const projects = await listProjects();
   return (
     <Shell active="/docs">
-      <Link href="/docs" className="mb-3 inline-block text-sm font-medium text-muted hover:text-ink">← Plans & notes</Link>
-      <DocEditor projects={projects} projectId={searchParams.project ?? null} />
+      <Link href="/docs" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-muted transition hover:gap-1.5 hover:text-ink">← Plans & notes</Link>
+      <DocEditor projects={projects.map((p) => ({ id: p.id, name: p.name }))} projectId={searchParams.project ?? null} />
     </Shell>
   );
 }

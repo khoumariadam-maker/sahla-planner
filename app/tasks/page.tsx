@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { CalendarClock, CircleCheck, Search } from "lucide-react";
 import { requireAuth } from "@/lib/session";
 import { listProjects, listTasks } from "@/lib/data";
-import { Empty, Shell, TaskRow } from "@/components/ui";
-import { QuickTask } from "@/components/forms";
-import { ASSIGNEES, LABELS, TASK_STATUSES } from "@/lib/types";
+import { addDays, today } from "@/lib/dates";
+import { Empty, PageHeader, Shell, TaskRow } from "@/components/ui";
+import { QuickAdd } from "@/components/quick-add";
+import { ASSIGNEES, LABELS, TASK_STATUSES, type Task } from "@/lib/types";
 
 export default async function TasksPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
   await requireAuth();
@@ -13,46 +15,80 @@ export default async function TasksPage({ searchParams }: { searchParams: Record
     listTasks({ status: status || undefined, assignee: assignee || undefined, projectId: project || undefined, q: q || undefined }),
   ]);
   const pmap = new Map(projects.map((p) => [p.id, p]));
-  const here = `/tasks?${new URLSearchParams(Object.entries(searchParams).filter(([, v]) => v) as [string, string][]).toString()}`;
-  const open = tasks.filter((t) => t.status !== "done");
-  const done = tasks.filter((t) => t.status === "done");
+  const params = (extra: Record<string, string | undefined>) => {
+    const sp = new URLSearchParams(Object.entries({ ...searchParams, ...extra }).filter(([, v]) => v) as [string, string][]);
+    const s = sp.toString();
+    return s ? `/tasks?${s}` : "/tasks";
+  };
+  const here = params({});
+  const t = today(), week = addDays(t, 7);
+  const open = tasks.filter((x) => x.status !== "done");
+  const groups: { title: string; items: Task[]; red?: boolean }[] = [
+    { title: "Overdue", items: open.filter((x) => x.due && x.due < t), red: true },
+    { title: "Today", items: open.filter((x) => x.due === t) },
+    { title: "Next 7 days", items: open.filter((x) => x.due && x.due > t && x.due <= week) },
+    { title: "Later", items: open.filter((x) => x.due && x.due > week) },
+    { title: "No date", items: open.filter((x) => !x.due) },
+  ];
+  const done = tasks.filter((x) => x.status === "done").sort((a, b) => (b.doneAt ?? "").localeCompare(a.doneAt ?? ""));
+  const tabs = [{ v: undefined, l: "All" }, ...TASK_STATUSES.map((s) => ({ v: s, l: LABELS[s] }))];
+  let idx = 0;
 
   return (
     <Shell active="/tasks">
-      <h1 className="h1 mb-4">Tasks</h1>
-      <div className="card mb-4">
-        <QuickTask projects={projects} redirectTo={here} />
+      <PageHeader title="Tasks" sub={`${open.length} open · ${done.length} done`} />
+      <div className="mb-5"><QuickAdd projects={projects.map((p) => ({ id: p.id, name: p.name }))} /></div>
+
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <div className="flex gap-1 overflow-x-auto rounded-xl bg-mist p-1">
+          {tabs.map((tab) => (
+            <Link key={tab.l} href={params({ status: tab.v })}
+              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${status === tab.v || (!status && !tab.v) ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink"}`}>
+              {tab.l}
+            </Link>
+          ))}
+        </div>
+        <form method="get" className="flex flex-1 flex-wrap gap-2">
+          {status && <input type="hidden" name="status" value={status} />}
+          <div className="relative min-w-[160px] flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+            <input name="q" defaultValue={q} placeholder="Search tasks" className="input pl-9" />
+          </div>
+          <select name="assignee" defaultValue={assignee ?? ""} className="input w-auto" aria-label="Assignee">
+            <option value="">Anyone</option>
+            {ASSIGNEES.map((a) => <option key={a} value={a}>{LABELS[a]}</option>)}
+          </select>
+          <select name="project" defaultValue={project ?? ""} className="input w-auto" aria-label="Project">
+            <option value="">All projects</option>
+            <option value="none">No project</option>
+            {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+          <button className="btn-ghost">Apply</button>
+          {(q || assignee || project) && <Link href={params({ q: undefined, assignee: undefined, project: undefined })} className="btn-ghost">Clear</Link>}
+        </form>
       </div>
 
-      <form className="mb-4 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto_auto]" method="get">
-        <input name="q" defaultValue={q} placeholder="Search…" className="input" />
-        <select name="status" defaultValue={status ?? ""} className="input" aria-label="Status">
-          <option value="">Any status</option>
-          {TASK_STATUSES.map((s) => <option key={s} value={s}>{LABELS[s]}</option>)}
-        </select>
-        <select name="assignee" defaultValue={assignee ?? ""} className="input" aria-label="Assignee">
-          <option value="">Anyone</option>
-          {ASSIGNEES.map((a) => <option key={a} value={a}>{LABELS[a]}</option>)}
-        </select>
-        <select name="project" defaultValue={project ?? ""} className="input" aria-label="Project">
-          <option value="">All projects</option>
-          <option value="none">No project</option>
-          {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-        </select>
-        <div className="flex gap-2">
-          <button className="btn-ghost">Filter</button>
-          <Link href="/tasks" className="btn-ghost">Clear</Link>
+      {status !== "done" && (
+        <div className="space-y-4">
+          {groups.filter((g) => g.items.length).map((g) => (
+            <section key={g.title} className="card">
+              <h2 className={`h2 mb-1 ${g.red ? "text-brand" : ""}`}>
+                {g.red && <CalendarClock className="h-4 w-4" />} {g.title}
+                <span className="rounded-full bg-mist px-2 text-[11px] font-semibold text-muted">{g.items.length}</span>
+              </h2>
+              {g.items.map((x) => <TaskRow key={x.id} i={idx++} task={x} project={x.projectId ? pmap.get(x.projectId) : null} redirectTo={here} />)}
+            </section>
+          ))}
+          {!open.length && <div className="card"><Empty icon={CircleCheck}>No open tasks here. Add one above, or press N anywhere.</Empty></div>}
         </div>
-      </form>
+      )}
 
-      <section className="card mb-4">
-        <h2 className="h2 mb-1">Open ({open.length})</h2>
-        {open.length ? open.map((t) => <TaskRow key={t.id} task={t} project={t.projectId ? pmap.get(t.projectId) : null} redirectTo={here} />) : <Empty>No open tasks.</Empty>}
-      </section>
       {done.length > 0 && (
-        <details className="card">
-          <summary className="h2 cursor-pointer">Done ({done.length})</summary>
-          <div className="mt-2">{done.map((t) => <TaskRow key={t.id} task={t} project={t.projectId ? pmap.get(t.projectId) : null} redirectTo={here} />)}</div>
+        <details className="card mt-4" open={status === "done"}>
+          <summary className="h2 cursor-pointer select-none">
+            <CircleCheck className="h-4 w-4" /> Done <span className="rounded-full bg-mist px-2 text-[11px] font-semibold text-muted">{done.length}</span>
+          </summary>
+          <div className="mt-2">{done.map((x, i) => <TaskRow key={x.id} i={i} task={x} project={x.projectId ? pmap.get(x.projectId) : null} redirectTo={here} />)}</div>
         </details>
       )}
     </Shell>

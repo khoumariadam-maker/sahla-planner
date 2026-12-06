@@ -1,6 +1,8 @@
+import { NotebookPen, X } from "lucide-react";
 import { requireAuth } from "@/lib/session";
-import { listLogs, listProjects, today } from "@/lib/data";
-import { Empty, ProjectSelect, Shell } from "@/components/ui";
+import { listLogs, listProjects } from "@/lib/data";
+import { fmtDay, today } from "@/lib/dates";
+import { Empty, PageHeader, ProjectSelect, Shell } from "@/components/ui";
 import { ConfirmButton, SubmitButton } from "@/components/client";
 import { addLogAction, deleteLogAction } from "@/app/actions";
 import { LABELS } from "@/lib/types";
@@ -13,28 +15,29 @@ export default async function LogPage() {
 
   return (
     <Shell active="/log">
-      <h1 className="h1 mb-4">Daily log</h1>
-      <form action={addLogAction} className="card mb-6 grid gap-2 sm:grid-cols-[auto_1fr_auto_auto]">
+      <PageHeader title="Daily log" sub="What happened, what you did, what you learned" />
+      <form action={addLogAction} className="card mb-8 grid gap-2 sm:grid-cols-[auto_1fr_auto_auto]">
         <input type="hidden" name="redirect" value="/log" />
         <input type="date" name="date" defaultValue={today()} className="input" aria-label="Date" />
-        <input name="text" required placeholder="What happened? What did you do? What did you learn?" className="input" dir="auto" />
+        <input name="text" required placeholder="Write one line…" className="input" dir="auto" />
         <ProjectSelect projects={projects} />
         <SubmitButton>Add</SubmitButton>
       </form>
       {days.length ? (
-        <div className="space-y-4">
-          {days.map((d) => (
-            <section key={d} className="card">
-              <h2 className="h2 mb-2">{new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</h2>
-              <ul className="divide-y divide-line">
+        <div className="relative space-y-8 border-s-2 border-line ps-6">
+          {days.map((d, di) => (
+            <section key={d} className="relative animate-fade-up" style={{ animationDelay: `${Math.min(di, 10) * 50}ms` }}>
+              <span className={`absolute -start-[33px] top-0.5 flex h-4 w-4 items-center justify-center rounded-full ring-4 ring-[#fafafa] ${d === today() ? "bg-brand" : "bg-ink"}`} />
+              <h2 className="mb-2 text-sm font-bold">{d === today() ? "Today" : fmtDay(d, { weekday: "long", day: "numeric", month: "long" })}</h2>
+              <ul className="space-y-2">
                 {logs.filter((l) => l.date === d).map((l) => (
-                  <li key={l.id} className="flex items-start gap-3 py-2 text-sm">
-                    <span className="flex-1 whitespace-pre-wrap" dir="auto">{l.text}</span>
-                    {l.projectId && pmap.get(l.projectId) && <span className="chip bg-mist text-neutral-700">{pmap.get(l.projectId)!.name}</span>}
-                    <span className="chip bg-paper text-neutral-600 ring-1 ring-line">{LABELS[l.author]}</span>
-                    <form action={deleteLogAction}>
+                  <li key={l.id} className="card group flex items-start gap-3 py-3">
+                    <span className="flex-1 whitespace-pre-wrap text-sm" dir="auto">{l.text}</span>
+                    {l.projectId && pmap.get(l.projectId) && <span className="chip bg-mist text-neutral-700" dir="auto">{pmap.get(l.projectId)!.name}</span>}
+                    <span className={`chip ${l.author === "owner" ? "bg-paper text-neutral-600 ring-1 ring-line" : "bg-brand/10 text-brand"}`}>{LABELS[l.author]}</span>
+                    <form action={deleteLogAction} className="opacity-0 transition group-hover:opacity-100">
                       <input type="hidden" name="id" value={l.id} />
-                      <ConfirmButton message="Delete this entry?" className="text-xs text-muted hover:text-brand">✕</ConfirmButton>
+                      <ConfirmButton message="Delete this entry?" className="rounded-md p-0.5 text-muted hover:bg-mist hover:text-brand"><X className="h-3.5 w-3.5" /></ConfirmButton>
                     </form>
                   </li>
                 ))}
@@ -43,7 +46,7 @@ export default async function LogPage() {
           ))}
         </div>
       ) : (
-        <Empty>No entries yet. Write one line a day: it becomes your history.</Empty>
+        <div className="card"><Empty icon={NotebookPen}>No entries yet. One line a day becomes your history (the focus timer adds entries too).</Empty></div>
       )}
     </Shell>
   );

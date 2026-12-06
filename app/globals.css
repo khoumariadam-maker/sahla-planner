@@ -7,62 +7,112 @@
 }
 html,
 body {
-  background: #ffffff;
+  background: #fafafa;
   color: #0a0a0a;
 }
 body {
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: "cv11", "ss01";
+}
+::selection {
+  background: rgba(225, 6, 0, 0.15);
 }
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-line bg-paper p-4;
+    @apply rounded-2xl border border-line bg-paper p-4 shadow-soft;
+  }
+  .card-hover {
+    @apply transition duration-200 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-lift;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-neutral-800 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl bg-ink px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition duration-150 hover:bg-neutral-800 active:scale-[.97] disabled:opacity-50;
   }
   .btn-red {
-    @apply btn bg-brand hover:bg-red-700;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition duration-150 hover:bg-red-700 active:scale-[.97];
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-paper px-3 py-2 text-sm font-medium text-ink transition hover:bg-mist;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-line bg-paper px-3 py-2 text-sm font-medium text-ink transition duration-150 hover:border-neutral-300 hover:bg-mist active:scale-[.97];
   }
   .input {
-    @apply w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm outline-none transition placeholder:text-muted focus:border-ink;
+    @apply w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm outline-none transition duration-150 placeholder:text-neutral-400 focus:border-ink focus:ring-4 focus:ring-black/5;
   }
   .label {
-    @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-muted;
+    @apply mb-1 block text-[11px] font-semibold uppercase tracking-wider text-muted;
   }
   .chip {
-    @apply inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold;
   }
   .h1 {
-    @apply text-2xl font-black tracking-tight sm:text-3xl;
+    @apply text-2xl font-black tracking-tight sm:text-[2rem] sm:leading-tight;
   }
   .h2 {
-    @apply text-base font-bold;
+    @apply flex items-center gap-2 text-[15px] font-bold;
+  }
+  .kbd {
+    @apply inline-flex min-w-[1.4rem] items-center justify-center rounded-md border border-line bg-mist px-1 font-mono text-[10px] font-semibold text-muted;
+  }
+  .skeleton {
+    @apply animate-shimmer rounded-xl bg-[length:800px_100%];
+    background-image: linear-gradient(90deg, #f0f0f0 0px, #f8f8f8 120px, #f0f0f0 240px);
+  }
+}
+
+/* staggered entrance: style={{ "--i": n }} */
+.stagger > * {
+  animation: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+/* ring / donut fill: the arc animates from empty to its own dashoffset */
+.ring-arc {
+  animation: ring-fill 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes ring-fill {
+  from { stroke-dashoffset: var(--c); }
+}
+.bar-grow {
+  transform-origin: bottom;
+  transform-box: fill-box;
+  animation: grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+@keyframes grow {
+  from { transform: scaleY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
 /* rendered markdown */
-.md {
-  @apply text-[15px] leading-relaxed;
-}
-.md h1 { @apply mb-3 mt-5 text-2xl font-black; }
-.md h2 { @apply mb-2 mt-5 text-xl font-bold; }
-.md h3 { @apply mb-2 mt-4 text-lg font-bold; }
-.md h4 { @apply mb-1 mt-3 font-bold; }
-.md p { @apply my-2; }
+.md { @apply text-[15px] leading-relaxed text-neutral-800; }
+.md h1 { @apply mb-3 mt-6 text-2xl font-black text-ink; }
+.md h2 { @apply mb-2 mt-6 text-xl font-bold text-ink; }
+.md h3 { @apply mb-2 mt-5 text-lg font-bold text-ink; }
+.md h4 { @apply mb-1 mt-4 font-bold text-ink; }
+.md p { @apply my-2.5; }
 .md ul { @apply my-2 list-disc ps-6; }
 .md ol { @apply my-2 list-decimal ps-6; }
+.md li { @apply my-0.5; }
 .md li.task { @apply -ms-6 list-none; }
-.md blockquote { @apply my-3 border-s-4 border-brand bg-mist px-4 py-2 text-neutral-700; }
-.md code { @apply rounded bg-mist px-1 py-0.5 text-[13px]; }
-.md pre { @apply my-3 overflow-x-auto rounded-xl bg-ink p-4 text-[13px] text-white; }
+.md li.task input { @apply me-1.5 accent-[#0A0A0A]; }
+.md blockquote { @apply my-4 rounded-e-xl border-s-4 border-brand bg-mist px-4 py-2.5 text-neutral-700; }
+.md code { @apply rounded-md bg-mist px-1.5 py-0.5 text-[13px]; }
+.md pre { @apply my-4 overflow-x-auto rounded-xl bg-ink p-4 text-[13px] text-white; }
 .md pre code { @apply bg-transparent p-0 text-white; }
-.md a { @apply font-medium text-brand underline; }
-.md hr { @apply my-5 border-line; }
-.md .md-table { @apply my-3 overflow-x-auto; }
+.md a { @apply font-medium text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand; }
+.md hr { @apply my-6 border-line; }
+.md .md-table { @apply my-4 overflow-x-auto rounded-xl border border-line; }
 .md table { @apply w-full border-collapse text-sm; }
-.md th { @apply border border-line bg-mist px-2 py-1 text-start font-semibold; }
-.md td { @apply border border-line px-2 py-1 align-top; }
+.md th { @apply border-b border-line bg-mist px-3 py-2 text-start font-semibold; }
+.md td { @apply border-b border-line px-3 py-2 align-top; }
+.md tr:last-child td { @apply border-b-0; }

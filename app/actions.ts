@@ -6,8 +6,10 @@ import { redirect } from "next/navigation";
 import { SESSION_COOKIE, checkPassword, createSessionValue } from "@/lib/auth";
 import { requireAuth } from "@/lib/session";
 import {
-  addLog, addMetric, deleteDoc, deleteLog, deleteMetric, deleteProject, deleteTask, saveDoc, saveProject, saveTask,
+  addLog, addMetric, deleteDoc, deleteLog, deleteMetric, deleteProject, deleteTask, listProjects, saveDoc, saveProject, saveTask,
 } from "@/lib/data";
+import { parseQuickAdd } from "@/lib/quickadd";
+import { TASK_STATUSES, type TaskStatus } from "@/lib/types";
 
 const f = (fd: FormData, k: string) => {
   const v = fd.get(k);
@@ -72,6 +74,41 @@ export async function saveTaskAction(fd: FormData) {
 export async function setTaskStatusAction(fd: FormData) {
   await requireAuth();
   await saveTask({ id: f(fd, "id")!, status: f(fd, "status") as never });
+  refresh();
+}
+/** Smart quick-add (called from the client): "Film bot flow #store !high @claude tomorrow". */
+export async function quickAddAction(text: string, defaults: { projectId?: string } = {}): Promise<{ ok: boolean; error?: string }> {
+  await requireAuth();
+  try {
+    const p = parseQuickAdd(text, await listProjects());
+    if (!p.title) return { ok: false, error: "Write what to do" };
+    await saveTask({
+      title: p.title, priority: p.priority, assignee: p.assignee, due: p.due ?? undefined,
+      projectId: p.projectId ?? defaults.projectId ?? null,
+    });
+    refresh();
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+}
+/** One-click complete / reopen (called from the client). */
+export async function toggleDoneAction(id: string, done: boolean) {
+  await requireAuth();
+  await saveTask({ id, status: done ? "done" : "todo" });
+  refresh();
+}
+/** Drag-and-drop on the board (called from the client). */
+export async function moveTaskAction(id: string, status: TaskStatus) {
+  await requireAuth();
+  if (!(TASK_STATUSES as readonly string[]).includes(status)) return;
+  await saveTask({ id, status });
+  refresh();
+}
+/** Focus timer: log a finished session. */
+export async function logFocusAction(text: string) {
+  await requireAuth();
+  await addLog({ text, author: "owner" });
   refresh();
 }
 export async function deleteTaskAction(fd: FormData) {

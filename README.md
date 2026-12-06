@@ -5,6 +5,19 @@ and a built-in **MCP endpoint** so Claude Code can read and update everything.
 
 Next.js 14 (App Router) · Tailwind · Upstash Redis (REST, no SDK) · deployed on Vercel.
 
+## What's inside
+
+- **Dashboard:** greeting, day streak, week progress ring, animated stats, Focus + Next up, 14-day activity
+  chart, status donut, project rings, log timeline, metric sparklines, **focus timer** (Pomodoro, logs sessions).
+- **Smart quick-add:** `Film bot flow #store !high @claude fri`. `#project`, `!high/!med/!low`,
+  `@me/@claude/@codex/@ag/@dev`, `today/tomorrow/mon…sun/+3d/2026-12-10/10/12`, with a live preview.
+- **Command palette:** `Ctrl/⌘ K` or `/`: jump to pages, projects, tasks, notes, or add a task.
+  Shortcuts: `N` new task, `G` then `D/T/P/N/L/M` to switch pages.
+- **Tasks:** one-click done (round checkbox), grouped by Overdue / Today / Next 7 days / Later / No date, filters.
+- **Projects:** progress rings, kanban board with **drag & drop** (status menu on phones).
+- **Plans & notes:** markdown with live split preview, `Ctrl/⌘ S` to save, RTL-aware for Darija.
+- **Log** timeline and **Metrics** with trend charts. Mobile: bottom tab bar. Respects "reduce motion".
+
 ## Deploy (one time, about 15 minutes)
 
 1. **Push to GitHub** (from this folder): `git push -u origin main`

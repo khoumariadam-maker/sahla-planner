@@ -1,23 +1,75 @@
-import { saveDocAction } from "@/app/actions";
-import { SubmitButton } from "./client";
-import { ProjectSelect } from "./ui";
-import type { Doc, Project } from "@/lib/types";
+"use client";
 
-export function DocEditor({ doc, projects, projectId }: { doc?: Doc; projects: Project[]; projectId?: string | null }) {
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Columns2, Eye, PenLine } from "lucide-react";
+import { saveDocAction } from "@/app/actions";
+import { renderMarkdown } from "@/lib/markdown";
+import { SubmitButton } from "./client";
+import type { Doc } from "@/lib/types";
+
+type View = "write" | "split" | "preview";
+
+/** Markdown editor with live preview and Ctrl/Cmd+S to save. */
+export function DocEditor({ doc, projects, projectId }: { doc?: Doc; projects: { id: string; name: string }[]; projectId?: string | null }) {
+  const [body, setBody] = useState(doc?.body ?? "");
+  const [view, setView] = useState<View>("split");
+  const form = useRef<HTMLFormElement>(null);
+  const html = useMemo(() => renderMarkdown(body), [body]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); form.current?.requestSubmit(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const views: { v: View; label: string; icon: typeof Eye; cls?: string }[] = [
+    { v: "write", label: "Write", icon: PenLine },
+    { v: "split", label: "Split", icon: Columns2, cls: "hidden lg:flex" },
+    { v: "preview", label: "Preview", icon: Eye },
+  ];
+
   return (
-    <form action={saveDocAction} className="card space-y-3">
+    <form ref={form} action={saveDocAction} className="card space-y-3 animate-fade-up">
       {doc && <input type="hidden" name="id" value={doc.id} />}
-      <input name="title" defaultValue={doc?.title} required placeholder="Title" className="input text-lg font-bold" dir="auto" />
-      <ProjectSelect projects={projects} defaultValue={doc?.projectId ?? projectId ?? null} />
-      <textarea
-        name="body"
-        defaultValue={doc?.body}
-        rows={24}
-        placeholder={"# Plan\n\n- [ ] first step\n- [ ] second step\n\n| Day | What |\n|---|---|\n| 1 | … |"}
-        className="input font-mono text-[13px] leading-relaxed"
-        dir="auto"
-      />
-      <SubmitButton>Save</SubmitButton>
+      <input name="title" defaultValue={doc?.title} required placeholder="Title" className="input border-0 px-0 text-2xl font-black shadow-none focus:ring-0" dir="auto" />
+      <div className="flex flex-wrap items-center gap-2">
+        <select name="projectId" defaultValue={doc?.projectId ?? projectId ?? ""} className="input w-auto">
+          <option value="">No project</option>
+          {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+        <div className="ms-auto flex gap-1 rounded-xl bg-mist p-1">
+          {views.map((x) => (
+            <button key={x.v} type="button" onClick={() => setView(x.v)}
+              className={`items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${x.cls ?? "flex"} ${view === x.v ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink"}`}>
+              <x.icon className="h-3.5 w-3.5" /> {x.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <input type="hidden" name="body" value={body} />
+      <div className={`grid gap-4 ${view === "split" ? "lg:grid-cols-2" : ""}`}>
+        {view !== "preview" && (
+          <textarea
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            rows={26}
+            placeholder={"# Plan\n\n- [ ] first step\n- [ ] second step\n\n| Day | What |\n|---|---|\n| 1 | … |"}
+            className="input min-h-[420px] resize-y font-mono text-[13px] leading-relaxed"
+            dir="auto"
+          />
+        )}
+        {view !== "write" && (
+          <div className="min-h-[420px] overflow-auto rounded-xl border border-line bg-[#fcfcfc] p-5">
+            {body.trim() ? <div className="md" dangerouslySetInnerHTML={{ __html: html }} /> : <p className="text-sm text-neutral-400">Preview appears here.</p>}
+          </div>
+        )}
+      </div>
+      <div className="flex items-center gap-3">
+        <SubmitButton>Save</SubmitButton>
+        <span className="text-xs text-muted"><span className="kbd">Ctrl</span> + <span className="kbd">S</span></span>
+      </div>
     </form>
   );
 }

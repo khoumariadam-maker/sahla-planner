@@ -10,21 +10,10 @@ export function newId(): string {
 }
 const now = () => new Date().toISOString();
 
-/** Today in Algeria (UTC+1), as YYYY-MM-DD. */
-export function today(): string {
-  return new Date(Date.now() + 3600_000).toISOString().slice(0, 10);
-}
-export function addDays(date: string, n: number): string {
-  const d = new Date(date + "T12:00:00Z");
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
-/** Monday of the current week (Algeria time). */
-export function weekStart(): string {
-  const t = today();
-  const dow = new Date(t + "T12:00:00Z").getUTCDay(); // 0 = Sunday
-  return addDays(t, -((dow + 6) % 7));
-}
+import { addDays, today, weekStart } from "./dates";
+export { addDays, today, weekStart };
+/** Algeria-local date (YYYY-MM-DD) of an ISO timestamp. */
+const localDay = (iso: string) => new Date(Date.parse(iso) + 3600_000).toISOString().slice(0, 10);
 
 function str(v: unknown, max: number, fallback = ""): string {
   if (typeof v !== "string") return fallback;
@@ -208,15 +197,42 @@ export async function deleteMetric(id: string) {
 
 // ------------------------------------------------------------ overview
 export async function overview() {
-  const [projects, tasks, logs, metrics] = await Promise.all([
-    listProjects(), listTasks(), listLogs({ limit: 10 }), store().all("metrics"),
+  const [projects, tasks, allLogs, metrics] = await Promise.all([
+    listProjects(), listTasks(), listLogs({ limit: 2000 }), store().all("metrics"),
   ]);
+  const logs = allLogs.slice(0, 10);
   const t = today();
   const ws = weekStart();
   const open = tasks.filter((x) => x.status !== "done");
   const overdue = open.filter((x) => x.due && x.due < t);
   const dueSoon = open.filter((x) => x.due && x.due >= t && x.due <= addDays(t, 7));
-  const doneThisWeek = tasks.filter((x) => x.status === "done" && x.doneAt && x.doneAt.slice(0, 10) >= ws);
+  const doneDay = (x: Task) => (x.status === "done" && x.doneAt ? localDay(x.doneAt) : null);
+  const doneThisWeek = tasks.filter((x) => (doneDay(x) ?? "") >= ws);
+  const doneToday = tasks.filter((x) => doneDay(x) === t).length;
+  const todayTasks = open.filter((x) => x.due === t);
+
+  // activity: tasks done + tasks created per day, last 14 days
+  const activity = Array.from({ length: 14 }, (_, i) => {
+    const day = addDays(t, i - 13);
+    return {
+      date: day,
+      done: tasks.filter((x) => doneDay(x) === day).length,
+      created: tasks.filter((x) => localDay(x.createdAt) === day).length,
+    };
+  });
+  // streak: consecutive days (ending today, or yesterday if nothing yet today) with a done task or a log entry
+  const activeDays = new Set<string>([
+    ...tasks.map(doneDay).filter((d): d is string => !!d),
+    ...allLogs.map((l) => l.date),
+  ]);
+  let streak = 0;
+  for (let d = activeDays.has(t) ? t : addDays(t, -1); activeDays.has(d); d = addDays(d, -1)) streak++;
+  const statusCounts = {
+    todo: tasks.filter((x) => x.status === "todo").length,
+    doing: tasks.filter((x) => x.status === "doing").length,
+    blocked: tasks.filter((x) => x.status === "blocked").length,
+    done: tasks.filter((x) => x.status === "done").length,
+  };
   const perProject = projects.map((p) => {
     const pt = tasks.filter((x) => x.projectId === p.id);
     const done = pt.filter((x) => x.status === "done").length;
@@ -242,6 +258,11 @@ export async function overview() {
     },
     focus,
     nextUp,
+    todayTasks,
+    doneToday,
+    activity,
+    streak,
+    statusCounts,
     overdue,
     dueSoon,
     doneThisWeek,

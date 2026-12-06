@@ -16,14 +16,14 @@ export default async function TaskPage({ params, searchParams }: { params: { id:
 
   return (
     <Shell active="/tasks">
-      <Link href={back} className="mb-3 inline-block text-sm font-medium text-muted hover:text-ink">← Back</Link>
+      <Link href={back} className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-muted transition hover:gap-1.5 hover:text-ink">← Back</Link>
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <form action={saveTaskAction} className="card space-y-4">
+        <form action={saveTaskAction} className="card space-y-4 animate-fade-up">
           <input type="hidden" name="id" value={task.id} />
           <input type="hidden" name="redirect" value={back} />
           <div>
             <label className="label" htmlFor="title">Task</label>
-            <input id="title" name="title" defaultValue={task.title} required className="input text-base font-semibold" dir="auto" />
+            <input id="title" name="title" defaultValue={task.title} required className="input border-0 px-0 text-xl font-black shadow-none focus:ring-0" dir="auto" />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>

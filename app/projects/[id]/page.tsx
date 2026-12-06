@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft, FileText, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
 import { requireAuth } from "@/lib/session";
 import { getProject, listDocs, listLogs, listProjects, listTasks } from "@/lib/data";
-import { Bar, Empty, Shell, TaskRow } from "@/components/ui";
-import { QuickTask } from "@/components/forms";
+import { fmtDay } from "@/lib/dates";
+import { Empty, Ring, Shell } from "@/components/ui";
+import { Board } from "@/components/board";
+import { QuickAdd } from "@/components/quick-add";
 import { ConfirmButton, SubmitButton } from "@/components/client";
 import { addLogAction, deleteProjectAction, saveProjectAction } from "@/app/actions";
-import { LABELS, PROJECT_STATUSES, TASK_STATUSES } from "@/lib/types";
+import { LABELS, PROJECT_STATUSES } from "@/lib/types";
 
 export default async function ProjectPage({ params, searchParams }: { params: { id: string }; searchParams: { edit?: string } }) {
   await requireAuth();
@@ -21,9 +24,11 @@ export default async function ProjectPage({ params, searchParams }: { params: { 
 
   return (
     <Shell active="/projects">
-      <Link href="/projects" className="mb-3 inline-block text-sm font-medium text-muted hover:text-ink">← Projects</Link>
+      <Link href="/projects" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-muted transition hover:gap-1.5 hover:text-ink">
+        <ArrowLeft className="h-4 w-4" /> Projects
+      </Link>
       {searchParams.edit ? (
-        <form action={saveProjectAction} className="card mb-6 space-y-3">
+        <form action={saveProjectAction} className="card mb-6 space-y-3 animate-scale-in">
           <input type="hidden" name="id" value={project.id} />
           <input name="name" defaultValue={project.name} required className="input text-lg font-bold" dir="auto" />
           <textarea name="description" defaultValue={project.description} rows={3} className="input" dir="auto" placeholder="Description" />
@@ -36,62 +41,54 @@ export default async function ProjectPage({ params, searchParams }: { params: { 
           </div>
         </form>
       ) : (
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div className="mb-6 flex flex-wrap items-center gap-5">
+          <Ring percent={percent} size={84} stroke={8} />
           <div className="min-w-0 flex-1">
-            <h1 className="h1" dir="auto">{project.name}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="h1 truncate" dir="auto">{project.name}</h1>
+              <span className={`chip ${project.status === "active" ? "bg-ink text-white" : "bg-mist text-neutral-600"}`}>{LABELS[project.status]}</span>
+            </div>
             {project.description && <p className="mt-1 max-w-2xl text-sm text-muted" dir="auto">{project.description}</p>}
-            <div className="mt-3 max-w-md"><Bar percent={percent} /></div>
-            <p className="mt-1 text-xs text-muted">{done}/{tasks.length} tasks done · {percent}% · {LABELS[project.status]}</p>
+            <p className="mt-1 text-xs text-muted">{done}/{tasks.length} tasks done</p>
           </div>
           <div className="flex gap-2">
-            <Link href={`${here}?edit=1`} className="btn-ghost">Edit</Link>
+            <Link href={`${here}?edit=1`} className="btn-ghost"><Pencil className="h-4 w-4" /> Edit</Link>
             <form action={deleteProjectAction}>
               <input type="hidden" name="id" value={project.id} />
-              <ConfirmButton message="Delete this project? Its tasks and docs are kept (without project)." className="btn-ghost text-brand">Delete</ConfirmButton>
+              <ConfirmButton message="Delete this project? Its tasks and docs are kept (without project)." className="btn-ghost text-brand">
+                <Trash2 className="h-4 w-4" />
+              </ConfirmButton>
             </form>
           </div>
         </div>
       )}
 
-      <div className="card mb-6"><QuickTask projects={projects} projectId={project.id} redirectTo={here} /></div>
+      <div className="mb-5"><QuickAdd projects={projects.map((p) => ({ id: p.id, name: p.name }))} projectId={project.id} /></div>
+      <div className="mb-6"><Board tasks={tasks} back={here} /></div>
 
-      <div className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {TASK_STATUSES.map((s) => {
-          const col = tasks.filter((t) => t.status === s);
-          return (
-            <section key={s} className="rounded-2xl border border-line bg-mist p-3">
-              <h2 className="mb-2 flex items-center justify-between text-sm font-bold">
-                {LABELS[s]} <span className="text-muted">{col.length}</span>
-              </h2>
-              {col.length ? col.map((t) => <TaskRow key={t.id} task={t} redirectTo={here} compact />) : <Empty>—</Empty>}
-            </section>
-          );
-        })}
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <section className="card">
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="h2">Plans & notes</h2>
-            <Link href={`/docs/new?project=${project.id}`} className="btn-ghost">+ New</Link>
+            <h2 className="h2"><FileText className="h-4 w-4" /> Plans & notes</h2>
+            <Link href={`/docs/new?project=${project.id}`} className="btn-ghost py-1.5"><Plus className="h-4 w-4" /> New</Link>
           </div>
           {docs.length ? (
             <ul className="divide-y divide-line">
               {docs.map((d) => (
                 <li key={d.id}>
-                  <Link href={`/docs/${d.id}`} className="flex justify-between gap-3 py-2 text-sm hover:underline">
-                    <span className="truncate font-medium" dir="auto">{d.title}</span>
-                    <span className="shrink-0 text-muted">{d.updatedAt.slice(0, 10)}</span>
+                  <Link href={`/docs/${d.id}`} className="group flex items-center justify-between gap-3 py-2.5 text-sm">
+                    <span className="truncate font-medium transition group-hover:translate-x-0.5" dir="auto">{d.title}</span>
+                    <span className="shrink-0 text-xs text-muted">{fmtDay(d.updatedAt.slice(0, 10))}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           ) : (
-            <Empty>No plans yet.</Empty>
+            <Empty icon={FileText}>No plans yet.</Empty>
           )}
         </section>
         <section className="card">
-          <h2 className="h2 mb-2">Log</h2>
+          <h2 className="h2 mb-2"><NotebookPen className="h-4 w-4" /> Log</h2>
           <form action={addLogAction} className="mb-3 flex gap-2">
             <input type="hidden" name="redirect" value={here} />
             <input type="hidden" name="projectId" value={project.id} />
@@ -99,17 +96,17 @@ export default async function ProjectPage({ params, searchParams }: { params: { 
             <SubmitButton>Log</SubmitButton>
           </form>
           {logs.length ? (
-            <ul className="space-y-2 text-sm">
+            <ol className="relative space-y-3 border-s border-line ps-4">
               {logs.map((l) => (
-                <li key={l.id} className="flex gap-3">
-                  <span className="w-20 shrink-0 text-muted">{l.date.slice(5)}</span>
-                  <span className="flex-1" dir="auto">{l.text}</span>
-                  <span className="shrink-0 text-xs text-muted">{LABELS[l.author]}</span>
+                <li key={l.id} className="relative text-sm">
+                  <span className={`absolute -start-[21px] top-1.5 h-2 w-2 rounded-full ring-4 ring-paper ${l.author === "owner" ? "bg-ink" : "bg-brand"}`} />
+                  <p dir="auto">{l.text}</p>
+                  <p className="text-[11px] text-muted">{fmtDay(l.date)} · {LABELS[l.author]}</p>
                 </li>
               ))}
-            </ul>
+            </ol>
           ) : (
-            <Empty>No entries yet.</Empty>
+            <Empty icon={NotebookPen}>No entries yet.</Empty>
           )}
         </section>
       </div>

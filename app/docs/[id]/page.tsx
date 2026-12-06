@@ -17,7 +17,7 @@ export default async function DocPage({ params, searchParams }: { params: { id: 
   return (
     <Shell active="/docs">
       <div className="mb-3 flex items-center justify-between">
-        <Link href={project ? `/projects/${project.id}` : "/docs"} className="text-sm font-medium text-muted hover:text-ink">
+        <Link href={project ? `/projects/${project.id}` : "/docs"} className="inline-flex items-center gap-1 text-sm font-medium text-muted transition hover:gap-1.5 hover:text-ink">
           ← {project ? project.name : "Plans & notes"}
         </Link>
         <div className="flex gap-2">
@@ -33,9 +33,9 @@ export default async function DocPage({ params, searchParams }: { params: { id: 
         </div>
       </div>
       {searchParams.edit ? (
-        <DocEditor doc={doc} projects={projects} />
+        <DocEditor doc={doc} projects={projects.map((p) => ({ id: p.id, name: p.name }))} />
       ) : (
-        <article className="card p-6">
+        <article className="card animate-fade-up p-6 sm:p-10">
           <h1 className="h1 mb-1" dir="auto">{doc.title}</h1>
           <p className="mb-4 text-xs text-muted">Updated {doc.updatedAt.slice(0, 16).replace("T", " ")} · ID <code>{doc.id}</code></p>
           <div className="md" dangerouslySetInnerHTML={{ __html: renderMarkdown(doc.body) }} />
