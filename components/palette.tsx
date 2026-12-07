@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight, Bot, CalendarCheck, ChartLine, CircleCheck, FileText, FolderKanban, Goal, LayoutDashboard, NotebookPen, Plus, Repeat, Search,
-  Settings, SquareCheckBig, Sunrise,
+  Send, Settings, SquareCheckBig, Sunrise,
 } from "lucide-react";
 import { quickAddAction } from "@/app/actions";
 
@@ -23,6 +23,7 @@ const PAGES: Item[] = [
   { kind: "Go to", label: "Daily log", href: "/log", icon: NotebookPen, hint: "G L" },
   { kind: "Go to", label: "Metrics", href: "/metrics", icon: ChartLine, hint: "G M" },
   { kind: "Go to", label: "Settings", href: "/settings", icon: Settings, hint: "G S" },
+  { kind: "Go to", label: "Telegram bot", href: "/telegram", icon: Send },
   { kind: "Go to", label: "Connect Claude", href: "/connect", icon: Bot },
   { kind: "Create", label: "New plan / note", href: "/docs/new", icon: Plus },
 ];

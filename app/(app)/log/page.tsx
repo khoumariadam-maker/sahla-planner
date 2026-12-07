@@ -35,8 +35,9 @@ export default async function LogPage() {
               <h2 className="mb-2 text-sm font-bold">{d === today() ? "Today" : fmtDay(d, { weekday: "long", day: "numeric", month: "long" })}</h2>
               <ul className="space-y-2">
                 {logs.filter((l) => l.date === d).map((l) => (
-                  <li key={l.id} className="card group flex items-start gap-3 py-3" style={{ borderLeft: `3px solid ${amap.get(l.areaId)?.color ?? "#E8E8E8"}` }}>
-                    <span className="flex-1 whitespace-pre-wrap text-sm" dir="auto">{l.text}</span>
+                  <li key={l.id} className="card group flex flex-wrap items-start gap-x-3 gap-y-1.5 py-3" style={{ borderLeft: `3px solid ${amap.get(l.areaId)?.color ?? "#E8E8E8"}` }}>
+                    <span className="min-w-0 flex-1 basis-56 whitespace-pre-wrap break-words text-sm" dir="auto">{l.text}</span>
+                    <span className="ms-auto flex flex-wrap items-center gap-1.5">
                     {areaId === "all" && <AreaTag area={amap.get(l.areaId)} />}
                     {l.projectId && pmap.get(l.projectId) && <span className="chip bg-mist text-neutral-700" dir="auto">{pmap.get(l.projectId)!.name}</span>}
                     <span className={`chip ${l.author === "owner" ? "bg-paper text-neutral-600 ring-1 ring-line" : "bg-brand/10 text-brand"}`}>{LABELS[l.author]}</span>
@@ -44,6 +45,7 @@ export default async function LogPage() {
                       <input type="hidden" name="id" value={l.id} />
                       <ConfirmButton message="Delete this entry?" className="rounded-md p-0.5 text-muted hover:bg-mist hover:text-brand"><X className="h-3.5 w-3.5" /></ConfirmButton>
                     </form>
+                    </span>
                   </li>
                 ))}
               </ul>

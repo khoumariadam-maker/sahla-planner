@@ -58,6 +58,13 @@ body {
   }
 }
 
+/* grid items may shrink below their content (long task titles truncate instead of widening the page on phones) */
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+}
+
 /* staggered entrance: style={{ "--i": n }} */
 .stagger > * {
   animation: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -116,3 +123,8 @@ body {
 .md th { @apply border-b border-line bg-mist px-3 py-2 text-start font-semibold; }
 .md td { @apply border-b border-line px-3 py-2 align-top; }
 .md tr:last-child td { @apply border-b-0; }
+
+/* Telegram preview (same HTML the bot sends) */
+.tg-html b { @apply font-bold; }
+.tg-html i { @apply text-neutral-600; }
+.tg-html code { @apply rounded bg-mist px-1 font-mono text-[12px]; }

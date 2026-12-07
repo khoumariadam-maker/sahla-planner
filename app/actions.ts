@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { SESSION_COOKIE, checkPassword, createSessionValue } from "@/lib/auth";
@@ -8,9 +8,11 @@ import { requireAuth } from "@/lib/session";
 import { AREA_COOKIE } from "@/lib/current-area";
 import {
   addDays, addLog, addMetric, addSession, deleteDoc, deleteGoal, deleteHabit, deleteLog, deleteMetric, deleteProject, deleteTask,
-  listAreas, listGoals, listProjects, moveArea, saveArea, saveDoc, saveGoal, saveHabit, saveProject, saveSettings, saveTask, toggleCheck,
+  getSettings, listAreas, listGoals, listProjects, moveArea, saveArea, saveDoc, saveGoal, saveHabit, saveProject, saveReview, saveSettings, saveTask,
+  toggleCheck,
 } from "@/lib/data";
 import { parseQuickAdd } from "@/lib/quickadd";
+import { connectBot, disconnectBot, sendBrief, type SendResult } from "@/lib/telegram";
 import { SAHLA, TASK_STATUSES, type Repeat, type TaskStatus } from "@/lib/types";
 
 const f = (fd: FormData, k: string) => {
@@ -269,19 +271,56 @@ export async function moveAreaAction(id: string, dir: -1 | 1) {
 // ------------------------------------------------------------ weekly review
 export async function saveReviewAction(fd: FormData) {
   await requireAuth();
-  const start = f(fd, "start")!, end = f(fd, "end")!, title = f(fd, "title")!;
   const areas = await listAreas();
-  const lines = [f(fd, "numbers") ?? "", "", "## Wins", f(fd, "wins") || "-", "", "## What blocked me", f(fd, "blocks") || "-", "", "## Lessons", f(fd, "lessons") || "-", "", "## Top 3 next week"];
-  const createTasks = f(fd, "createTasks") === "1";
-  const nextStart = addDays(end, 1);
-  for (const a of areas) {
-    const items = [1, 2, 3].map((i) => (f(fd, `top_${a.id}_${i}`) ?? "").trim()).filter(Boolean);
-    if (!items.length) continue;
-    lines.push(`### ${a.name}`, ...items.map((x) => `- [ ] ${x}`), "");
-    if (createTasks) for (const x of items) await saveTask({ title: x, areaId: a.id, due: addDays(nextStart, 6), priority: "medium" });
-  }
-  const doc = await saveDoc({ title, body: lines.join("\n"), areaId: "personal" });
-  await addLog({ text: `Weekly review done (${start} → ${end})`, area: "personal", author: "owner" });
+  const top: Record<string, string[]> = {};
+  for (const a of areas) top[a.id] = [1, 2, 3].map((i) => (f(fd, `top_${a.id}_${i}`) ?? "").trim()).filter(Boolean);
+  const doc = await saveReview({
+    start: f(fd, "start") ?? "", wins: f(fd, "wins"), blocks: f(fd, "blocks"), lessons: f(fd, "lessons"),
+    top, createTasks: f(fd, "createTasks") === "1", author: "owner",
+  });
   refresh();
   redirect(`/docs/${doc.id}`);
+}
+
+// ------------------------------------------------------------ telegram
+/** Public https address of the app. On Vercel the production domain wins (preview URLs are password-protected). */
+function appUrl(): string {
+  const prod = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (prod) return `https://${prod.replace(/^https?:\/\//, "").replace(/\/$/, "")}`;
+  const h = headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}
+export async function connectTelegramAction(): Promise<{ ok: boolean; link?: string; bot?: string; code?: string; error?: string }> {
+  await requireAuth();
+  const url = appUrl();
+  if (!url.startsWith("https://") && !process.env.TELEGRAM_API_BASE) {
+    return { ok: false, error: "Telegram needs a public https address. Open the planner from your Vercel link and connect from there." };
+  }
+  try {
+    const r = await connectBot(url);
+    return { ok: true, ...r };
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+}
+export async function telegramStatusAction(): Promise<{ linked: boolean; user: string }> {
+  await requireAuth();
+  const s = await getSettings();
+  return { linked: !!s.tgChatId, user: s.tgUser };
+}
+export async function disconnectTelegramAction() {
+  await requireAuth();
+  await disconnectBot();
+  revalidatePath("/telegram");
+}
+export async function setBriefAction(kind: "morning" | "evening", on: boolean) {
+  await requireAuth();
+  await saveSettings(kind === "morning" ? { tgMorning: on } : { tgEvening: on });
+  revalidatePath("/telegram");
+}
+export async function sendBriefNowAction(kind: "morning" | "evening"): Promise<SendResult> {
+  await requireAuth();
+  return sendBrief(kind === "evening" ? "evening" : "morning");
 }

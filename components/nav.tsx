@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Bot, CalendarCheck, ChartLine, ClipboardList, Ellipsis, FileText, FolderKanban, Goal, LayoutDashboard, Layers, NotebookPen, Repeat,
-  Settings, SquareCheckBig, Sunrise, X, type LucideIcon,
+  Send, Settings, SquareCheckBig, Sunrise, X, type LucideIcon,
 } from "lucide-react";
 import { setAreaAction } from "@/app/actions";
 import { AREA_ICONS } from "@/lib/area-style";
@@ -26,6 +26,7 @@ export const NAV: Item[] = [
   { href: "/log", label: "Daily log", icon: NotebookPen, group: "Track" },
   { href: "/metrics", label: "Metrics", icon: ChartLine, group: "Track" },
   { href: "/settings", label: "Settings", icon: Settings, group: "App" },
+  { href: "/telegram", label: "Telegram", icon: Send, group: "App" },
   { href: "/connect", label: "Claude", icon: Bot, group: "App" },
 ];
 

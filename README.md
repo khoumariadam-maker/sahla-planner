@@ -2,7 +2,7 @@
 
 A life planner with **Sahla first**: every task, project, note, habit, goal and metric belongs to an **area**
 (Sahla, Studies, Work, Sport & health, Personal: rename, recolour, reorder or add your own). Built-in **MCP endpoint**
-so Claude Code can read and update it.
+so Claude Code can read and update it, and a private **Telegram bot** for a morning brief, an evening check-in and quick capture.
 
 Next.js 14 (App Router) · Tailwind · Framer Motion · Upstash Redis (REST, no SDK) · Vercel · installable on phones (PWA).
 
@@ -23,6 +23,10 @@ Next.js 14 (App Router) · Tailwind · Framer Motion · Upstash Redis (REST, no 
   automatically, feeds the time balance.
 - **Weekly review:** numbers by area, habits rate, Sahla time vs target, Sahla metrics, goals; wins / blocks / lessons;
   top 3 per area for next week (optionally created as tasks); saved as a note.
+- **Telegram bot:** morning brief (today's tasks Sahla first, habits, Sahla numbers, focus vs target, goals behind) and
+  evening check-in (what you finished, habit buttons, tomorrow, review day reminder), sent by Vercel Cron. Buttons tick
+  tasks and habits; any text becomes a task (quick-add syntax), `/log`, `/metric`, `/today`, `/checkin`, replies to the
+  check-in go to the log, every capture has Undo. Live phone preview in the app.
 - **Settings:** your name, **Sahla target %** (slider), timer lengths, week start (Sunday default), areas manager.
 - **Also:** command palette (`Ctrl/⌘ K`, `/`, `N`, `G` then `Y/D/T/P/N/H/G/R/L/M/S`), drag-and-drop board,
   markdown notes with live preview (`Ctrl/⌘ S`), log timeline, metric charts, page transitions, reduced-motion support.
@@ -42,6 +46,17 @@ Next.js 14 (App Router) · Tailwind · Framer Motion · Upstash Redis (REST, no 
 
 Random strings: `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`
 
+## Telegram bot (optional, about 5 minutes)
+
+1. In Telegram, open **@BotFather** → `/newbot` → pick a name and a username ending in `bot` → copy the token.
+2. Vercel → *Settings → Environment Variables* → add `TELEGRAM_BOT_TOKEN` (the token) and `CRON_SECRET`
+   (16+ random characters; the app's Telegram page generates one for you) → **Redeploy**.
+3. Open the app → **Telegram** → **Connect Telegram** → press **Start** in the bot. Done.
+
+Schedule (`vercel.json`, times in UTC): morning `0 6 * * *` (7–8 am Algeria), evening `0 19 * * *` (8–9 pm Algeria).
+On the Hobby plan Vercel runs each job once a day somewhere inside that hour. Switch each one on/off in the app.
+Only the Telegram chat linked with the one-time code gets answers; the webhook checks Telegram's secret header.
+
 ## Connect Claude Code (one time)
 
 ```
@@ -49,10 +64,13 @@ claude mcp add --transport http --scope user sahla-planner https://<your-app>.ve
 ```
 The app's **Claude** page shows the exact URL. Then, in any Claude Code session: *"check my planner"*.
 
-Claude's tools: `get_today`, `get_overview`, `list_areas`, `list_habits`, `list_goals`, `list_projects`, `save_project`,
-`list_tasks`, `get_task`, `create_task`, `update_task`, `list_docs`, `get_doc`, `save_doc`, `add_log`, `list_logs`,
-`list_metrics`, `add_metric` (most accept `area`).
-Claude cannot delete anything; deletions are done in the app.
+Claude's tools (most accept `area`):
+- read: `get_today`, `get_overview`, `get_agenda` (next days by due date), `get_week` (review numbers), `list_areas`,
+  `list_habits`, `list_goals`, `list_projects`, `list_tasks`, `get_task`, `list_docs`, `get_doc`, `list_logs`, `list_metrics`
+- write: `create_task` / `update_task` (area, repeat, repeat days), `save_project`, `save_doc`, `add_log`, `add_metric`,
+  `save_habit`, `check_habit`, `save_goal`, `log_focus`, `save_weekly_review`, `send_telegram` (a note to your Telegram)
+
+Claude cannot delete anything; deletions are done in the app. Ask it to *"plan my week"* or *"run my Sunday review"*.
 
 ## Run locally
 
@@ -69,12 +87,13 @@ It opens full screen on **Today**.
 
 ## Security notes
 
-- Every page, server action and API route checks the session or the MCP token itself (the middleware is only a redirect).
+- Every page, server action and API route checks the session, the MCP token, Telegram's webhook secret or `CRON_SECRET`
+  itself (the middleware is only a redirect).
 - Login cookie: HMAC-signed, httpOnly, 30 days. Markdown is rendered with HTML escaped and safe links only.
 - Pages send `noindex` and `X-Frame-Options: DENY`.
 - Next.js is on 14.2.35 (latest 14.2 patch, December 2026). Keep it updated: `npm i next@14 && npm run build`.
 
 ## Structure
 
-`lib/data.ts` (all logic) · `lib/quickadd.ts` · `lib/store.ts` (Redis/local file, atomic writes) · `lib/mcp.ts` + `app/api/mcp/route.ts` (Claude) ·
+`lib/data.ts` (all logic) · `lib/telegram.ts` + `app/api/telegram` + `app/api/cron/[kind]` (bot, schedule) · `lib/quickadd.ts` · `lib/store.ts` (Redis/local file, atomic writes) · `lib/mcp.ts` + `app/api/mcp/route.ts` (Claude) ·
 `lib/auth.ts`, `lib/session.ts`, `middleware.ts` (login) · `app/(app)/*` (pages, shared layout) · `components/*` (UI, animations).

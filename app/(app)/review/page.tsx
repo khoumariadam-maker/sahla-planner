@@ -1,38 +1,21 @@
 import Link from "next/link";
 import { CalendarCheck, ChevronLeft, ChevronRight, FileText } from "lucide-react";
 import { requireAuth } from "@/lib/session";
-import { addDays, getSettings, listAreas, listDocs, today, weekNumbers, weekStart } from "@/lib/data";
+import { addDays, defaultReviewStart, getSettings, listAreas, listDocs, weekReview, weekStart } from "@/lib/data";
 import { fmtDay, minutesLabel } from "@/lib/dates";
 import { AREA_ICONS } from "@/lib/area-style";
 import { PageHeader, Ring } from "@/components/ui";
 import { SubmitButton } from "@/components/client";
 import { saveReviewAction } from "@/app/actions";
-import { SAHLA } from "@/lib/types";
 
 export default async function ReviewPage({ searchParams }: { searchParams: { week?: string } }) {
   await requireAuth();
-  const s = await getSettings();
-  const current = weekStart(s.weekStartsOn);
-  // early in a new week (day 1–2), the review is about the week that just ended
-  const daysIn = Math.round((Date.parse(today() + "T12:00:00Z") - Date.parse(current + "T12:00:00Z")) / 86400000);
-  const fallback = daysIn < 2 ? addDays(current, -7) : current;
-  const start = searchParams.week && /^\d{4}-\d{2}-\d{2}$/.test(searchParams.week) ? weekStart(s.weekStartsOn, searchParams.week) : fallback;
-  const [n, areas, docs] = await Promise.all([weekNumbers(start), listAreas(), listDocs({ area: "personal" })]);
+  const s0 = await getSettings();
+  const current = weekStart(s0.weekStartsOn);
+  const start = searchParams.week && /^\d{4}-\d{2}-\d{2}$/.test(searchParams.week) ? weekStart(s0.weekStartsOn, searchParams.week) : defaultReviewStart(s0.weekStartsOn);
+  const [{ n, settings: s, range, sahlaShare }, areas, docs] = await Promise.all([weekReview(start), listAreas(), listDocs({ area: "personal" })]);
   const past = docs.filter((d) => d.title.startsWith("Weekly review")).slice(0, 8);
-  const range = `${fmtDay(n.start, { day: "numeric", month: "short" })} → ${fmtDay(n.end, { day: "numeric", month: "short" })}`;
-  const title = `Weekly review · ${range}`;
   const maxDone = Math.max(1, ...n.byArea.map((a) => a.done));
-  const sahla = n.byArea.find((a) => a.area.id === SAHLA);
-  const sahlaShare = n.totalMinutes ? Math.round(((sahla?.minutes ?? 0) / n.totalMinutes) * 100) : 0;
-  const numbersMd = [
-    "## Numbers",
-    `- Tasks done: ${n.done.length}`,
-    ...n.byArea.filter((a) => a.done || a.minutes).map((a) => `  - ${a.area.name}: ${a.done} done, ${minutesLabel(a.minutes)} focus`),
-    `- Focus time: ${minutesLabel(n.totalMinutes)} (Sahla ${sahlaShare}%, target ${s.sahlaTarget}%)`,
-    `- Habits: ${n.habitRate}%`,
-    ...n.sahlaMetrics.map((m) => `- Sahla · ${m.name}: ${m.sum} this week${m.last !== null ? ` (last ${m.last})` : ""}`),
-    ...n.goals.map((g) => `- Goal “${g.goal.title}”: ${g.percent}% (${g.onTrack ? "on track" : "behind"})`),
-  ].join("\n");
 
   return (
     <>
@@ -99,9 +82,6 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
 
       <form action={saveReviewAction} className="card space-y-5 animate-fade-up">
         <input type="hidden" name="start" value={n.start} />
-        <input type="hidden" name="end" value={n.end} />
-        <input type="hidden" name="title" value={title} />
-        <input type="hidden" name="numbers" value={numbersMd} />
         <h2 className="h2"><CalendarCheck className="h-4 w-4" /> Your review</h2>
         <div className="grid gap-4 md:grid-cols-3">
           <div><label className="label" htmlFor="wins">Wins</label><textarea id="wins" name="wins" rows={4} className="input" placeholder="What went well?" dir="auto" /></div>

@@ -143,8 +143,23 @@ export interface Settings {
   breakMinutes: number;
   weekStartsOn: number; // 0 = Sunday (Algeria), 1 = Monday, 6 = Saturday
   habitsSeeded: boolean;
+  // Telegram bot (Phase 4)
+  tgChatId: string; // "" = not connected
+  tgUser: string; // first name of the connected Telegram user
+  tgBot: string; // bot username (cached from getMe)
+  tgAppUrl: string; // https://… of the app, saved when connecting (links in messages)
+  tgLinkCode: string; // one-time code for /start <code>
+  tgLinkExpires: string; // ISO
+  tgMorning: boolean;
+  tgEvening: boolean;
+  tgLastMorning: string; // YYYY-MM-DD of the last scheduled morning brief
+  tgLastEvening: string;
   updatedAt: string;
 }
+
+export const TG_FIELDS = [
+  "tgChatId", "tgUser", "tgBot", "tgAppUrl", "tgLinkCode", "tgLinkExpires", "tgMorning", "tgEvening", "tgLastMorning", "tgLastEvening",
+] as const;
 
 export type Collections = {
   areas: Area;

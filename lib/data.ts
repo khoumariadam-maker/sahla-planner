@@ -1,7 +1,7 @@
 import { store } from "./store";
-import { addDays, daysBetween, localDay, quarterOf, today, weekStart } from "./dates";
+import { addDays, daysBetween, fmtDay, localDay, minutesLabel, quarterOf, today, weekStart } from "./dates";
 import {
-  ASSIGNEES, GOAL_KINDS, GOAL_STATUSES, PRIORITIES, PROJECT_STATUSES, SAHLA, TASK_STATUSES,
+  ASSIGNEES, GOAL_KINDS, GOAL_STATUSES, PRIORITIES, PROJECT_STATUSES, SAHLA, TASK_STATUSES, TG_FIELDS,
   type Area, type Assignee, type CollectionName, type Collections, type Doc, type Goal, type Habit, type HabitCheck, type LogEntry,
   type Metric, type Priority, type Project, type ProjectStatus, type Repeat, type Session, type Settings, type Task, type TaskStatus,
 } from "./types";
@@ -53,7 +53,9 @@ async function all<C extends CollectionName>(c: C): Promise<Collections[C][]> {
 
 // ------------------------------------------------------------ settings
 const DEFAULT_SETTINGS: Settings = {
-  id: "main", name: "", sahlaTarget: 50, focusMinutes: 25, breakMinutes: 5, weekStartsOn: 0, habitsSeeded: false, updatedAt: "",
+  id: "main", name: "", sahlaTarget: 50, focusMinutes: 25, breakMinutes: 5, weekStartsOn: 0, habitsSeeded: false,
+  tgChatId: "", tgUser: "", tgBot: "", tgAppUrl: "", tgLinkCode: "", tgLinkExpires: "", tgMorning: true, tgEvening: true,
+  tgLastMorning: "", tgLastEvening: "", updatedAt: "",
 };
 export async function getSettings(): Promise<Settings> {
   const s = await store().get("settings", "main");
@@ -69,11 +71,23 @@ export async function saveSettings(patch: Partial<Settings>): Promise<Settings> 
     breakMinutes: patch.breakMinutes === undefined ? prev.breakMinutes : Math.max(1, Math.min(60, Math.round(num(patch.breakMinutes, 5)))),
     weekStartsOn: patch.weekStartsOn === undefined ? prev.weekStartsOn : [0, 1, 6].includes(Number(patch.weekStartsOn)) ? Number(patch.weekStartsOn) : prev.weekStartsOn,
     habitsSeeded: patch.habitsSeeded ?? prev.habitsSeeded,
+    ...tgPatch(prev, patch),
     id: "main",
     updatedAt: now(),
   };
   await store().put("settings", s);
   return s;
+}
+
+/** Telegram fields: booleans stay booleans, everything else is a short string. Only set by server code. */
+function tgPatch(prev: Settings, patch: Partial<Settings>) {
+  const out: Record<string, unknown> = {};
+  for (const k of TG_FIELDS) {
+    const v = patch[k];
+    if (v === undefined) out[k] = prev[k];
+    else out[k] = typeof prev[k] === "boolean" ? Boolean(v) : String(v).slice(0, 200);
+  }
+  return out as Pick<Settings, (typeof TG_FIELDS)[number]>;
 }
 
 // ------------------------------------------------------------ areas
@@ -431,6 +445,27 @@ export async function toggleCheck(habitId: string, date: string = today()): Prom
   return true;
 }
 
+/** Set a habit's check for a day to done / not done (idempotent: safe to repeat). */
+export async function setCheck(habitId: string, date: string = today(), done = true): Promise<boolean> {
+  const d = dateOrNull(date) ?? today();
+  if (d > today()) throw new Error("Can't check a habit in the future");
+  const habit = (await all("habits")).find((h) => h.id === habitId);
+  if (!habit) throw new Error("Habit not found");
+  if (habit.kind !== "manual") throw new Error(`"${habit.name}" is checked automatically when a Sahla task is done`);
+  const id = `${habitId}_${d}`;
+  const existing = await store().get("checks", id);
+  if (done && !existing) await store().put("checks", { id, habitId, date: d, createdAt: now() } satisfies HabitCheck);
+  if (!done && existing) await store().del("checks", id);
+  return done;
+}
+/** Habit by id or name (or start of the name). */
+export async function findHabit(ref: string | null | undefined): Promise<Habit | null> {
+  if (!ref) return null;
+  const list = await all("habits");
+  const r = ref.trim().toLowerCase();
+  return list.find((h) => h.id === ref) ?? list.find((h) => h.name.toLowerCase() === r) ?? list.find((h) => h.name.toLowerCase().startsWith(r)) ?? null;
+}
+
 export interface HabitStat {
   habit: Habit;
   dates: Set<string>;
@@ -512,6 +547,13 @@ export async function saveGoal(input: Partial<Goal> & { area?: string }): Promis
 export async function deleteGoal(id: string) {
   await store().del("goals", id);
 }
+/** Goal by id or title (or start of the title). */
+export async function findGoal(ref: string | null | undefined): Promise<Goal | null> {
+  if (!ref) return null;
+  const list = await all("goals");
+  const r = ref.trim().toLowerCase();
+  return list.find((g) => g.id === ref) ?? list.find((g) => g.title.toLowerCase() === r) ?? list.find((g) => g.title.toLowerCase().startsWith(r)) ?? null;
+}
 export interface GoalProgress {
   goal: Goal;
   value: number;
@@ -547,9 +589,11 @@ export async function goalsWithProgress(area?: AreaFilter) {
 }
 
 // ------------------------------------------------------------ focus sessions
-export async function addSession(input: { area?: string; taskId?: string | null; label?: string; minutes?: unknown }): Promise<Session> {
+export async function addSession(input: { area?: string; taskId?: string | null; label?: string; minutes?: unknown; date?: string }): Promise<Session> {
   const minutes = Math.round(num(input.minutes, 0));
   if (minutes < 1 || minutes > 600) throw new Error("Session length must be 1–600 minutes");
+  const date = dateOrNull(input.date) ?? today();
+  if (date > today()) throw new Error("Can't log focus time in the future");
   const task = input.taskId ? await getTask(input.taskId) : null;
   const s: Session = {
     id: newId(),
@@ -557,7 +601,7 @@ export async function addSession(input: { area?: string; taskId?: string | null;
     taskId: task?.id ?? null,
     label: str(input.label, 120) || task?.title || "",
     minutes,
-    date: today(),
+    date,
     createdAt: now(),
   };
   await store().put("sessions", s);
@@ -665,4 +709,81 @@ export async function weekNumbers(start: string) {
     return { name, sum: inWeek.reduce((a, m) => a + m.value, 0), last: inWeek.sort((a, b) => a.date.localeCompare(b.date)).at(-1)?.value ?? null };
   });
   return { start, end, done, byArea, totalMinutes: sessions.reduce((a, x) => a + x.minutes, 0), habitRate: Math.min(100, habitRate), sahlaMetrics, goals: goals.filter((g) => g.goal.status === "active") };
+}
+
+// ------------------------------------------------------------ weekly review (page, Claude, Telegram)
+/** Week to review by default: early in a new week (day 1–2) it's the week that just ended. */
+export function defaultReviewStart(weekStartsOn: number): string {
+  const current = weekStart(weekStartsOn);
+  return daysBetween(current, today()) < 2 ? addDays(current, -7) : current;
+}
+/** Numbers + title + markdown summary for the week starting `start`. */
+export async function weekReview(start: string) {
+  const [n, s] = await Promise.all([weekNumbers(start), getSettings()]);
+  const range = `${fmtDay(n.start, { day: "numeric", month: "short" })} → ${fmtDay(n.end, { day: "numeric", month: "short" })}`;
+  const sahla = n.byArea.find((a) => a.area.id === SAHLA);
+  const sahlaShare = n.totalMinutes ? Math.round(((sahla?.minutes ?? 0) / n.totalMinutes) * 100) : 0;
+  const numbersMd = [
+    "## Numbers",
+    `- Tasks done: ${n.done.length}`,
+    ...n.byArea.filter((a) => a.done || a.minutes).map((a) => `  - ${a.area.name}: ${a.done} done, ${minutesLabel(a.minutes)} focus`),
+    `- Focus time: ${minutesLabel(n.totalMinutes)} (Sahla ${sahlaShare}%, target ${s.sahlaTarget}%)`,
+    `- Habits: ${n.habitRate}%`,
+    ...n.sahlaMetrics.map((m) => `- Sahla · ${m.name}: ${m.sum} this week${m.last !== null ? ` (last ${m.last})` : ""}`),
+    ...n.goals.map((g) => `- Goal “${g.goal.title}”: ${g.percent}% (${g.onTrack ? "on track" : "behind"})`),
+  ].join("\n");
+  return { n, settings: s, range, title: `Weekly review · ${range}`, sahlaShare, numbersMd };
+}
+/** Saves a weekly review as a note (area Personal), optionally creating next week's top tasks. */
+export async function saveReview(input: {
+  start: string; wins?: string; blocks?: string; lessons?: string;
+  top?: Record<string, string[]>; // area id or name -> up to 3 items
+  createTasks?: boolean; author?: Assignee;
+}): Promise<Doc> {
+  const start = dateOrNull(input.start);
+  if (!start) throw new Error("start must be YYYY-MM-DD");
+  const { n, title, numbersMd } = await weekReview(start);
+  const lines = [numbersMd, "", "## Wins", str(input.wins, 5000) || "-", "", "## What blocked me", str(input.blocks, 5000) || "-", "",
+    "## Lessons", str(input.lessons, 5000) || "-", "", "## Top 3 next week"];
+  const nextStart = addDays(n.end, 1);
+  const areas = await listAreas({ includeHidden: true });
+  const top: { area: Area; items: string[] }[] = [];
+  for (const [ref, raw] of Object.entries(input.top ?? {})) {
+    const area = areas.find((a) => a.id === ref) ?? (await findArea(ref));
+    const items = (Array.isArray(raw) ? raw : []).map((x) => str(x, 200)).filter(Boolean).slice(0, 3);
+    if (!area || !items.length) continue;
+    const same = top.find((x) => x.area.id === area.id);
+    if (same) same.items = [...same.items, ...items].slice(0, 3);
+    else top.push({ area, items });
+  }
+  const rank = (a: Area) => areas.findIndex((x) => x.id === a.id);
+  top.sort((a, b) => rank(a.area) - rank(b.area));
+  for (const { area, items } of top) {
+    lines.push(`### ${area.name}`, ...items.map((x) => `- [ ] ${x}`), "");
+    if (input.createTasks) for (const x of items) await saveTask({ title: x, areaId: area.id, due: addDays(nextStart, 6), priority: "medium" });
+  }
+  const doc = await saveDoc({ title, body: lines.join("\n"), areaId: "personal" });
+  await addLog({ text: `Weekly review done (${n.start} → ${n.end})`, area: "personal", author: input.author ?? "owner" });
+  return doc;
+}
+
+// ------------------------------------------------------------ agenda (week planning)
+/** Open tasks by due day for the next `days` days, plus what's overdue and undated. */
+export async function agenda(opts: { from?: string; days?: number; area?: AreaFilter } = {}) {
+  const from = dateOrNull(opts.from) ?? today();
+  const days = Math.max(1, Math.min(31, Math.round(opts.days ?? 7)));
+  const [tasks, areas, habits] = await Promise.all([listTasks({ area: opts.area, openOnly: true }), listAreas({ includeHidden: true }), listHabits({ area: opts.area })]);
+  const areaName = (id: string) => areas.find((a) => a.id === id)?.name ?? id;
+  const brief = (t: Task) => ({ id: t.id, title: t.title, area: areaName(t.areaId), status: t.status, priority: t.priority, due: t.due, repeat: repeatLabel(t.repeat) || undefined });
+  return {
+    from, to: addDays(from, days - 1),
+    overdue: tasks.filter((t) => t.due && t.due < from).map(brief),
+    days: Array.from({ length: days }, (_, i) => {
+      const d = addDays(from, i);
+      return { date: d, day: fmtDay(d), tasks: tasks.filter((t) => t.due === d).map(brief) };
+    }),
+    undated: tasks.filter((t) => !t.due).slice(0, 40).map(brief),
+    dailyHabits: habits.filter((h) => h.frequency === "daily").map((h) => h.name),
+    weeklyHabits: habits.filter((h) => h.frequency === "weekly").map((h) => `${h.name} (${h.target}×/week)`),
+  };
 }

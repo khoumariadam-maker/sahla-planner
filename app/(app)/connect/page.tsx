@@ -29,8 +29,9 @@ export default async function ConnectPage() {
           <p className="text-sm text-muted">In a terminal, replace YOUR_MCP_TOKEN with the token you saved in Vercel:</p>
           <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-ink p-3 text-xs text-white">{cmd}</pre>
           <p className="text-sm text-muted">
-            Then in any Claude Code session: “check my planner”. Claude can read the overview, tasks, plans, log and metrics,
-            create and update tasks and plans, and add log entries and metrics. It can’t delete anything.
+            Then in any Claude Code session: “check my planner”, “plan my week” or “run my Sunday review”. Claude can read
+            everything, create and update tasks, plans, habits and goals, log focus time, metrics and log entries, save your
+            weekly review and send you a note on Telegram. It can’t delete anything.
           </p>
         </section>
       </div>
