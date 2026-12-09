@@ -6,6 +6,7 @@ import { Check, Flame, Lock } from "lucide-react";
 import { toggleCheckAction } from "@/app/actions";
 import { AREA_ICONS } from "@/lib/area-style";
 import { addDays, today } from "@/lib/dates";
+import { EASE_OUT, settle, snap } from "@/lib/motion";
 import { celebrate } from "./confetti";
 
 export type HabitView = {
@@ -13,56 +14,70 @@ export type HabitView = {
   frequency: "daily" | "weekly"; target: number; dates: string[]; streak: number; best: number; weekCount: number; weekTarget: number;
 };
 
-/** Big tap target to check a habit for today (spring + ripple + confetti when all are done). */
+/**
+ * Round toggle to check a habit for today. Weekly habits wear a ring that fills with the week's progress.
+ * Confetti only when this check completes every habit of the day.
+ */
 export function HabitToggle({ h, allIds, size = "md" }: { h: HabitView; allIds?: string[]; size?: "sm" | "md" }) {
   const t = today();
-  const [on, setOn] = useState(h.dates.includes(t));
+  const initial = h.dates.includes(t);
+  const [on, setOn] = useState(initial);
   const [, start] = useTransition();
-  const [burst, setBurst] = useState(0);
+  const [pulse, setPulse] = useState(0);
   useEffect(() => setOn(h.dates.includes(t)), [h.dates, t]);
-  const Icon = AREA_ICONS[h.icon] ?? Check;
+  // the default "target" icon reads as circles-in-a-circle, so habits without a chosen icon show a tick
+  const Icon = h.icon && h.icon !== "target" ? AREA_ICONS[h.icon] ?? Check : Check;
   const auto = h.kind !== "manual";
-  const px = size === "sm" ? 40 : 52;
+  const px = size === "sm" ? 38 : 48;
+  const weekly = h.frequency === "weekly";
+  const count = h.weekCount + (on === initial ? 0 : on ? 1 : -1);
+  const progress = weekly ? Math.min(1, count / Math.max(1, h.weekTarget)) : 0;
+  const stroke = 2.5, r = (px - stroke) / 2;
   return (
     <motion.button
       type="button"
       disabled={auto}
       aria-pressed={on}
       aria-label={`${h.name}: ${on ? "done today" : "not done today"}`}
-      title={auto ? "Checked automatically when a Sahla task is done today" : undefined}
-      whileTap={auto ? undefined : { scale: 0.85 }}
+      title={auto ? "Checked automatically when a Sahla task is done today" : weekly ? `${count}/${h.weekTarget} this week` : undefined}
+      whileTap={auto ? undefined : { scale: 0.9 }}
+      transition={snap}
       onClick={(e) => {
         if (auto) return;
         const next = !on;
         setOn(next);
         if (next) {
-          setBurst((b) => b + 1);
+          setPulse((p) => p + 1);
           const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
           const others = (allIds ?? []).filter((id) => id !== h.id);
           const allDone = others.every((id) => document.querySelector(`[data-habit="${id}"][aria-pressed="true"]`));
-          if (allIds && allDone) celebrate({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+          if (allIds && allIds.length > 1 && allDone) celebrate({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
         }
-        start(async () => { const r = await toggleCheckAction(h.id); if (!r.ok) setOn(!next); });
+        start(async () => { const res = await toggleCheckAction(h.id); if (!res.ok) setOn(!next); });
       }}
       data-habit={h.id}
-      className="relative flex shrink-0 items-center justify-center rounded-2xl disabled:cursor-default"
+      className="relative flex shrink-0 items-center justify-center rounded-full disabled:cursor-default"
       style={{ width: px, height: px }}
     >
-      <motion.span className="absolute inset-0 rounded-2xl border-2" initial={false}
-        animate={on ? { backgroundColor: h.color, borderColor: h.color } : { backgroundColor: "#FFFFFF", borderColor: "#E5E5E5" }}
-        transition={{ type: "spring", stiffness: 500, damping: 30 }} />
+      <motion.span className="absolute inset-[3px] rounded-full" initial={false}
+        animate={{ backgroundColor: on ? h.color : "rgba(245,245,245,1)", scale: on ? 1 : 0.94 }} transition={snap} />
+      <svg width={px} height={px} className="absolute inset-0 -rotate-90" aria-hidden>
+        <circle cx={px / 2} cy={px / 2} r={r} fill="none" stroke={on && !weekly ? h.color : "#E6E6E6"} strokeWidth={stroke} style={{ transition: "stroke .2s" }} />
+        {weekly && (
+          <motion.circle cx={px / 2} cy={px / 2} r={r} fill="none" stroke={h.color} strokeWidth={stroke} strokeLinecap="round"
+            initial={false} animate={{ pathLength: progress, opacity: progress > 0 ? 1 : 0 }} transition={settle} />
+        )}
+      </svg>
       <AnimatePresence>
-        {burst > 0 && on && (
-          <motion.span key={burst} className="absolute inset-0 rounded-2xl" style={{ boxShadow: `0 0 0 0 ${h.color}` }}
-            initial={{ opacity: 0.6, scale: 1 }} animate={{ opacity: 0, scale: 1.6 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}>
-            <span className="absolute inset-0 rounded-2xl border-2" style={{ borderColor: h.color }} />
-          </motion.span>
+        {pulse > 0 && on && (
+          <motion.span key={pulse} className="pointer-events-none absolute inset-0 rounded-full border-2" style={{ borderColor: h.color }}
+            initial={{ opacity: 0.4, scale: 1 }} animate={{ opacity: 0, scale: 1.5 }} exit={{ opacity: 0 }} transition={{ duration: 0.55, ease: EASE_OUT }} />
         )}
       </AnimatePresence>
-      <motion.span className="relative" animate={on ? { scale: [1, 1.3, 1], rotate: [0, -10, 0] } : { scale: 1 }} transition={{ duration: 0.35 }}>
-        <Icon className={size === "sm" ? "h-4 w-4" : "h-5 w-5"} style={{ color: on ? "#fff" : h.color }} strokeWidth={2.4} />
+      <motion.span className="relative" initial={false} animate={{ scale: on ? [0.82, 1] : 1 }} transition={snap}>
+        <Icon className={size === "sm" ? "h-4 w-4" : "h-[18px] w-[18px]"} style={{ color: on ? "#fff" : Icon === Check ? "#C4C4C4" : "#8A8A8A", transition: "color .2s" }} strokeWidth={Icon === Check ? 2.6 : 2.2} />
       </motion.span>
-      {auto && <Lock className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-paper p-0.5 text-neutral-400 ring-1 ring-line" />}
+      {auto && <Lock className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full bg-paper p-[2px] text-neutral-400 ring-1 ring-line" />}
     </motion.button>
   );
 }
@@ -76,11 +91,11 @@ export function WeekDots({ h }: { h: HabitView }) {
   useEffect(() => setSet(new Set(h.dates)), [h.dates]);
   return (
     <div className="flex gap-1">
-      {days.map((d, i) => {
+      {days.map((d) => {
         const on = set.has(d);
         return (
-          <motion.button key={d} type="button" disabled={h.kind !== "manual"} whileTap={{ scale: 0.8 }}
-            initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0, transition: { delay: i * 0.03 } }}
+          <motion.button key={d} type="button" disabled={h.kind !== "manual"} whileTap={{ scale: 0.86 }}
+            initial={false} animate={{ backgroundColor: on ? h.color : "rgba(245,245,245,1)", color: on ? "#FFFFFF" : "#A3A3A3" }} transition={snap}
             onClick={() => {
               const n = new Set(set);
               if (on) n.delete(d); else n.add(d);
@@ -88,8 +103,8 @@ export function WeekDots({ h }: { h: HabitView }) {
               start(async () => { await toggleCheckAction(h.id, d); });
             }}
             title={d}
-            className="flex h-7 w-7 flex-col items-center justify-center rounded-lg text-[9px] font-bold transition-colors disabled:cursor-default"
-            style={on ? { background: h.color, color: "#fff" } : { background: "#F5F5F5", color: "#A3A3A3" }}>
+            aria-label={`${d}: ${on ? "done" : "not done"}`}
+            className={`flex h-7 w-7 items-center justify-center rounded-md text-[10px] font-semibold disabled:cursor-default ${d === t ? "ring-1 ring-neutral-300 ring-offset-1" : ""}`}>
             {["S", "M", "T", "W", "T", "F", "S"][new Date(d + "T12:00:00Z").getUTCDay()]}
           </motion.button>
         );
@@ -98,21 +113,22 @@ export function WeekDots({ h }: { h: HabitView }) {
   );
 }
 
-/** GitHub-style heatmap of the last 20 weeks, cells pop in one by one. */
+/**
+ * Heatmap of the last weeks, this week on the right. Weeks are laid out newest-first in a reversed, wrapping row
+ * with the height of one row: when space is short, whole old weeks wrap out of sight (never this week, never half a week).
+ */
 export function Heatmap({ h, weeks = 20 }: { h: HabitView; weeks?: number }) {
   const t = today();
   const set = new Set(h.dates);
   const end = addDays(t, 6 - new Date(t + "T12:00:00Z").getUTCDay()); // Saturday of this week
   const start = addDays(end, -(weeks * 7 - 1));
-  const cols = Array.from({ length: weeks }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d)));
+  const cols = Array.from({ length: weeks }, (_, w) => Array.from({ length: 7 }, (_, d) => addDays(start, w * 7 + d))).reverse();
   return (
-    <div className="flex gap-[3px] overflow-x-auto pb-1">
+    <div className="-m-[3px] flex h-[101px] flex-row-reverse flex-wrap gap-[3px] overflow-hidden p-[3px]" title="This week is on the right">
       {cols.map((col, w) => (
-        <div key={w} className="flex flex-col gap-[3px]">
-          {col.map((d, i) => (
-            <motion.span key={d} title={d}
-              initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: (w * 7 + i) * 0.003, type: "spring", stiffness: 500, damping: 30 }}
-              className="h-3 w-3 rounded-[3px]"
+        <div key={col[0]} className="flex shrink-0 animate-fade-in flex-col gap-[3px]" style={{ animationDelay: `${w * 14}ms` }}>
+          {col.map((d) => (
+            <span key={d} title={d} className="h-[11px] w-[11px] rounded-[3px]"
               style={{ background: d > t ? "transparent" : set.has(d) ? h.color : "#EFEFEF", outline: d === t ? `1.5px solid ${h.color}` : undefined, outlineOffset: 1 }} />
           ))}
         </div>
@@ -123,8 +139,8 @@ export function Heatmap({ h, weeks = 20 }: { h: HabitView; weeks?: number }) {
 
 export function StreakBadge({ n, unit }: { n: number; unit: string }) {
   return (
-    <span className={`chip gap-1 ${n ? "bg-brand/10 text-brand" : "bg-mist text-muted"}`}>
-      <Flame className={`h-3 w-3 ${n ? "animate-flicker" : ""}`} /> {n} {unit}{n === 1 ? "" : "s"}
+    <span className={`inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium tabular-nums ${n ? "text-ink" : "text-neutral-400"}`} title={`${n} ${unit}${n === 1 ? "" : "s"} in a row`}>
+      <Flame className={`h-3.5 w-3.5 ${n ? "text-brand" : ""}`} strokeWidth={2.2} /> {n} {unit}{n === 1 ? "" : "s"}
     </span>
   );
 }

@@ -11,8 +11,17 @@ export const AREA_ICONS: Record<string, LucideIcon> = {
   activity: Activity, sparkles: Sparkles,
 };
 
-/** Accent colours for areas (small dots, tints and rings only). */
-export const AREA_COLORS = ["#E10600", "#4F46E5", "#D97706", "#059669", "#7C3AED", "#0891B2", "#DB2777", "#0A0A0A", "#65A30D", "#EA580C"];
+/** Accent colours for areas (small dots, tints and rings only). A calm, slightly muted set that sits well next to black + Sahla red. */
+export const AREA_COLORS = ["#E10600", "#3358D4", "#C27C0E", "#1D8A5F", "#9A4A8C", "#127C8A", "#C23A6B", "#0A0A0A", "#6A8A22", "#B8521F"];
+
+/** The first palette (stock Tailwind colours) mapped to the new one; applied when areas are read, the database is not changed. */
+const LEGACY: Record<string, string> = {
+  "#4F46E5": "#3358D4", "#D97706": "#C27C0E", "#059669": "#1D8A5F", "#7C3AED": "#9A4A8C",
+  "#0891B2": "#127C8A", "#DB2777": "#C23A6B", "#65A30D": "#6A8A22", "#EA580C": "#B8521F",
+};
+export function areaColor(hex: string): string {
+  return LEGACY[hex.toUpperCase()] ?? hex;
+}
 
 export function areaIcon(key: string | undefined): LucideIcon {
   return (key && AREA_ICONS[key]) || Sparkles;

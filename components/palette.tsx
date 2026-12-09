@@ -8,6 +8,8 @@ import {
   Send, Settings, SquareCheckBig, Sunrise,
 } from "lucide-react";
 import { quickAddAction } from "@/app/actions";
+import { EASE_OUT } from "@/lib/motion";
+import { Spinner } from "./client";
 
 type Item = { kind: string; label: string; hint?: string; href?: string; icon: typeof Search; run?: () => void };
 
@@ -44,6 +46,8 @@ export function CommandPalette({
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const gPressed = useRef(0);
+  // what to do once the palette has finished closing (navigating while it fades out left an invisible overlay behind)
+  const after = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const typing = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
@@ -85,7 +89,7 @@ export function CommandPalette({
       // "add task" comes first only when nothing matches; otherwise it's the last option
       const add: Item = {
         kind: "Create", label: `Add task: “${q.trim()}”`, icon: Plus, hint: list.length ? "task" : "↵",
-        run: () => start(async () => { await quickAddAction(q.trim(), { areaId }); setOpen(false); router.refresh(); }),
+        run: () => start(async () => { await quickAddAction(q.trim(), { areaId }); after.current = () => router.refresh(); setOpen(false); }),
       };
       if (list.length) list.push(add); else list.unshift(add);
     }
@@ -97,17 +101,19 @@ export function CommandPalette({
   function choose(it: Item | undefined) {
     if (!it) return;
     if (it.run) return it.run();
+    const href = it.href;
+    if (href) { router.prefetch(href); after.current = () => router.push(href); }
     setOpen(false);
-    if (it.href) router.push(it.href);
   }
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={() => { const f = after.current; after.current = null; f?.(); }}>
     {open && (
-    <motion.div className="fixed inset-0 z-50 flex items-start justify-center bg-ink/30 px-4 pt-[12vh] backdrop-blur-sm" onMouseDown={() => setOpen(false)}
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-      <motion.div className="w-full max-w-xl overflow-hidden rounded-2xl border border-line bg-paper shadow-lift" onMouseDown={(e) => e.stopPropagation()}
-        initial={{ opacity: 0, scale: 0.95, y: -10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97, y: -6 }} transition={{ type: "spring", stiffness: 500, damping: 34 }}>
+    <motion.div key="palette" className="fixed inset-0 z-50 flex items-start justify-center bg-ink/20 px-4 pt-[12vh]"
+      onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.18, ease: EASE_OUT }}>
+      <motion.div className="w-full max-w-xl overflow-hidden rounded-2xl bg-paper shadow-pop"
+        initial={{ opacity: 0, scale: 0.98, y: -4 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.12 } }} transition={{ duration: 0.22, ease: EASE_OUT }}>
         <div className="flex items-center gap-3 border-b border-line px-4">
           <Search className="h-4 w-4 text-muted" />
           <input
@@ -123,7 +129,7 @@ export function CommandPalette({
             className="h-14 flex-1 bg-transparent text-[15px] outline-none placeholder:text-neutral-400"
             dir="auto"
           />
-          {pending ? <span className="text-xs text-muted animate-pulse2">Adding…</span> : <span className="kbd">Esc</span>}
+          {pending ? <Spinner className="h-4 w-4 text-muted" /> : <span className="kbd">Esc</span>}
         </div>
         <ul className="max-h-[50vh] overflow-y-auto p-2">
           {items.map((it, i) => (
@@ -131,19 +137,18 @@ export function CommandPalette({
               <button
                 onMouseEnter={() => setSel(i)}
                 onClick={() => choose(it)}
-                className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-start text-sm ${i === sel ? "text-white" : "text-ink"}`}
+                className={`relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm text-ink ${i === sel ? "bg-black/[.05]" : ""}`}
               >
-                {i === sel && <motion.span layoutId="palette-sel" className="absolute inset-0 -z-0 rounded-xl bg-ink" transition={{ type: "spring", stiffness: 600, damping: 40 }} />}
-                <it.icon className={`relative h-4 w-4 shrink-0 ${i === sel ? "text-white" : "text-muted"}`} />
+                <it.icon className={`relative h-4 w-4 shrink-0 transition-colors duration-160 ${i === sel ? "text-ink" : "text-neutral-400"}`} />
                 <span className="relative min-w-0 flex-1 truncate" dir="auto">{it.label}</span>
-                <span className={`relative text-[11px] ${i === sel ? "text-white/60" : "text-muted"}`}>{it.hint ?? it.kind}</span>
-                {i === sel && <ArrowRight className="relative h-3.5 w-3.5" />}
+                <span className="relative text-[11px] text-neutral-400">{it.hint ?? it.kind}</span>
+                <ArrowRight className={`relative h-3.5 w-3.5 text-neutral-500 transition duration-160 ${i === sel ? "translate-x-0 opacity-100" : "-translate-x-1 opacity-0"}`} />
               </button>
             </li>
           ))}
           {!items.length && <li className="px-3 py-6 text-center text-sm text-muted">Nothing found</li>}
         </ul>
-        <div className="flex items-center gap-3 border-t border-line bg-mist/60 px-4 py-2 text-[11px] text-muted">
+        <div className="flex items-center gap-3 border-t border-line bg-[#FAFAFA] px-4 py-2 text-[11px] text-muted">
           <span><span className="kbd">↑</span> <span className="kbd">↓</span> move</span>
           <span><span className="kbd">↵</span> open</span>
           <span><span className="kbd">N</span> new task</span>
@@ -156,15 +161,15 @@ export function CommandPalette({
   );
 }
 
-export function PaletteButton({ className = "" }: { className?: string }) {
+export function PaletteButton({ className = "", compact }: { className?: string; compact?: boolean }) {
   return (
     <button
       onClick={() => window.dispatchEvent(new Event("open-palette"))}
-      className={`flex items-center gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-sm text-muted transition hover:border-neutral-300 hover:text-ink ${className}`}
+      className={`flex items-center gap-2 rounded-lg border border-line bg-paper px-2.5 py-[7px] text-[13px] text-neutral-500 shadow-soft transition-colors duration-160 hover:border-neutral-300 hover:text-ink ${className}`}
     >
       <Search className="h-4 w-4" />
-      <span className="flex-1 text-start">Search…</span>
-      <span className="kbd">Ctrl K</span>
+      <span className="flex-1 text-start">{compact ? "Search or add…" : "Search…"}</span>
+      {!compact && <span className="kbd">Ctrl K</span>}
     </button>
   );
 }

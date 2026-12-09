@@ -3,36 +3,56 @@
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Repeat } from "lucide-react";
+import { Bot, Repeat, User } from "lucide-react";
 import { toggleDoneAction } from "@/app/actions";
 import { relDay, today } from "@/lib/dates";
-import { LABELS, type Task } from "@/lib/types";
+import { LABELS, type Task, type TaskStatus } from "@/lib/types";
+import { EASE_OUT, smooth, snap } from "@/lib/motion";
 import { celebrate } from "./confetti";
 
 export type Lookup = Record<string, { name: string; color?: string }>;
 
-/** Round checkbox: spring pop, optimistic. */
-export function Check3({ checked, onToggle, color = "#0A0A0A", size = 22, disabled }: { checked: boolean; onToggle: () => void; color?: string; size?: number; disabled?: boolean }) {
+/**
+ * Round checkbox that also shows the status: half-filled = in progress, dashed red = blocked.
+ * Checking it fills the circle, draws the tick and sends one soft ring outwards.
+ */
+export function Check3({ checked, onToggle, color = "#0A0A0A", size = 20, disabled, status }: {
+  checked: boolean; onToggle: () => void; color?: string; size?: number; disabled?: boolean; status?: TaskStatus;
+}) {
+  const [pulse, setPulse] = useState(0);
+  const doing = !checked && status === "doing";
+  const blocked = !checked && status === "blocked";
+  const label = checked ? "Mark as not done" : `Mark as done${doing ? " (in progress)" : blocked ? " (blocked)" : ""}`;
   return (
     <motion.button
-      type="button" role="checkbox" aria-checked={checked} aria-label={checked ? "Mark as not done" : "Mark as done"} disabled={disabled}
-      onClick={(e) => { e.preventDefault(); onToggle(); }}
-      whileTap={{ scale: 0.8 }} whileHover={{ scale: 1.08 }}
-      animate={checked ? { backgroundColor: color, borderColor: color } : { backgroundColor: "#FFFFFF", borderColor: "#D4D4D4" }}
-      transition={{ type: "spring", stiffness: 500, damping: 25 }}
-      className="flex shrink-0 items-center justify-center rounded-full border-2"
+      type="button" role="checkbox" aria-checked={checked} aria-label={label} title={doing ? "In progress" : blocked ? "Blocked" : undefined} disabled={disabled}
+      onClick={(e) => { e.preventDefault(); if (!checked) setPulse((p) => p + 1); onToggle(); }}
+      whileTap={{ scale: 0.86 }} transition={snap}
+      className={`group/check relative flex shrink-0 items-center justify-center rounded-full ${blocked ? "border-[1.5px] border-dashed border-brand" : ""}`}
       style={{ width: size, height: size }}
     >
+      {!blocked && (
+        <motion.span className="absolute inset-0 rounded-full border-[1.5px]" initial={false}
+          animate={checked ? { backgroundColor: color, borderColor: color } : { backgroundColor: "rgba(255,255,255,1)", borderColor: doing ? color : "#CFCFCF" }}
+          transition={snap} />
+      )}
+      {!checked && !blocked && !doing && <span className="absolute inset-0 rounded-full border-[1.5px] border-neutral-400 opacity-0 transition-opacity duration-160 group-hover/check:opacity-100" />}
+      {doing && <span className="absolute inset-[4px] rounded-full" style={{ background: `conic-gradient(${color} 0 50%, transparent 0)` }} />}
+      <svg viewBox="0 0 24 24" className="relative" style={{ width: size * 0.62, height: size * 0.62 }} fill="none" aria-hidden>
+        <motion.path d="M5 12.5l4.2 4.2L19 7" stroke="#fff" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round"
+          initial={false} animate={{ pathLength: checked ? 1 : 0, opacity: checked ? 1 : 0 }} transition={{ duration: checked ? 0.28 : 0.12, ease: EASE_OUT, delay: checked ? 0.06 : 0 }} />
+      </svg>
       <AnimatePresence>
-        {checked && (
-          <motion.span initial={{ scale: 0, rotate: -45 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0 }} transition={{ type: "spring", stiffness: 600, damping: 20 }}>
-            <Check className="text-white" style={{ width: size * 0.55, height: size * 0.55 }} strokeWidth={3.5} />
-          </motion.span>
+        {pulse > 0 && checked && (
+          <motion.span key={pulse} className="pointer-events-none absolute inset-0 rounded-full border-2" style={{ borderColor: color }}
+            initial={{ opacity: 0.45, scale: 1 }} animate={{ opacity: 0, scale: 1.9 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease: EASE_OUT }} />
         )}
       </AnimatePresence>
     </motion.button>
   );
 }
+
+const AGENT_ICON = { owner: User, claude: Bot, codex: Bot, antigravity: Bot, dev: User } as const;
 
 function Row({ task, projects, areas, showArea, back, onDone }: { task: Task; projects: Lookup; areas: Lookup; showArea: boolean; back: string; onDone?: () => void }) {
   const [done, setDone] = useState(task.status === "done");
@@ -40,58 +60,70 @@ function Row({ task, projects, areas, showArea, back, onDone }: { task: Task; pr
   useEffect(() => setDone(task.status === "done"), [task.status]);
   const t0 = today();
   const area = areas[task.areaId];
-  const late = !done && task.due && task.due < t0;
+  const late = !done && !!task.due && task.due < t0;
+  const isToday = !done && task.due === t0;
+  const project = task.projectId ? projects[task.projectId] : undefined;
+  const Agent = AGENT_ICON[task.assignee] ?? Bot;
   return (
-    <div className="group -mx-2 flex items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-mist/70">
-      <Check3 checked={done} color={area?.color ?? "#0A0A0A"} onToggle={() => {
+    <div className="group relative -mx-2 flex min-h-[40px] items-center gap-3 rounded-lg px-2 py-1.5 transition-colors duration-160 ease-out hover:bg-mist/70">
+      <Check3 checked={done} status={task.status} color={area?.color ?? "#0A0A0A"} onToggle={() => {
         const next = !done;
         setDone(next);
         if (next) onDone?.();
         start(() => toggleDoneAction(task.id, next));
       }} />
-      <Link href={`/tasks/${task.id}?back=${encodeURIComponent(back)}`} className="min-w-0 flex-1" dir="auto">
-        <span className={`relative inline-block max-w-full truncate align-middle text-sm font-medium transition-colors ${done ? "text-muted" : "text-ink"}`}>
-          {task.priority === "high" && !done && <span className="me-1.5 inline-block h-1.5 w-1.5 -translate-y-0.5 rounded-full bg-brand" />}
+      <Link href={`/tasks/${task.id}?back=${encodeURIComponent(back)}`} className="min-w-0 flex-1 rounded-sm" dir="auto">
+        <span className={`relative inline-block max-w-full truncate align-middle text-sm transition-colors duration-240 ${done ? "text-neutral-400" : "text-ink"}`}>
+          {task.priority === "high" && !done && <span className="me-2 inline-block h-1.5 w-1.5 -translate-y-px rounded-full bg-brand align-middle" aria-label="High priority" />}
           {task.title}
-          <motion.span className="absolute left-0 top-1/2 h-[1.5px] bg-muted" initial={false} animate={{ width: done ? "100%" : "0%" }} transition={{ duration: 0.25 }} />
+          <motion.span className="absolute inset-x-0 top-1/2 h-px origin-left bg-neutral-400" initial={false}
+            animate={{ scaleX: done ? 1 : 0 }} transition={{ duration: 0.3, ease: EASE_OUT }} />
         </span>
       </Link>
-      <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
-        {task.repeat && <Repeat className="h-3.5 w-3.5 text-neutral-400" aria-label="Repeats" />}
-        {showArea && area && (
-          <span className="chip" style={{ background: `${area.color}14`, color: area.color }}>{area.name}</span>
-        )}
-        {task.projectId && projects[task.projectId] && (
-          <Link href={`/projects/${task.projectId}`} className="chip max-w-[140px] truncate bg-mist text-neutral-700 hover:bg-line" dir="auto">{projects[task.projectId].name}</Link>
-        )}
-        {task.assignee !== "owner" && <span className="chip bg-paper text-neutral-600 ring-1 ring-line">{LABELS[task.assignee]}</span>}
-        {(task.status === "doing" || task.status === "blocked") && !done && (
-          <span className={`chip ${task.status === "doing" ? "bg-ink text-white" : "bg-brand text-white"}`}>{LABELS[task.status]}</span>
+      <div className="hidden min-w-0 shrink items-center gap-3 text-xs text-muted sm:flex">
+        {task.repeat && <Repeat className="h-3.5 w-3.5 shrink-0 text-neutral-400" aria-label="Repeats" />}
+        {(showArea && area) || project ? (
+          <span className="flex min-w-0 items-center gap-1.5">
+            {showArea && area && <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: area.color }} />}
+            {showArea && area && <span className="shrink-0 text-neutral-600">{area.name}</span>}
+            {showArea && area && project && <span className="text-neutral-300">/</span>}
+            {project && <Link href={`/projects/${task.projectId}`} className="max-w-[150px] truncate transition-colors hover:text-ink" dir="auto">{project.name}</Link>}
+          </span>
+        ) : null}
+        {task.assignee !== "owner" && (
+          <span className="flex shrink-0 items-center gap-1" title={`Assigned to ${LABELS[task.assignee]}`}>
+            <Agent className="h-3.5 w-3.5 text-neutral-400" /> {LABELS[task.assignee]}
+          </span>
         )}
       </div>
+      {task.status === "blocked" && !done && <span className="shrink-0 text-xs font-semibold text-brand">Blocked</span>}
       {task.due && (
-        <span className={`chip ${late ? "bg-brand text-white" : task.due === t0 && !done ? "bg-ink text-white" : "bg-mist text-neutral-700"}`} title={task.due}>{relDay(task.due)}</span>
+        <span className={`w-[68px] shrink-0 text-right text-xs tabular-nums ${late ? "font-semibold text-brand" : isToday ? "font-semibold text-ink" : "text-muted"}`} title={task.due}>
+          {relDay(task.due)}
+        </span>
       )}
     </div>
   );
 }
 
-/** Animated task list: rows enter with a stagger, leave smoothly when completed, reorder with layout animation. */
+/** Task list: rows slide in and out smoothly when tasks are added or completed (nothing animates on page load). */
 export function TaskList({
   tasks, projects, areas, showArea = true, back, empty, celebrateWhenEmpty,
 }: { tasks: Task[]; projects: Lookup; areas: Lookup; showArea?: boolean; back: string; empty?: React.ReactNode; celebrateWhenEmpty?: boolean }) {
   const [left, setLeft] = useState(tasks.filter((t) => t.status !== "done").length);
   useEffect(() => setLeft(tasks.filter((t) => t.status !== "done").length), [tasks]);
   return (
-    <motion.div layout>
-      <AnimatePresence initial={true} mode="popLayout">
-        {tasks.map((t, i) => (
+    <div>
+      <AnimatePresence initial={false}>
+        {tasks.map((t) => (
           <motion.div
             key={t.id}
-            layout
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0, transition: { delay: Math.min(i, 12) * 0.03, type: "spring", stiffness: 400, damping: 32 } }}
-            exit={{ opacity: 0, x: 24, height: 0, transition: { duration: 0.28 } }}
+            layout="position"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ ...smooth, opacity: { duration: 0.2, ease: EASE_OUT } }}
+            className="overflow-hidden px-2 -mx-2"
           >
             <Row task={t} projects={projects} areas={areas} showArea={showArea} back={back} onDone={() => {
               const n = left - 1;
@@ -102,6 +134,6 @@ export function TaskList({
         ))}
       </AnimatePresence>
       {!tasks.length && empty}
-    </motion.div>
+    </div>
   );
 }

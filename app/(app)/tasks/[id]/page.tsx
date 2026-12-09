@@ -18,14 +18,14 @@ export default async function TaskPage({ params, searchParams }: { params: { id:
 
   return (
     <>
-      <Link href={back} className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-muted transition-all hover:gap-1.5 hover:text-ink">
-        <ArrowLeft className="h-4 w-4" /> Back
+      <Link href={back} className="group mb-4 inline-flex items-center gap-1 text-[13px] font-medium text-muted transition-colors hover:text-ink">
+        <ArrowLeft className="h-4 w-4 transition-transform duration-160 group-hover:-translate-x-0.5" /> Back
       </Link>
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <form action={saveTaskAction} className="card space-y-4 animate-fade-up" style={{ borderTop: `3px solid ${area?.color ?? "#0A0A0A"}` }}>
+        <form action={saveTaskAction} className="card space-y-5">
           <input type="hidden" name="id" value={task.id} />
           <input type="hidden" name="redirect" value={back} />
-          <input name="title" defaultValue={task.title} required className="input border-0 px-0 text-xl font-black shadow-none focus:ring-0" dir="auto" aria-label="Task" />
+          <input name="title" defaultValue={task.title} required className="input border-0 px-0 text-xl font-semibold tracking-[-0.01em] shadow-none focus:shadow-none" dir="auto" aria-label="Task" />
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="label">Status</label>
@@ -71,7 +71,7 @@ export default async function TaskPage({ params, searchParams }: { params: { id:
                 {WEEKDAYS.map((d, i) => (
                   <label key={d} className="cursor-pointer">
                     <input type="checkbox" name="repeatDays" value={i} defaultChecked={task.repeat?.days?.includes(i)} className="peer sr-only" />
-                    <span className="flex h-8 w-9 items-center justify-center rounded-lg bg-mist text-[11px] font-semibold text-muted transition peer-checked:bg-ink peer-checked:text-white">{d}</span>
+                    <span className="flex h-8 w-9 items-center justify-center rounded-lg bg-mist text-[11px] font-semibold text-muted transition-colors duration-160 peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-ink">{d}</span>
                   </label>
                 ))}
               </div>
@@ -87,7 +87,7 @@ export default async function TaskPage({ params, searchParams }: { params: { id:
 
         <aside className="space-y-4">
           {task.notes && (
-            <div className="card animate-fade-up">
+            <div className="card">
               <p className="label">Preview</p>
               <div className="md" dangerouslySetInnerHTML={{ __html: renderMarkdown(task.notes) }} />
             </div>
@@ -101,7 +101,7 @@ export default async function TaskPage({ params, searchParams }: { params: { id:
           <form action={deleteTaskAction}>
             <input type="hidden" name="id" value={task.id} />
             <input type="hidden" name="redirect" value={back} />
-            <ConfirmButton message="Delete this task?" className="btn-ghost w-full text-brand"><Trash2 className="h-4 w-4" /> Delete task</ConfirmButton>
+            <ConfirmButton message="Delete this task?" className="btn-ghost w-full hover:text-brand"><Trash2 className="h-4 w-4" /> Delete task</ConfirmButton>
           </form>
         </aside>
       </div>

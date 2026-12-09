@@ -5,6 +5,7 @@ import { animate, motion, useInView } from "framer-motion";
 import { Minus, Plus } from "lucide-react";
 import { bumpGoalAction } from "@/app/actions";
 import { celebrate } from "./confetti";
+import { EASE_OUT, settle, snap } from "@/lib/motion";
 
 /** Ring that springs to its value when it scrolls into view. */
 export function SpringRing({ percent, color = "#0A0A0A", size = 84, stroke = 9, children }: { percent: number; color?: string; size?: number; stroke?: number; children?: React.ReactNode }) {
@@ -14,11 +15,11 @@ export function SpringRing({ percent, color = "#0A0A0A", size = 84, stroke = 9, 
   return (
     <div ref={ref} className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#EFEFEF" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#F0F0F0" strokeWidth={stroke} />
         {percent > 0 && (
           <motion.circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
             initial={{ pathLength: 0 }} animate={{ pathLength: inView ? percent / 100 : 0 }}
-            transition={{ type: "spring", stiffness: 60, damping: 16, delay: 0.1 }} />
+            transition={{ ...settle, delay: 0.1 }} />
         )}
       </svg>
       <div className="absolute inset-0 flex items-center justify-center">{children}</div>
@@ -32,7 +33,7 @@ export function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?:
   const prev = useRef(0);
   useEffect(() => {
     const c = animate(prev.current, value, {
-      duration: 0.8, ease: [0.2, 0.7, 0.2, 1],
+      duration: 0.7, ease: EASE_OUT,
       onUpdate: (v) => { if (ref.current) ref.current.textContent = `${Math.round(v * 10) / 10}${suffix}`; },
     });
     prev.current = value;
@@ -44,11 +45,11 @@ export function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?:
 /** Progress bar with a "where you should be" marker. */
 export function PaceBar({ percent, timePercent, color }: { percent: number; timePercent: number; color: string }) {
   return (
-    <div className="relative h-2.5 w-full rounded-full bg-mist">
-      <motion.div className="h-full rounded-full" style={{ background: color }} initial={{ width: 0 }} whileInView={{ width: `${percent}%` }} viewport={{ once: true }}
-        transition={{ type: "spring", stiffness: 60, damping: 18 }} />
-      <motion.span className="absolute -top-1 h-[18px] w-[2px] rounded-full bg-ink/60" style={{ left: `calc(${Math.min(100, timePercent)}% - 1px)` }}
-        initial={{ opacity: 0, scaleY: 0 }} whileInView={{ opacity: 1, scaleY: 1 }} viewport={{ once: true }} transition={{ delay: 0.5 }} title={`Time passed: ${timePercent}%`} />
+    <div className="relative h-1.5 w-full rounded-full bg-black/[.06]">
+      <motion.div className="h-full w-full origin-left rounded-full" style={{ background: color }} initial={{ scaleX: 0 }} whileInView={{ scaleX: Math.min(100, percent) / 100 }} viewport={{ once: true }}
+        transition={settle} />
+      <motion.span className="absolute -top-[5px] h-4 w-[2px] rounded-full bg-ink" style={{ left: `calc(${Math.min(100, timePercent)}% - 1px)` }}
+        initial={{ opacity: 0, scaleY: 0.4 }} whileInView={{ opacity: 1, scaleY: 1 }} viewport={{ once: true }} transition={{ ...snap, delay: 0.35 }} title={`Time passed: ${timePercent}%`} />
     </div>
   );
 }
@@ -69,9 +70,9 @@ export function GoalStepper({ id, value, target, unit, step = 1 }: { id: string;
   };
   return (
     <div className="flex items-center gap-1.5">
-      <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={(e) => bump(-step, e)} className="rounded-lg bg-mist p-1.5 text-neutral-600 hover:text-ink" aria-label="Decrease"><Minus className="h-3.5 w-3.5" /></motion.button>
-      <span className="min-w-[64px] text-center text-sm font-bold"><AnimatedNumber value={v} /> <span className="font-medium text-muted">/ {target}{unit ? ` ${unit}` : ""}</span></span>
-      <motion.button whileTap={{ scale: 0.85 }} type="button" onClick={(e) => bump(step, e)} className="rounded-lg bg-ink p-1.5 text-white" aria-label="Increase"><Plus className="h-3.5 w-3.5" /></motion.button>
+      <motion.button whileTap={{ scale: 0.88 }} transition={snap} type="button" onClick={(e) => bump(-step, e)} className="flex h-7 w-7 items-center justify-center rounded-lg border border-line text-neutral-600 transition-colors hover:bg-mist hover:text-ink" aria-label="Decrease"><Minus className="h-3.5 w-3.5" /></motion.button>
+      <span className="min-w-[64px] text-center text-sm font-semibold"><AnimatedNumber value={v} /> <span className="font-normal text-muted">/ {target}{unit ? ` ${unit}` : ""}</span></span>
+      <motion.button whileTap={{ scale: 0.88 }} transition={snap} type="button" onClick={(e) => bump(step, e)} className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink text-white transition-colors hover:bg-neutral-800" aria-label="Increase"><Plus className="h-3.5 w-3.5" /></motion.button>
     </div>
   );
 }

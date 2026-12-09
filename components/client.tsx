@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
-import { Check } from "lucide-react";
-import { toggleDoneAction } from "@/app/actions";
+import { motion } from "framer-motion";
+import { settle } from "@/lib/motion";
 
 /** A <select> that submits its form as soon as the value changes. */
 export function AutoSelect(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
@@ -19,60 +18,56 @@ export function ConfirmButton({ message, className, children }: { message: strin
   );
 }
 
+/** Small spinner that takes the text colour. */
+export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={`animate-spin ${className}`} fill="none" aria-hidden>
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".25" strokeWidth="3" />
+      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Submit button: while saving, the label fades out and a spinner takes its place (the button keeps its size). */
 export function SubmitButton({ className = "btn", children }: { className?: string; children: React.ReactNode }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={className} disabled={pending}>
-      {pending ? <span className="animate-pulse2">Saving…</span> : children}
+    <button type="submit" className={`${className} relative`} disabled={pending} aria-busy={pending}>
+      <span className={`inline-flex items-center gap-1.5 transition-opacity duration-160 ${pending ? "opacity-0" : "opacity-100"}`}>{children}</span>
+      {pending && <span className="absolute inset-0 flex items-center justify-center"><Spinner /></span>}
     </button>
   );
 }
 
-/** Number that counts up from 0 when it appears. */
-export function CountUp({ value, duration = 700 }: { value: number; duration?: number }) {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setN(value);
-    let raf = 0;
-    const t0 = performance.now();
-    const tick = (t: number) => {
-      const p = Math.min(1, (t - t0) / duration);
-      setN(Math.round(value * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [value, duration]);
-  return <>{n}</>;
-}
-
-/** Round checkbox: one click marks the task done (optimistic, with a little pop). */
-export function DoneCheckbox({ id, done }: { id: string; done: boolean }) {
-  const [checked, setChecked] = useState(done);
-  const [pending, start] = useTransition();
-  const ref = useRef<HTMLButtonElement>(null);
-  useEffect(() => setChecked(done), [done]);
+/**
+ * Number whose digits roll to the new value when it changes (like an odometer).
+ * It does not animate when the page opens, only when the value really changes.
+ */
+export function RollingNumber({ value, className = "" }: { value: number | string; className?: string }) {
+  const str = String(value);
+  const chars = str.split("");
   return (
-    <button
-      ref={ref}
-      type="button"
-      role="checkbox"
-      aria-checked={checked}
-      aria-label={checked ? "Mark as not done" : "Mark as done"}
-      disabled={pending}
-      onClick={() => {
-        const next = !checked;
-        setChecked(next);
-        ref.current?.classList.remove("animate-pop");
-        void ref.current?.offsetWidth;
-        ref.current?.classList.add("animate-pop");
-        start(() => toggleDoneAction(id, next));
-      }}
-      className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2 transition duration-200 ${
-        checked ? "border-ink bg-ink text-white" : "border-neutral-300 bg-paper text-transparent hover:border-ink hover:text-neutral-300"
-      }`}
-    >
-      <Check className="h-3 w-3" strokeWidth={3.5} />
-    </button>
+    <span className={`relative inline-block whitespace-nowrap tabular-nums ${className}`}>
+      <span className="sr-only">{str}</span>
+      <span className="invisible" aria-hidden>{str}</span>
+      <span className="absolute inset-0 flex overflow-hidden" aria-hidden>
+        {chars.map((ch, i) => {
+          const key = chars.length - i; // keyed from the right: units stay units when a digit is added
+          if (!/\d/.test(ch)) return <span key={`s${key}`} className="relative h-full">{ch}</span>;
+          const d = Number(ch);
+          return (
+            <span key={key} className="relative h-full">
+              <span className="invisible">{ch}</span>
+              <motion.span className="absolute inset-x-0 top-0 flex flex-col items-center" style={{ height: "1000%" }}
+                initial={false} animate={{ y: `${-d * 10}%` }} transition={settle}>
+                {Array.from({ length: 10 }, (_, n) => <span key={n} style={{ height: "10%", lineHeight: "inherit" }}>{n}</span>)}
+              </motion.span>
+            </span>
+          );
+        })}
+      </span>
+    </span>
   );
 }
+/** Kept for older imports. */
+export const CountUp = RollingNumber;

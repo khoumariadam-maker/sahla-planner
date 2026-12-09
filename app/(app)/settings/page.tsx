@@ -17,11 +17,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: { s
   return (
     <>
       <PageHeader title="Settings" sub="Your areas, your Sahla target, your timer">
-        {searchParams.saved && <span className="chip animate-scale-in bg-ink py-1 text-xs text-white"><Check className="h-3.5 w-3.5" /> Saved</span>}
+        {searchParams.saved && <span className="inline-flex animate-scale-in items-center gap-1.5 text-xs font-semibold text-ink"><Check className="h-3.5 w-3.5" /> Saved</span>}
       </PageHeader>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <form action={saveSettingsAction} className="card space-y-5 animate-fade-up">
+        <form action={saveSettingsAction} className="card space-y-5">
           <h2 className="h2">Planner</h2>
           <div>
             <label className="label" htmlFor="name">Your first name (for the greeting)</label>
@@ -49,24 +49,24 @@ export default async function SettingsPage({ searchParams }: { searchParams: { s
           <SubmitButton>Save</SubmitButton>
         </form>
 
-        <section className="card animate-fade-up" style={{ animationDelay: "80ms" }}>
+        <section className="card">
           <h2 className="h2 mb-3">Areas</h2>
           <ul className="space-y-2">
             {areas.map((a) => {
               const Icon = AREA_ICONS[a.icon];
               const idx = others.findIndex((x) => x.id === a.id);
               return (
-                <li key={a.id} className={`flex items-center gap-3 rounded-xl border border-line p-2.5 transition ${a.hidden ? "opacity-50" : ""}`}>
+                <li key={a.id} className={`flex items-center gap-3 rounded-xl border border-line px-3 py-2 transition-opacity ${a.hidden ? "opacity-50" : ""}`}>
                   {a.id === SAHLA ? <Lock className="h-4 w-4 text-neutral-300" /> : <AreaMove id={a.id} first={idx === 0} last={idx === others.length - 1} />}
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg text-white" style={{ background: a.color }}>{Icon && <Icon className="h-4 w-4" />}</span>
-                  <span className="flex-1 font-semibold">{a.name}{a.id === SAHLA && <span className="ms-2 chip bg-brand/10 text-brand">always first</span>}</span>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-mist" style={{ color: a.color }}>{Icon && <Icon className="h-4 w-4" />}</span>
+                  <span className="flex-1 text-sm font-medium">{a.name}{a.id === SAHLA && <span className="ms-2 text-xs font-medium text-brand">always first</span>}</span>
                   <a href={`/settings?area=${a.id}`} className="btn-ghost py-1 text-xs">Edit</a>
                   {a.id !== SAHLA && (
                     <form action={saveAreaAction}>
                       <input type="hidden" name="id" value={a.id} /><input type="hidden" name="name" value={a.name} />
                       <input type="hidden" name="icon" value={a.icon} /><input type="hidden" name="color" value={a.color} />
                       <input type="hidden" name="hidden" value={a.hidden ? "0" : "1"} />
-                      <button className="rounded-lg p-1.5 text-muted hover:bg-mist hover:text-ink" aria-label={a.hidden ? "Show" : "Hide"} title={a.hidden ? "Show" : "Hide (data is kept)"}>
+                      <button className="icon-btn" aria-label={a.hidden ? "Show" : "Hide"} title={a.hidden ? "Show" : "Hide (data is kept)"}>
                         {a.hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </button>
                     </form>
@@ -76,8 +76,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: { s
             })}
           </ul>
 
-          <form action={saveAreaAction} className="mt-5 space-y-3 rounded-2xl bg-mist/60 p-4 animate-scale-in" key={editing?.id ?? "new"}>
-            <h3 className="flex items-center gap-1.5 text-sm font-bold">{editing ? `Edit “${editing.name}”` : <><Plus className="h-4 w-4" /> New area</>}</h3>
+          <form action={saveAreaAction} className="mt-5 animate-scale-in space-y-3 rounded-xl bg-[#FAFAFA] p-4 ring-1 ring-inset ring-line" key={editing?.id ?? "new"}>
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold">{editing ? `Edit “${editing.name}”` : <><Plus className="h-4 w-4" /> New area</>}</h3>
             {editing && <input type="hidden" name="id" value={editing.id} />}
             {editing && <input type="hidden" name="hidden" value={editing.hidden ? "1" : "0"} />}
             <input name="name" required defaultValue={editing?.name} placeholder="e.g. Faith, Finance, Family" className="input" />

@@ -1,4 +1,5 @@
 import { store } from "./store";
+import { areaColor } from "./area-style";
 import { addDays, daysBetween, fmtDay, localDay, minutesLabel, quarterOf, today, weekStart } from "./dates";
 import {
   ASSIGNEES, GOAL_KINDS, GOAL_STATUSES, PRIORITIES, PROJECT_STATUSES, SAHLA, TASK_STATUSES, TG_FIELDS,
@@ -93,10 +94,10 @@ function tgPatch(prev: Settings, patch: Partial<Settings>) {
 // ------------------------------------------------------------ areas
 const DEFAULT_AREAS: Omit<Area, "createdAt">[] = [
   { id: SAHLA, name: "Sahla", icon: "store", color: "#E10600", order: 0, hidden: false },
-  { id: "studies", name: "Studies", icon: "study", color: "#4F46E5", order: 1, hidden: false },
-  { id: "work", name: "Work", icon: "work", color: "#D97706", order: 2, hidden: false },
-  { id: "sport", name: "Sport & health", icon: "sport", color: "#059669", order: 3, hidden: false },
-  { id: "personal", name: "Personal", icon: "user", color: "#7C3AED", order: 4, hidden: false },
+  { id: "studies", name: "Studies", icon: "study", color: "#3358D4", order: 1, hidden: false },
+  { id: "work", name: "Work", icon: "work", color: "#C27C0E", order: 2, hidden: false },
+  { id: "sport", name: "Sport & health", icon: "sport", color: "#1D8A5F", order: 3, hidden: false },
+  { id: "personal", name: "Personal", icon: "user", color: "#9A4A8C", order: 4, hidden: false },
 ];
 export async function listAreas(opts: { includeHidden?: boolean } = {}): Promise<Area[]> {
   let areas = await store().all("areas");
@@ -106,6 +107,7 @@ export async function listAreas(opts: { includeHidden?: boolean } = {}): Promise
     for (const a of areas) await store().put("areas", a);
   }
   return areas
+    .map((a) => ({ ...a, color: areaColor(a.color) }))
     .filter((a) => opts.includeHidden || !a.hidden)
     .sort((a, b) => (a.id === SAHLA ? -1 : b.id === SAHLA ? 1 : a.order - b.order));
 }

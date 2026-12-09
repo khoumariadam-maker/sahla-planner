@@ -20,7 +20,7 @@ export default async function ConnectPage() {
           <h2 className="h2">Status</h2>
           <p className="text-sm">Storage: <strong>{storageName()}</strong></p>
           <p className="text-sm">
-            Claude access (MCP_TOKEN): {tokenSet ? <strong>set ✓</strong> : <strong className="text-brand">not set: add MCP_TOKEN (24+ characters) in Vercel settings</strong>}
+            Claude access (MCP_TOKEN): {tokenSet ? <strong>set</strong> : <strong className="text-brand">not set: add MCP_TOKEN (24+ characters) in Vercel settings</strong>}
           </p>
           <p className="text-sm">Endpoint: <code className="break-all rounded bg-mist px-1">{url}</code></p>
         </section>

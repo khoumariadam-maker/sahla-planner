@@ -10,10 +10,10 @@ import { AreaChips, AreaSwitcher, MobileNav, SideNav } from "@/components/nav";
 import { CommandPalette, PaletteButton } from "@/components/palette";
 import { MiniTimer } from "@/components/timer";
 
-function Logo() {
+function Logo({ size = 32 }: { size?: number }) {
   return (
-    <span className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-[17px] font-black text-white shadow-sm">
-      S<span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-brand" />
+    <span className="relative inline-flex shrink-0 items-center justify-center rounded-[10px] bg-ink font-black text-white" style={{ width: size, height: size, fontSize: size * 0.5 }}>
+      S<span className="absolute rounded-full bg-brand" style={{ right: size * 0.16, top: size * 0.16, width: size * 0.15, height: size * 0.15 }} />
     </span>
   );
 }
@@ -30,43 +30,42 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <Providers focusMinutes={settings.focusMinutes} breakMinutes={settings.breakMinutes} defaultArea={areaId === "all" ? SAHLA : areaId}>
       <div className="min-h-screen">
-        <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col overflow-y-auto border-r border-line bg-paper/90 px-3 py-4 backdrop-blur lg:flex">
-          <Link href="/" className="mb-4 flex items-center gap-2.5 px-2">
+        <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto border-r border-line bg-mist px-3 pb-4 pt-5 lg:flex">
+          <Link href="/" className="mb-5 flex items-center gap-2.5 rounded-lg px-1.5">
             <Logo />
-            <span className="leading-tight">
-              <span className="block text-[15px] font-black tracking-tight">{settings.name ? `${settings.name}’s planner` : "Sahla"}</span>
-              <span className="block text-[11px] font-medium text-muted">Life planner · Sahla first</span>
+            <span className="min-w-0 leading-tight">
+              <span className="block truncate text-[14px] font-bold tracking-[-0.01em]">{settings.name ? `${settings.name}’s planner` : "Sahla Planner"}</span>
+              <span className="block text-[11px] text-muted">Sahla first</span>
             </span>
           </Link>
-          <PaletteButton className="mb-4" />
+          <PaletteButton className="mb-5" />
           <div className="mb-4">
-            <p className="label px-3">Areas</p>
+            <p className="label px-2.5">Areas</p>
             <AreaSwitcher areas={areaOpts} current={areaId} />
           </div>
           <SideNav openTasks={areaScoped.length} />
-          <div className="mt-auto space-y-2 px-1 pt-4">
-            <p className="px-2 text-[11px] text-neutral-400"><span className="kbd">N</span> new task · <span className="kbd">/</span> search</p>
+          <div className="mt-auto pt-5">
             <form action={logoutAction}>
-              <button className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-muted transition hover:bg-mist hover:text-ink">
-                <LogOut className="h-3.5 w-3.5" /> Log out
+              <button className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-neutral-500 transition-colors duration-160 hover:bg-black/[.035] hover:text-ink">
+                <LogOut className="h-4 w-4" /> Log out
               </button>
             </form>
           </div>
         </aside>
 
-        <header className="sticky top-0 z-30 border-b border-line bg-paper/90 px-4 pb-2 pt-2.5 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-30 border-b border-line bg-paper/85 px-4 pb-2 pt-2.5 backdrop-blur-md lg:hidden">
           <div className="mb-2 flex items-center gap-3">
-            <Link href="/"><Logo /></Link>
-            <PaletteButton className="flex-1" />
+            <Link href="/" aria-label="Dashboard"><Logo size={30} /></Link>
+            <PaletteButton className="flex-1" compact />
             <form action={logoutAction}>
-              <button aria-label="Log out" className="rounded-lg p-2 text-muted hover:bg-mist"><LogOut className="h-4 w-4" /></button>
+              <button aria-label="Log out" className="icon-btn p-2"><LogOut className="h-4 w-4" /></button>
             </form>
           </div>
           <AreaChips areas={areaOpts} current={areaId} />
         </header>
 
-        <main className="px-4 pb-32 pt-5 lg:ml-64 lg:px-8 lg:pb-12 lg:pt-8">
-          <div className="mx-auto max-w-6xl">{children}</div>
+        <main className="px-4 pb-32 pt-6 lg:ml-60 lg:px-10 lg:pb-16 lg:pt-10">
+          <div className="mx-auto max-w-[1120px]">{children}</div>
         </main>
 
         <MobileNav />

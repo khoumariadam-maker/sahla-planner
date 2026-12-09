@@ -31,9 +31,9 @@ export function DocEditor({ doc, projects, projectId, areas, areaId }: { doc?: D
   ];
 
   return (
-    <form ref={form} action={saveDocAction} className="card space-y-3 animate-fade-up">
+    <form ref={form} action={saveDocAction} className="card space-y-3">
       {doc && <input type="hidden" name="id" value={doc.id} />}
-      <input name="title" defaultValue={doc?.title} required placeholder="Title" className="input border-0 px-0 text-2xl font-black shadow-none focus:ring-0" dir="auto" />
+      <input name="title" defaultValue={doc?.title} required placeholder="Title" className="input border-0 px-0 text-2xl font-bold tracking-[-0.02em] shadow-none focus:shadow-none" dir="auto" />
       <div className="flex flex-wrap items-center gap-2">
         <select name="areaId" defaultValue={doc?.areaId ?? (areaId && areaId !== "all" ? areaId : areas[0]?.id)} className="input w-auto" aria-label="Area">
           {areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
@@ -42,10 +42,10 @@ export function DocEditor({ doc, projects, projectId, areas, areaId }: { doc?: D
           <option value="">No project</option>
           {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
-        <div className="ms-auto flex gap-1 rounded-xl bg-mist p-1">
+        <div className="ms-auto flex gap-0.5 rounded-lg bg-black/[.045] p-0.5">
           {views.map((x) => (
             <button key={x.v} type="button" onClick={() => setView(x.v)}
-              className={`items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${x.cls ?? "flex"} ${view === x.v ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink"}`}>
+              className={`items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors duration-160 ${x.cls ?? "flex"} ${view === x.v ? "bg-paper text-ink shadow-[0_1px_2px_rgba(10,10,10,.08)]" : "text-muted hover:text-ink"}`}>
               <x.icon className="h-3.5 w-3.5" /> {x.label}
             </button>
           ))}

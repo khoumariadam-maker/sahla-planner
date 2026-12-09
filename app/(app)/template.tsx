@@ -1,12 +1,4 @@
-"use client";
-
-import { motion } from "framer-motion";
-
-/** Page transition: each page fades and rises in. */
+/** Remounts on every navigation, so each page rises in once (CSS only: it runs before JavaScript loads). */
 export default function Template({ children }: { children: React.ReactNode }) {
-  return (
-    <motion.div initial={{ opacity: 0, y: 14, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ type: "spring", stiffness: 260, damping: 30, mass: 0.8 }}>
-      {children}
-    </motion.div>
-  );
+  return <div className="page-in">{children}</div>;
 }

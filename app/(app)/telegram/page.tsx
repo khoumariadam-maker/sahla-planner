@@ -1,4 +1,3 @@
-import { Terminal } from "lucide-react";
 import { requireAuth } from "@/lib/session";
 import { getSettings } from "@/lib/data";
 import { hourNow } from "@/lib/dates";
@@ -38,12 +37,12 @@ export default async function TelegramPage() {
           <TelegramSetup tokenSet={tokenSet} cronSet={cronReady()} linked={linked} user={s.tgUser} bot={s.tgBot}
             webhookError={info?.lastError ?? null} webhookMismatch={mismatch} />
           <BriefSchedule morning={s.tgMorning} evening={s.tgEvening} lastMorning={s.tgLastMorning} lastEvening={s.tgLastEvening} ready={tokenSet && linked} />
-          <section className="card animate-fade-up" style={{ animationDelay: "120ms" }}>
-            <h2 className="h2 mb-3"><Terminal className="h-4 w-4" /> Talk to it</h2>
-            <ul className="stagger divide-y divide-line">
-              {COMMANDS.map((c, i) => (
-                <li key={c.cmd} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2.5 text-sm" style={{ ["--i" as string]: i } as React.CSSProperties}>
-                  <code className="rounded-lg bg-ink px-2 py-0.5 font-mono text-xs font-semibold text-white">{c.cmd}</code>
+          <section className="card">
+            <h2 className="h2 mb-3">Talk to it</h2>
+            <ul className="divide-y divide-line">
+              {COMMANDS.map((c) => (
+                <li key={c.cmd} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2.5 text-sm">
+                  <code className="rounded-md bg-mist px-1.5 py-0.5 font-mono text-xs font-semibold text-ink ring-1 ring-inset ring-line">{c.cmd}</code>
                   <span className="flex-1 text-neutral-700">{c.what}</span>
                   {c.example && <code className="w-full rounded-lg bg-mist px-2 py-1 font-mono text-xs text-neutral-600 sm:w-auto">{c.example}</code>}
                 </li>

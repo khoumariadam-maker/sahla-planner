@@ -7,7 +7,8 @@ export function celebrate(opts: { x?: number; y?: number; count?: number } = {})
   window.dispatchEvent(new CustomEvent("sp-confetti", { detail: opts }));
 }
 
-const COLORS = ["#E10600", "#0A0A0A", "#F5F5F5", "#737373", "#4F46E5", "#059669", "#D97706", "#7C3AED"];
+// brand colours only: red, black and two greys (no rainbow)
+const COLORS = ["#E10600", "#0A0A0A", "#E10600", "#BDBDBD", "#0A0A0A", "#737373"];
 
 type P = { x: number; y: number; vx: number; vy: number; r: number; rot: number; vr: number; c: string; life: number; shape: 0 | 1 };
 
@@ -50,11 +51,12 @@ export function Confetti() {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const d = (e as CustomEvent).detail ?? {};
       const x = (d.x ?? window.innerWidth / 2) * devicePixelRatio, y = (d.y ?? window.innerHeight / 3) * devicePixelRatio;
-      const n = d.count ?? 140;
+      const n = d.count ?? 90;
       for (let i = 0; i < n; i++) {
-        const a = Math.random() * Math.PI * 2, s = (4 + Math.random() * 9) * devicePixelRatio;
+        // a fan that opens upwards rather than a full explosion
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1, s = (5 + Math.random() * 8) * devicePixelRatio;
         parts.push({
-          x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 6 * devicePixelRatio, r: (3 + Math.random() * 4) * devicePixelRatio,
+          x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2 * devicePixelRatio, r: (2.5 + Math.random() * 3) * devicePixelRatio,
           rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: COLORS[i % COLORS.length], life: 90 + Math.random() * 60, shape: i % 2 ? 1 : 0,
         });
       }

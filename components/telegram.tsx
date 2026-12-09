@@ -4,17 +4,18 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  AlertTriangle, Check, Clock, Copy, ExternalLink, KeyRound, Loader2, MessageCircle, Moon, RefreshCw, Send, Sun, Unplug, Zap,
+  AlertTriangle, Check, Clock, Copy, ExternalLink, KeyRound, Loader2, MessageCircle, Moon, RefreshCw, Send, Sun, Unplug,
 } from "lucide-react";
 import {
   connectTelegramAction, disconnectTelegramAction, sendBriefNowAction, setBriefAction, telegramStatusAction,
 } from "@/app/actions";
 import { celebrate } from "./confetti";
+import { settle, smooth, snap } from "@/lib/motion";
 
 type Btn = { text: string; callback_data?: string; url?: string };
 export type BriefView = { kind: "morning" | "evening"; text: string; keyboard: Btn[][] };
 
-const spring = { type: "spring", stiffness: 420, damping: 32 } as const;
+const spring = smooth;
 
 // ------------------------------------------------------------ small pieces
 function CopyChip({ text, label }: { text: string; label?: string }) {
@@ -29,7 +30,7 @@ function CopyChip({ text, label }: { text: string; label?: string }) {
       <span className="truncate">{label ?? text}</span>
       <AnimatePresence mode="wait" initial={false}>
         {done
-          ? <motion.span key="ok" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}><Check className="h-3.5 w-3.5 text-emerald-300" /></motion.span>
+          ? <motion.span key="ok" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}><Check className="h-3.5 w-3.5 text-white" /></motion.span>
           : <motion.span key="cp" initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}><Copy className="h-3.5 w-3.5 opacity-60 group-hover:opacity-100" /></motion.span>}
       </AnimatePresence>
     </button>
@@ -38,8 +39,7 @@ function CopyChip({ text, label }: { text: string; label?: string }) {
 
 function StepDot({ n, done, active }: { n: number; done: boolean; active: boolean }) {
   return (
-    <span className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors duration-300 ${done ? "bg-emerald-600 text-white" : active ? "bg-ink text-white" : "bg-mist text-muted"}`}>
-      {active && !done && <span className="absolute inset-0 animate-ping rounded-full bg-ink/20" />}
+    <span className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors duration-300 ${done ? "bg-ink text-white" : active ? "bg-paper text-ink ring-[1.5px] ring-inset ring-ink" : "bg-mist text-muted"}`}>
       <AnimatePresence mode="wait" initial={false}>
         {done ? (
           <motion.svg key="c" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
@@ -61,7 +61,7 @@ export function Switch({ on, onChange, label, disabled }: { on: boolean; onChang
       onClick={() => onChange(!on)}
       className={`relative flex h-7 w-12 shrink-0 items-center rounded-full px-1 transition-colors duration-300 disabled:opacity-40 ${on ? "justify-end bg-ink" : "justify-start bg-neutral-200"}`}
     >
-      <motion.span layout transition={{ type: "spring", stiffness: 700, damping: 35 }} className="h-5 w-5 rounded-full bg-white shadow-md" />
+      <motion.span layout transition={snap} className="h-5 w-5 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,.2)]" />
     </button>
   );
 }
@@ -91,17 +91,17 @@ export function TelegramSetup(props: {
   useEffect(() => setSecret(randomSecret()), []);
 
   return (
-    <section className="card animate-fade-up">
+    <section className="card">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="h2"><Zap className="h-4 w-4" /> Set up</h2>
+        <h2 className="h2">Set up</h2>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.span key={doneCount} initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} className={`chip ${doneCount === 3 ? "bg-emerald-600 text-white" : "bg-mist text-muted"}`}>
+          <motion.span key={doneCount} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={snap} className={`inline-flex items-center gap-1 text-xs font-semibold tabular-nums ${doneCount === 3 ? "text-ink" : "text-muted"}`}>
             {doneCount === 3 ? <><Check className="h-3 w-3" /> All set</> : `${doneCount}/3 done`}
           </motion.span>
         </AnimatePresence>
       </div>
-      <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-mist">
-        <motion.div className="h-full rounded-full bg-emerald-600" initial={{ width: 0 }} animate={{ width: `${(doneCount / 3) * 100}%` }} transition={{ type: "spring", stiffness: 80, damping: 18 }} />
+      <div className="mb-5 h-1 overflow-hidden rounded-full bg-black/[.06]">
+        <motion.div className="h-full w-full origin-left rounded-full bg-ink" initial={{ scaleX: 0 }} animate={{ scaleX: doneCount / 3 }} transition={settle} />
       </div>
       {linked && <div className="mb-4"><ConnectBox {...props} /></div>}
       <ol className="relative space-y-1">
@@ -111,14 +111,14 @@ export function TelegramSetup(props: {
             <li key={s.key} className="relative">
               {i < steps.length - 1 && (
                 <span className="absolute left-4 top-9 h-[calc(100%-1.75rem)] w-0.5 -translate-x-1/2 overflow-hidden rounded bg-mist">
-                  <motion.span className="block h-full w-full origin-top bg-emerald-600" initial={{ scaleY: 0 }} animate={{ scaleY: s.done ? 1 : 0 }} transition={{ duration: 0.6, ease: "easeOut" }} />
+                  <motion.span className="block h-full w-full origin-top bg-ink" initial={{ scaleY: 0 }} animate={{ scaleY: s.done ? 1 : 0 }} transition={{ duration: 0.6, ease: "easeOut" }} />
                 </span>
               )}
               <button type="button" onClick={() => setOpen(isOpen ? null : s.key)} className="flex w-full items-center gap-3 rounded-xl p-1 text-left transition hover:bg-mist/60">
                 <StepDot n={i + 1} done={s.done} active={i === activeIdx} />
                 <span className="flex-1">
                   <span className={`block text-sm font-bold ${s.done ? "text-neutral-500" : ""}`}>{s.title}</span>
-                  {s.done && <span className="block text-xs text-emerald-700">{s.key === "link" ? `Connected${props.user ? ` as ${props.user}` : ""}${props.bot ? ` · @${props.bot}` : ""}` : "Done"}</span>}
+                  {s.done && <span className="block text-xs text-muted">{s.key === "link" ? `Connected${props.user ? ` as ${props.user}` : ""}${props.bot ? ` · @${props.bot}` : ""}` : "Done"}</span>}
                 </span>
                 <motion.span animate={{ rotate: isOpen ? 90 : 0 }} className="text-neutral-300">›</motion.span>
               </button>
@@ -134,7 +134,7 @@ export function TelegramSetup(props: {
                             <li>Copy the token it sends you (looks like <code className="rounded bg-mist px-1">123456:ABC…</code>).</li>
                             <li>Vercel → your project → <b>Settings → Environment Variables</b> → add <CopyChip text="TELEGRAM_BOT_TOKEN" /> with that token → <b>Redeploy</b>.</li>
                           </ol>
-                          <p className="flex items-start gap-1.5 rounded-xl bg-amber-50 p-2.5 text-xs text-amber-800"><KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Keep the token secret: anyone who has it controls your bot. Never paste it in a chat.</p>
+                          <p className="flex items-start gap-1.5 rounded-lg bg-brand/[.05] p-2.5 text-xs text-[#B00500]"><KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0" /> Keep the token secret: anyone who has it controls your bot. Never paste it in a chat.</p>
                         </div>
                       )}
                       {s.key === "cron" && (
@@ -208,14 +208,14 @@ function ConnectBox({ tokenSet, linked, user, bot, webhookError, webhookMismatch
     <div className="space-y-3">
       <AnimatePresence mode="wait" initial={false}>
         {linked && !waiting ? (
-          <motion.div key="linked" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="flex flex-wrap items-center gap-3 rounded-2xl bg-emerald-50 p-3">
-            <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-emerald-600 text-base font-black text-white">
+          <motion.div key="linked" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="flex flex-wrap items-center gap-3 rounded-xl bg-[#FAFAFA] p-3 ring-1 ring-inset ring-line">
+            <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-ink text-base font-bold text-white">
               {(user || "T").slice(0, 1).toUpperCase()}
-              <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-emerald-50 bg-emerald-400" />
+              <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-[#FAFAFA] bg-[#1D8A5F]" title="Connected" />
             </span>
             <span className="min-w-[9rem] flex-1">
-              <span className="block font-bold text-emerald-900">Connected{user ? ` as ${user}` : ""}</span>
-              {bot && <a href={`https://t.me/${bot}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 break-all text-xs text-emerald-700 underline-offset-2 hover:underline">@{bot} <ExternalLink className="h-3 w-3 shrink-0" /></a>}
+              <span className="block font-semibold text-ink">Connected{user ? ` as ${user}` : ""}</span>
+              {bot && <a href={`https://t.me/${bot}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 break-all text-xs text-muted underline-offset-2 hover:underline">@{bot} <ExternalLink className="h-3 w-3 shrink-0" /></a>}
             </span>
             <span className="flex w-full gap-2 sm:w-auto">
               <button type="button" onClick={() => connect(true)} disabled={pending} className="btn-ghost flex-1 py-1.5 text-xs sm:flex-none">
@@ -261,7 +261,7 @@ function ConnectBox({ tokenSet, linked, user, bot, webhookError, webhookMismatch
             {error || (webhookMismatch ? "The bot points to another address. Press Re-sync." : `Telegram reported: ${webhookError}. Press Re-sync if it keeps happening.`)}
           </motion.p>
         )}
-        {note && <motion.p key="note" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-xs font-semibold text-emerald-700">{note}</motion.p>}
+        {note && <motion.p key="note" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-xs font-semibold text-ink">{note}</motion.p>}
       </AnimatePresence>
     </div>
   );
@@ -280,11 +280,11 @@ function relTime(iso: string): string {
 
 export function BriefSchedule({ morning, evening, lastMorning, lastEvening, ready }: { morning: boolean; evening: boolean; lastMorning: string; lastEvening: string; ready: boolean }) {
   const rows = [
-    { kind: "morning" as const, icon: Sun, title: "Morning brief", when: "≈ 7–8 am", what: "Today's tasks (Sahla first), habits, Sahla numbers, goals behind", on: morning, last: lastMorning, tint: "bg-amber-100 text-amber-700" },
-    { kind: "evening" as const, icon: Moon, title: "Evening check-in", when: "≈ 8–9 pm", what: "What you finished, habit buttons, tomorrow, a line for your log", on: evening, last: lastEvening, tint: "bg-indigo-100 text-indigo-700" },
+    { kind: "morning" as const, icon: Sun, title: "Morning brief", when: "≈ 7–8 am", what: "Today's tasks (Sahla first), habits, Sahla numbers, goals behind", on: morning, last: lastMorning, tint: "bg-mist text-neutral-700" },
+    { kind: "evening" as const, icon: Moon, title: "Evening check-in", when: "≈ 8–9 pm", what: "What you finished, habit buttons, tomorrow, a line for your log", on: evening, last: lastEvening, tint: "bg-mist text-neutral-700" },
   ];
   return (
-    <section className="card animate-fade-up" style={{ animationDelay: "60ms" }}>
+    <section className="card">
       <h2 className="h2 mb-3"><Clock className="h-4 w-4" /> Schedule</h2>
       <div className="space-y-2.5">
         {rows.map((r) => <ScheduleRow key={r.kind} {...r} ready={ready} />)}
@@ -315,7 +315,7 @@ function ScheduleRow({ kind, icon: Icon, title, when, what, on, last, tint, read
           <Icon className="h-5 w-5" />
         </motion.span>
         <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-x-2 text-sm font-bold">{title} <span className="chip bg-mist font-medium text-muted">{when}</span></p>
+          <p className="flex flex-wrap items-center gap-x-2 text-sm font-semibold">{title} <span className="text-xs font-normal text-muted">{when}</span></p>
           <p className="truncate text-xs text-muted">{what}</p>
         </div>
         <Switch on={value} label={title} onChange={(v) => { setValue(v); start(() => setBriefAction(kind, v)); }} />
@@ -323,7 +323,7 @@ function ScheduleRow({ kind, icon: Icon, title, when, what, on, last, tint, read
       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2.5 text-xs text-muted">
         <span>Last scheduled: <b className="font-semibold text-neutral-600">{relTime(last)}</b></span>
         <motion.button whileTap={{ scale: 0.94 }} type="button" disabled={!ready || state === "sending"} onClick={sendNow}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-semibold transition disabled:opacity-40 ${state === "sent" ? "bg-emerald-600 text-white" : state === "error" ? "bg-brand/10 text-brand" : "bg-mist text-ink hover:bg-neutral-200"}`}>
+          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-semibold transition disabled:opacity-40 ${state === "sent" ? "bg-ink text-white" : state === "error" ? "bg-brand/10 text-brand" : "bg-mist text-ink hover:bg-neutral-200"}`}>
           <AnimatePresence mode="wait" initial={false}>
             <motion.span key={state} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="inline-flex items-center gap-1.5">
               {state === "sending" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Sending…</>
@@ -360,7 +360,7 @@ export function PhonePreview({ morning, evening, bot, initialTab }: { morning: B
         <div className="flex rounded-xl bg-mist p-1">
           {(["morning", "evening"] as const).map((k) => (
             <button key={k} type="button" onClick={() => setTab(k)} className="relative rounded-lg px-3 py-1 text-xs font-semibold">
-              {tab === k && <motion.span layoutId="tg-tab" className="absolute inset-0 rounded-lg bg-paper shadow-sm" transition={spring} />}
+              {tab === k && <motion.span layoutId="tg-tab" className="absolute inset-0 rounded-md bg-paper shadow-[0_1px_2px_rgba(10,10,10,.08)]" transition={snap} />}
               <span className={`relative inline-flex items-center gap-1 ${tab === k ? "text-ink" : "text-muted"}`}>
                 {k === "morning" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />} {k === "morning" ? "Morning" : "Evening"}
               </span>
@@ -368,8 +368,8 @@ export function PhonePreview({ morning, evening, bot, initialTab }: { morning: B
           ))}
         </div>
       </div>
-      <motion.div initial={{ opacity: 0, y: 24, rotate: -1.5 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ type: "spring", stiffness: 120, damping: 18 }}
-        className="mx-auto w-full max-w-[360px] overflow-hidden rounded-[2.4rem] border-[9px] border-ink bg-ink shadow-lift">
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...smooth, delay: 0.05 }}
+        className="mx-auto w-full max-w-[360px] overflow-hidden rounded-[2.4rem] border-[9px] border-ink bg-ink shadow-pop">
         <div className="flex items-center gap-2.5 bg-paper px-4 pb-2.5 pt-3">
           <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-ink text-sm font-black text-white">
             S<span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-brand" />
@@ -386,7 +386,7 @@ export function PhonePreview({ morning, evening, bot, initialTab }: { morning: B
                 {[0, 1, 2].map((i) => <motion.span key={i} className="h-2 w-2 rounded-full bg-neutral-400" animate={{ y: [0, -4, 0] }} transition={{ duration: 0.7, repeat: Infinity, delay: i * 0.12 }} />)}
               </motion.div>
             ) : (
-              <motion.div key={tab} initial={{ opacity: 0, y: 18, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -10 }} transition={spring} className="origin-bottom-left">
+              <motion.div key={tab} initial={{ opacity: 0, y: 12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.12 } }} transition={smooth} className="origin-bottom-left">
                 <div className="rounded-2xl rounded-bl-md bg-paper px-3.5 pb-1.5 pt-2.5 shadow-sm">
                   <div className="tg-html whitespace-pre-wrap break-words text-[13px] leading-[1.45] text-neutral-900" dangerouslySetInnerHTML={{ __html: brief.text }} />
                   <p className="mt-1 text-right text-[10px] text-neutral-400">{time}</p>
@@ -400,7 +400,7 @@ export function PhonePreview({ morning, evening, bot, initialTab }: { morning: B
                         const label = done && b.callback_data ? (b.text.startsWith("⬜") ? b.text.replace("⬜", "✅") : b.text.startsWith("✅") ? b.text.replace("✅", "⬜") : b.text.replace(/^✓/, "✅")) : b.text;
                         return (
                           <motion.button key={k} type="button" whileTap={{ scale: 0.95 }} onClick={() => b.callback_data && setPressed((p) => ({ ...p, [k]: !p[k] }))}
-                            className={`flex min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[12px] font-semibold backdrop-blur transition ${done ? "bg-emerald-600/90 text-white" : "bg-white/75 text-neutral-800 hover:bg-white"}`}
+                            className={`flex min-w-0 flex-1 items-center justify-center gap-1 rounded-lg px-2 py-2 text-[12px] font-semibold backdrop-blur transition ${done ? "bg-ink/85 text-white" : "bg-white/75 text-neutral-800 hover:bg-white"}`}
                             title={b.url ? "Opens the planner" : "In Telegram this updates your planner"}>
                             <span className="truncate">{label}</span>{b.url && <ExternalLink className="h-3 w-3 shrink-0 opacity-60" />}
                           </motion.button>
