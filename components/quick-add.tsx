@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUp, CalendarDays, Check, Flag, Folder, Plus, Repeat, User } from "lucide-react";
+import { ArrowUp, Bell, CalendarDays, Check, Flag, Folder, Plus, Repeat, User } from "lucide-react";
 import { quickAddAction } from "@/app/actions";
 import { parseQuickAdd } from "@/lib/quickadd";
 import { relDay } from "@/lib/dates";
@@ -13,7 +13,7 @@ import { Spinner } from "./client";
 type Named = { id: string; name: string };
 type AreaOpt = Named & { color: string };
 
-const HINTS = ["in:studies", "#project", "!high", "@claude", "fri", "+3d", "every:mon,thu"];
+const HINTS = ["in:studies", "#project", "!high", "@claude", "fri", "+3d", "14:30", "every:mon,thu"];
 
 /** Quick-add with a live preview of what was understood (area, project, priority, date, repeat). */
 export function QuickAdd({ projects, areas, areaId, projectId, autoFocus }: { projects: Named[]; areas: AreaOpt[]; areaId?: string; projectId?: string; autoFocus?: boolean }) {
@@ -46,6 +46,7 @@ export function QuickAdd({ projects, areas, areaId, projectId, autoFocus }: { pr
     p.priority ? { k: "!", icon: Flag, text: LABELS[p.priority], red: p.priority === "high" } : null,
     p.assignee ? { k: "@", icon: User, text: LABELS[p.assignee] } : null,
     p.due ? { k: "d", icon: CalendarDays, text: relDay(p.due) } : null,
+    p.remindAt ? { k: "t", icon: Bell, text: p.remindAt } : null,
     p.repeat ? { k: "r", icon: Repeat, text: p.repeat.days?.length ? p.repeat.days.map((d) => WEEKDAYS[d]).join(" ") : LABELS[p.repeat.freq] } : null,
   ].filter(Boolean) as { k: string; icon?: typeof Folder; text: string; red?: boolean; color?: string }[];
   const showRow = chips.length > 0 || !!msg || (focused && !text);

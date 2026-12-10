@@ -1,19 +1,20 @@
 import { store } from "./store";
 import { areaColor } from "./area-style";
-import { addDays, daysBetween, fmtDay, localDay, minutesLabel, quarterOf, today, weekStart } from "./dates";
+import { addDays, daysBetween, fmtDay, localDay, minutesLabel, nowHHMM, quarterOf, today, weekStart } from "./dates";
 import {
-  ASSIGNEES, GOAL_KINDS, GOAL_STATUSES, PRIORITIES, PROJECT_STATUSES, SAHLA, TASK_STATUSES, TG_FIELDS,
+  ASSIGNEES, GOAL_KINDS, GOAL_STATUSES, PRIORITIES, PROJECT_STATUSES, SAHLA, TASK_STATUSES, NT_BOOLS, NT_STAMPS, NT_TIMES,
   type Area, type Assignee, type CollectionName, type Collections, type Doc, type Goal, type Habit, type HabitCheck, type LogEntry,
   type Metric, type Priority, type Project, type ProjectStatus, type Repeat, type Session, type Settings, type Task, type TaskStatus,
 } from "./types";
 
-export { addDays, today, weekStart };
+export { addDays, nowHHMM, today, weekStart };
 
 // ------------------------------------------------------------ helpers
 export function newId(): string {
   return crypto.randomUUID().replace(/-/g, "").slice(0, 12);
 }
 const now = () => new Date().toISOString();
+
 
 function str(v: unknown, max: number, fallback = ""): string {
   if (typeof v !== "string") return fallback;
@@ -43,10 +44,12 @@ async function all<C extends CollectionName>(c: C): Promise<Collections[C][]> {
   const rows = (await store().all(c)) as unknown as Record<string, unknown>[];
   return rows.map((r) => {
     const x: Record<string, unknown> = { ...r };
-    if ("createdAt" in x && x.areaId === undefined && c !== "areas" && c !== "checks" && c !== "settings") x.areaId = SAHLA;
+    if ("createdAt" in x && x.areaId === undefined && !["areas", "checks", "settings", "devices", "jobs", "keys"].includes(c)) x.areaId = SAHLA;
     if (c === "tasks") {
       if (x.repeat === undefined) x.repeat = null;
       if (x.seriesId === undefined) x.seriesId = null;
+      if (x.remindAt === undefined) x.remindAt = null;
+      if (x.reminded === undefined) x.reminded = null;
     }
     return x as unknown as Collections[C];
   });
@@ -55,8 +58,8 @@ async function all<C extends CollectionName>(c: C): Promise<Collections[C][]> {
 // ------------------------------------------------------------ settings
 const DEFAULT_SETTINGS: Settings = {
   id: "main", name: "", sahlaTarget: 50, focusMinutes: 25, breakMinutes: 5, weekStartsOn: 0, habitsSeeded: false,
-  tgChatId: "", tgUser: "", tgBot: "", tgAppUrl: "", tgLinkCode: "", tgLinkExpires: "", tgMorning: true, tgEvening: true,
-  tgLastMorning: "", tgLastEvening: "", updatedAt: "",
+  ntMorning: true, ntMorningAt: "07:00", ntEvening: true, ntEveningAt: "20:00", ntHabits: true, ntHabitsAt: "22:00",
+  ntTasks: true, ntTimer: true, ntLastMorning: "", ntLastEvening: "", ntLastHabits: "", ntLastTick: "", updatedAt: "",
 };
 export async function getSettings(): Promise<Settings> {
   const s = await store().get("settings", "main");
@@ -72,7 +75,7 @@ export async function saveSettings(patch: Partial<Settings>): Promise<Settings> 
     breakMinutes: patch.breakMinutes === undefined ? prev.breakMinutes : Math.max(1, Math.min(60, Math.round(num(patch.breakMinutes, 5)))),
     weekStartsOn: patch.weekStartsOn === undefined ? prev.weekStartsOn : [0, 1, 6].includes(Number(patch.weekStartsOn)) ? Number(patch.weekStartsOn) : prev.weekStartsOn,
     habitsSeeded: patch.habitsSeeded ?? prev.habitsSeeded,
-    ...tgPatch(prev, patch),
+    ...ntPatch(prev, patch),
     id: "main",
     updatedAt: now(),
   };
@@ -80,15 +83,19 @@ export async function saveSettings(patch: Partial<Settings>): Promise<Settings> 
   return s;
 }
 
-/** Telegram fields: booleans stay booleans, everything else is a short string. Only set by server code. */
-function tgPatch(prev: Settings, patch: Partial<Settings>) {
+/** Notification fields: switches stay booleans, times are "HH:MM", stamps are short strings. */
+function ntPatch(prev: Settings, patch: Partial<Settings>) {
   const out: Record<string, unknown> = {};
-  for (const k of TG_FIELDS) {
-    const v = patch[k];
-    if (v === undefined) out[k] = prev[k];
-    else out[k] = typeof prev[k] === "boolean" ? Boolean(v) : String(v).slice(0, 200);
-  }
-  return out as Pick<Settings, (typeof TG_FIELDS)[number]>;
+  for (const k of NT_BOOLS) out[k] = patch[k] === undefined ? prev[k] : Boolean(patch[k]);
+  for (const k of NT_TIMES) out[k] = patch[k] === undefined ? prev[k] : hhmm(patch[k]) ?? prev[k];
+  for (const k of NT_STAMPS) out[k] = patch[k] === undefined ? prev[k] : String(patch[k]).slice(0, 40);
+  return out as Pick<Settings, (typeof NT_BOOLS)[number] | (typeof NT_TIMES)[number] | (typeof NT_STAMPS)[number]>;
+}
+/** "7:5" / "07:05" / "7h05" -> "07:05"; anything else -> null. */
+export function hhmm(v: unknown): string | null {
+  const m = /^(\d{1,2})[:h](\d{2})$/.exec(String(v ?? "").trim());
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
+  return `${m[1].padStart(2, "0")}:${m[2]}`;
 }
 
 // ------------------------------------------------------------ areas
@@ -263,6 +270,7 @@ export async function saveTask(input: Partial<Task> & { area?: string }): Promis
   const explicit = input.areaId ?? input.area;
   const areaId = explicit ? await areaIdOr(explicit, prev?.areaId ?? SAHLA) : project?.areaId ?? prev?.areaId ?? SAHLA;
   const repeat = input.repeat === undefined ? prev?.repeat ?? null : cleanRepeat(input.repeat);
+  const remindAt = input.remindAt === undefined ? prev?.remindAt ?? null : hhmm(input.remindAt);
   const t: Task = {
     id: prev?.id ?? newId(),
     areaId: project ? project.areaId : areaId,
@@ -278,9 +286,13 @@ export async function saveTask(input: Partial<Task> & { area?: string }): Promis
     createdAt: prev?.createdAt ?? now(),
     updatedAt: now(),
     doneAt: status === "done" ? prev?.doneAt ?? now() : null,
+    remindAt,
+    reminded: prev?.reminded ?? null,
   };
   if (t.repeat && !t.seriesId) t.seriesId = newId();
   if (t.repeat && !t.due) t.due = today();
+  // a reminder time needs a day: without a due date it means today (or tomorrow if that time has passed)
+  if (t.remindAt && !t.due) t.due = t.remindAt >= nowHHMM() ? today() : addDays(today(), 1);
   await store().put("tasks", t);
   // recurring: completing one creates the next (once per series)
   if (t.repeat && t.status === "done" && prev?.status !== "done") {
@@ -289,7 +301,7 @@ export async function saveTask(input: Partial<Task> & { area?: string }): Promis
     if (!pending) {
       let due = nextDue(t.repeat, t.due ?? today());
       while (due < today()) due = nextDue(t.repeat, due); // don't create a task that's already late
-      const next: Task = { ...t, id: newId(), status: "todo", due, doneAt: null, createdAt: now(), updatedAt: now() };
+      const next: Task = { ...t, id: newId(), status: "todo", due, doneAt: null, reminded: null, createdAt: now(), updatedAt: now() };
       await store().put("tasks", next);
     }
   }
@@ -713,7 +725,7 @@ export async function weekNumbers(start: string) {
   return { start, end, done, byArea, totalMinutes: sessions.reduce((a, x) => a + x.minutes, 0), habitRate: Math.min(100, habitRate), sahlaMetrics, goals: goals.filter((g) => g.goal.status === "active") };
 }
 
-// ------------------------------------------------------------ weekly review (page, Claude, Telegram)
+// ------------------------------------------------------------ weekly review (page, Claude)
 /** Week to review by default: early in a new week (day 1–2) it's the week that just ended. */
 export function defaultReviewStart(weekStartsOn: number): string {
   const current = weekStart(weekStartsOn);

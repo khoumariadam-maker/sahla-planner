@@ -70,7 +70,17 @@ async function fileOps() {
     await fs.mkdir(path.dirname(file), { recursive: true });
     const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
     await fs.writeFile(tmp, JSON.stringify(db, null, 2), "utf8");
-    await fs.rename(tmp, file);
+    // Windows: the rename fails for a moment if another program (antivirus, an editor) has the file open; retry briefly
+    for (let i = 0; ; i++) {
+      try {
+        await fs.rename(tmp, file);
+        return;
+      } catch (e) {
+        const code = (e as { code?: string }).code;
+        if (i >= 20 || !["EPERM", "EBUSY", "EACCES"].includes(code ?? "")) { await fs.rm(tmp, { force: true }); throw e; }
+        await new Promise((ok) => setTimeout(ok, 25 * (i + 1)));
+      }
+    }
   };
   return { read, write };
 }

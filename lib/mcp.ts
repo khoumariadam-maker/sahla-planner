@@ -4,7 +4,7 @@ import {
   saveHabit, saveProject, saveReview, saveTask, setCheck, todayView, weekReview, weekStart,
 } from "./data";
 import { addDays } from "./dates";
-import { notifyOwner } from "./telegram";
+import { pushAll } from "./push";
 import { ASSIGNEES, GOAL_KINDS, GOAL_STATUSES, PRIORITIES, PROJECT_STATUSES, TASK_STATUSES, type Repeat } from "./types";
 
 /**
@@ -12,7 +12,7 @@ import { ASSIGNEES, GOAL_KINDS, GOAL_STATUSES, PRIORITIES, PROJECT_STATUSES, TAS
  * Methods: initialize, ping, tools/list, tools/call. Notifications get 202.
  */
 export const SUPPORTED_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
-const SERVER_INFO = { name: "sahla-planner", version: "0.3.0" };
+const SERVER_INFO = { name: "sahla-planner", version: "0.4.0" };
 const INSTRUCTIONS =
   "The owner's life planner, Sahla first. Everything belongs to an area (Sahla, Studies, Work, Sport & health, Personal). " +
   "Start with get_today or get_overview. Projects, areas, habits and goals can be referenced by id or name. Sahla work comes first, " +
@@ -20,7 +20,8 @@ const INSTRUCTIONS =
   "To plan a week: get_agenda, then create_task / update_task with due dates, keeping Sahla first. " +
   "For the Sunday review: get_week (previous week), discuss with the owner, then save_weekly_review. " +
   "When you finish work for the owner, update the task status and add a short log entry (author is set to claude). " +
-  "Only use send_telegram when the owner asks for it or for something they must not miss. " +
+  "A task can carry a reminder time (remind_at, HH:MM Algeria time): the owner's phone gets a notification on the due date at that time. " +
+  "Only use send_notification when the owner asks for it or for something they must not miss. " +
   "Never delete anything; ask the owner to do deletions in the app.";
 
 type Json = Record<string, unknown>;
@@ -194,12 +195,14 @@ const TOOLS: ToolDef[] = [
       area: S("Area id or name (default: the project's area, else Sahla)"),
       repeat: REPEAT,
       repeat_days: REPEAT_DAYS,
+      remind_at: S("Phone reminder time HH:MM (Algeria time) on the due date; without a due date: today, or tomorrow if passed"),
     }, ["title"]),
     run: async (a) =>
       saveTask({
         areaId: await areaRef(a.area), repeat: repeatFrom(a.repeat, a.repeat_days) ?? undefined,
         title: a.title as string, projectId: (await projectId(a.project)) ?? null, status: a.status as never,
         priority: a.priority as never, assignee: a.assignee as never, due: a.due as string, notes: a.notes as string,
+        remindAt: (a.remind_at as string) || null,
       }),
   },
   {
@@ -218,6 +221,7 @@ const TOOLS: ToolDef[] = [
       area: AREA,
       repeat: REPEAT,
       repeat_days: REPEAT_DAYS,
+      remind_at: S("Phone reminder time HH:MM, or empty string to remove the reminder"),
     }, ["id"]),
     run: async (a) => {
       const prev = await getTask(String(a.id));
@@ -227,6 +231,7 @@ const TOOLS: ToolDef[] = [
         id: prev.id, title: a.title as string | undefined, status: a.status as never, priority: a.priority as never,
         assignee: a.assignee as never, due: a.due as string | undefined, projectId: await projectId(a.project), notes,
         areaId: await areaRef(a.area), repeat: repeatFrom(a.repeat, a.repeat_days),
+        remindAt: a.remind_at === undefined ? undefined : (a.remind_at as string) || null,
       });
     },
   },
@@ -389,12 +394,15 @@ const TOOLS: ToolDef[] = [
     }, ["minutes"]),
     run: async (a) => addSession({ minutes: a.minutes, area: await areaRef(a.area), taskId: (a.task as string) || null, label: a.label as string, date: a.date as string | undefined }),
   },
-  // ---------------------------------------------------------- telegram
+  // ---------------------------------------------------------- phone
   {
-    name: "send_telegram",
-    description: "Send a short plain-text note to the owner's Telegram (if connected). Only when the owner asks, or for something they must not miss.",
-    inputSchema: obj({ text: S("The message (plain text, max 3500 characters)") }, ["text"]),
-    run: async (a) => notifyOwner(String(a.text ?? "")),
+    name: "send_notification",
+    description: "Send a notification to the owner's phone right now. Only when the owner asks, or for something they must not miss.",
+    inputSchema: obj({ title: S("Short title (max 80 characters)"), body: S("The message (max 300 characters)") }, ["title"]),
+    run: async (a) => {
+      const r = await pushAll({ title: String(a.title ?? "").slice(0, 80), body: String(a.body ?? "").slice(0, 300), url: "/", tag: "claude" });
+      return r.devices ? r : "No phone has notifications turned on yet (app > Notifications).";
+    },
   },
 ];
 

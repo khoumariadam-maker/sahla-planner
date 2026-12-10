@@ -53,6 +53,8 @@ export interface Task {
   createdAt: string;
   updatedAt: string;
   doneAt: string | null;
+  remindAt: string | null; // "HH:MM" Algeria time, on the due date
+  reminded: string | null; // "YYYY-MM-DD HH:MM" of the reminder already sent
 }
 
 export interface Doc {
@@ -143,23 +145,52 @@ export interface Settings {
   breakMinutes: number;
   weekStartsOn: number; // 0 = Sunday (Algeria), 1 = Monday, 6 = Saturday
   habitsSeeded: boolean;
-  // Telegram bot (Phase 4)
-  tgChatId: string; // "" = not connected
-  tgUser: string; // first name of the connected Telegram user
-  tgBot: string; // bot username (cached from getMe)
-  tgAppUrl: string; // https://… of the app, saved when connecting (links in messages)
-  tgLinkCode: string; // one-time code for /start <code>
-  tgLinkExpires: string; // ISO
-  tgMorning: boolean;
-  tgEvening: boolean;
-  tgLastMorning: string; // YYYY-MM-DD of the last scheduled morning brief
-  tgLastEvening: string;
+  // Phone notifications (web push). Times are Algeria time "HH:MM".
+  ntMorning: boolean;
+  ntMorningAt: string;
+  ntEvening: boolean;
+  ntEveningAt: string;
+  ntHabits: boolean;
+  ntHabitsAt: string;
+  ntTasks: boolean; // task reminders (tasks with a reminder time)
+  ntTimer: boolean; // focus timer finished
+  ntLastMorning: string; // YYYY-MM-DD it was last sent
+  ntLastEvening: string;
+  ntLastHabits: string;
+  ntLastTick: string; // ISO of the last call from the every-minute scheduler ("" = never)
   updatedAt: string;
 }
 
-export const TG_FIELDS = [
-  "tgChatId", "tgUser", "tgBot", "tgAppUrl", "tgLinkCode", "tgLinkExpires", "tgMorning", "tgEvening", "tgLastMorning", "tgLastEvening",
-] as const;
+export const NT_BOOLS = ["ntMorning", "ntEvening", "ntHabits", "ntTasks", "ntTimer"] as const;
+export const NT_TIMES = ["ntMorningAt", "ntEveningAt", "ntHabitsAt"] as const;
+export const NT_STAMPS = ["ntLastMorning", "ntLastEvening", "ntLastHabits", "ntLastTick"] as const;
+
+/** A phone (browser) that receives notifications. */
+export interface Device {
+  id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  label: string; // "Chrome on Android"
+  createdAt: string;
+  lastOk: string; // ISO of the last successful delivery
+}
+/** A notification to send at a set time (the focus timer). */
+export interface PushJob {
+  id: string; // "timer" (one at a time)
+  at: string; // ISO
+  title: string;
+  body: string;
+  url: string;
+  createdAt: string;
+}
+/** Keys that sign notifications (generated once, unless VAPID_* env vars are set). */
+export interface KeyPair {
+  id: "vapid";
+  publicKey: string;
+  privateKey: string;
+  createdAt: string;
+}
 
 export type Collections = {
   areas: Area;
@@ -173,6 +204,9 @@ export type Collections = {
   goals: Goal;
   sessions: Session;
   settings: Settings;
+  devices: Device;
+  jobs: PushJob;
+  keys: KeyPair;
 };
 export type CollectionName = keyof Collections;
 

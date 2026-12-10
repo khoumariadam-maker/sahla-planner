@@ -1,7 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { saveSessionAction } from "@/app/actions";
+import { cancelTimerAction, saveSessionAction, scheduleTimerAction } from "@/app/actions";
+import { showLocal } from "@/lib/push-client";
+import { timerText } from "@/lib/notify-text";
 import { celebrate } from "./confetti";
 
 export type Mode = "focus" | "break";
@@ -29,6 +31,13 @@ type Ctx = {
 };
 const TimerCtx = createContext<Ctx | null>(null);
 const KEY = "sp_focus_timer_v2";
+
+const canNotify = () => typeof Notification !== "undefined" && Notification.permission === "granted";
+/** Phone notification for the end of a session is handled by the server (works with the screen off); these keep it in sync. */
+const scheduleEnd = (endsAt: number, s: { mode: Mode; total: number; areaId: string }) => {
+  if (canNotify()) scheduleTimerAction({ endsAt, mode: s.mode, minutes: s.total / 60, areaId: s.areaId }).catch(() => {});
+};
+const cancelEnd = () => { if (canNotify()) cancelTimerAction().catch(() => {}); };
 
 function beep() {
   try {
@@ -80,8 +89,14 @@ export function TimerProvider({ children, focusMinutes, breakMinutes, defaultAre
     const id = setInterval(() => {
       if (s.endsAt && Date.now() >= s.endsAt) {
         const done = { ...s, endsAt: null, remaining: 0, finished: true };
+        const onTime = Date.now() - s.endsAt < 5000; // false when the phone was asleep: the server already notified
         setS(done);
         beep();
+        cancelEnd();
+        if (onTime && document.visibilityState === "hidden" && canNotify()) {
+          const t = timerText(s.mode, Math.round(s.total / 60), "");
+          showLocal(t.title, t.body, "/today", "timer").catch(() => {});
+        }
         if (s.mode === "focus") {
           celebrate({ count: 90 });
           save(Math.round(s.total / 60), done);
@@ -95,15 +110,23 @@ export function TimerProvider({ children, focusMinutes, breakMinutes, defaultAre
   const value: Ctx = {
     s, left, running: !!s.endsAt,
     defaults: { focus: focusMinutes, break: breakMinutes },
-    start: () => setS((x) => ({ ...x, endsAt: Date.now() + (x.remaining > 0 ? x.remaining : x.total) * 1000, finished: false, saved: false })),
-    pause: () => setS((x) => ({ ...x, endsAt: null, remaining: x.endsAt ? Math.max(0, Math.round((x.endsAt - Date.now()) / 1000)) : x.remaining })),
-    reset: (mode, minutes) => setS((x) => {
+    start: () => {
+      const endsAt = Date.now() + (s.remaining > 0 ? s.remaining : s.total) * 1000;
+      setS((x) => ({ ...x, endsAt, finished: false, saved: false }));
+      scheduleEnd(endsAt, s);
+    },
+    pause: () => {
+      if (s.endsAt) cancelEnd();
+      setS((x) => ({ ...x, endsAt: null, remaining: x.endsAt ? Math.max(0, Math.round((x.endsAt - Date.now()) / 1000)) : x.remaining }));
+    },
+    reset: (mode, minutes) => { if (s.endsAt) cancelEnd(); setS((x) => {
       const m = mode ?? x.mode;
       const secs = (minutes ?? (m === "focus" ? focusMinutes : breakMinutes)) * 60;
       return { ...x, mode: m, endsAt: null, remaining: secs, total: secs, finished: false, saved: false };
-    }),
+    }); },
     set: (patch) => setS((x) => ({ ...x, ...patch })),
     stopAndSave: () => {
+      if (s.endsAt) cancelEnd();
       const elapsed = Math.round((s.total - left) / 60);
       const st = { ...s, endsAt: null, remaining: s.total, finished: false };
       setS(st);

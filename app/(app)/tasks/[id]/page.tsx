@@ -55,7 +55,11 @@ export default async function TaskPage({ params, searchParams }: { params: { id:
             </div>
             <div>
               <label className="label">Due date</label>
-              <input type="date" name="due" defaultValue={task.due ?? ""} className="input" />
+              <div className="flex gap-2">
+                <input type="date" name="due" defaultValue={task.due ?? ""} className="input min-w-0 flex-1" />
+                <input type="time" name="remindAt" defaultValue={task.remindAt ?? ""} className="input w-[8.5rem]" aria-label="Reminder time" title="Phone reminder at this time on the due date" />
+              </div>
+              <p className="mt-1 text-[11px] text-muted">Add a time to get a phone reminder{task.remindAt ? ` (now ${task.remindAt})` : ""}. Clear it to remove.</p>
             </div>
           </div>
           <fieldset className="rounded-xl border border-line p-3">

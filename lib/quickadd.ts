@@ -1,4 +1,4 @@
-import { addDays, today, weekday } from "./dates";
+import { addDays, nowHHMM, today, weekday } from "./dates";
 import type { Assignee, Priority, Repeat } from "./types";
 
 /**
@@ -9,6 +9,7 @@ import type { Assignee, Priority, Repeat } from "./types";
  *   @me @claude @codex @ag @dev
  *   today, tomorrow (tmr), mon…sun, +3d, +2w, 2026-12-10, 10/12 (day/month)
  *   every:day  every:week  every:month  every:mon,wed,fri
+ *   14:30  9:05  14h30  a reminder time (phone notification); without a date: today, or tomorrow if it has passed
  * Everything else stays in the title. Pure: runs live in the browser (preview) and on the server.
  */
 export interface Parsed {
@@ -21,6 +22,7 @@ export interface Parsed {
   areaName?: string;
   due?: string;
   repeat?: Repeat;
+  remindAt?: string; // "HH:MM"
 }
 type Named = { id: string; name: string };
 
@@ -93,6 +95,10 @@ export function parseQuickAdd(text: string, projects: Named[], areas: Named[] = 
       const p = match(projects, tok.slice(1));
       if (p) { out.projectId = p.id; out.projectName = p.name; continue; }
     }
+    if (!out.remindAt) {
+      const m = /^(?:at:)?(\d{1,2})[:h](\d{2})$/i.exec(tok);
+      if (m && Number(m[1]) <= 23 && Number(m[2]) <= 59) { out.remindAt = `${m[1].padStart(2, "0")}:${m[2]}`; continue; }
+    }
     if (!out.due) {
       const d = parseDate(tok);
       if (d) { out.due = d; continue; }
@@ -100,5 +106,6 @@ export function parseQuickAdd(text: string, projects: Named[], areas: Named[] = 
     keep.push(tok);
   }
   out.title = keep.join(" ");
+  if (out.remindAt && !out.due) out.due = out.remindAt >= nowHHMM() ? today() : addDays(today(), 1);
   return out;
 }

@@ -2,7 +2,7 @@
 
 A life planner with **Sahla first**: every task, project, note, habit, goal and metric belongs to an **area**
 (Sahla, Studies, Work, Sport & health, Personal: rename, recolour, reorder or add your own). Built-in **MCP endpoint**
-so Claude Code can read and update it, and a private **Telegram bot** for a morning brief, an evening check-in and quick capture.
+so Claude Code can read and update it, and **phone notifications** (morning brief, task reminders, focus timer, evening check-in, habit nudge).
 
 Next.js 14 (App Router) · Tailwind · Framer Motion · Upstash Redis (REST, no SDK) · Vercel · installable on phones (PWA).
 
@@ -13,7 +13,8 @@ Next.js 14 (App Router) · Tailwind · Framer Motion · Upstash Redis (REST, no 
 - **Dashboard:** greeting, day streak, week ring, animated stats, **time balance vs your Sahla target**, Focus + Next up,
   habits, goals, 14-day activity, status donut, project rings, log timeline, metric trends.
 - **Smart quick-add:** `Revise chapter 3 in:studies !high fri every:mon,thu` · `#project` `in:area` `!high/!med/!low`
-  `@me/@claude/@codex/@ag/@dev` `today/tomorrow/mon…sun/+3d/+2w/2026-12-10/10/12` `every:day|week|month|mon,wed,fri`.
+  `@me/@claude/@codex/@ag/@dev` `today/tomorrow/mon…sun/+3d/+2w/2026-12-10/10/12` `every:day|week|month|mon,wed,fri`
+  `14:30` / `14h30` (phone reminder).
 - **Recurring tasks:** completing one creates the next automatically.
 - **Habits:** daily or X times a week, one-tap check with confetti, streaks, best streak, last-7-days fixer,
   20-week heatmap. "Sahla minimum" (1 Sahla task done) is checked automatically.
@@ -23,10 +24,10 @@ Next.js 14 (App Router) · Tailwind · Framer Motion · Upstash Redis (REST, no 
   automatically, feeds the time balance.
 - **Weekly review:** numbers by area, habits rate, Sahla time vs target, Sahla metrics, goals; wins / blocks / lessons;
   top 3 per area for next week (optionally created as tasks); saved as a note.
-- **Telegram bot:** morning brief (today's tasks Sahla first, habits, Sahla numbers, focus vs target, goals behind) and
-  evening check-in (what you finished, habit buttons, tomorrow, review day reminder), sent by Vercel Cron. Buttons tick
-  tasks and habits; any text becomes a task (quick-add syntax), `/log`, `/metric`, `/today`, `/checkin`, replies to the
-  check-in go to the log, every capture has Undo. Live phone preview in the app.
+- **Phone notifications** (installed app, web push): morning brief, evening check-in, habit nudge (with buttons that
+  tick habits), task reminders at a time you set (`Call supplier 14:30`, with **Done** and **Snooze 1h** buttons), and the
+  focus timer ending even with the screen off. Each one can be switched off and timed on the **Notifications** page,
+  which also shows a live preview.
 - **Settings:** your name, **Sahla target %** (slider), timer lengths, week start (Sunday default), areas manager.
 - **Also:** command palette (`Ctrl/⌘ K`, `/`, `N`, `G` then `Y/D/T/P/N/H/G/R/L/M/S`), drag-and-drop board,
   markdown notes with live preview (`Ctrl/⌘ S`), log timeline, metric charts, page transitions, reduced-motion support.
@@ -46,16 +47,21 @@ Next.js 14 (App Router) · Tailwind · Framer Motion · Upstash Redis (REST, no 
 
 Random strings: `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`
 
-## Telegram bot (optional, about 5 minutes)
+## Phone notifications
 
-1. In Telegram, open **@BotFather** → `/newbot` → pick a name and a username ending in `bot` → copy the token.
-2. Vercel → *Settings → Environment Variables* → add `TELEGRAM_BOT_TOKEN` (the token) and `CRON_SECRET`
-   (16+ random characters; the app's Telegram page generates one for you) → **Redeploy**.
-3. Open the app → **Telegram** → **Connect Telegram** → press **Start** in the bot. Done.
+1. Install the app on the phone (Chrome → menu → **Install app**) and open it from its icon.
+2. App → **Notifications** → **Turn on** → allow. A test notification arrives. Pick what you want and the times.
 
-Schedule (`vercel.json`, times in UTC): morning `0 6 * * *` (7–8 am Algeria), evening `0 19 * * *` (8–9 pm Algeria).
-On the Hobby plan Vercel runs each job once a day somewhere inside that hour. Switch each one on/off in the app.
-Only the Telegram chat linked with the one-time code gets answers; the webhook checks Telegram's secret header.
+Nothing else is needed for the morning brief, evening check-in and habit nudge: Vercel Cron sends them once a day
+(`vercel.json`, UTC: `0 6`, `0 19`, `0 21` = 07–08, 20–21, 22–23 Algeria; on the Hobby plan inside that hour).
+The signing keys are created automatically and kept in the database (or set `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`).
+
+**Exact times, task reminders and the focus timer** need a call every minute (Vercel's free plan can't do that):
+1. Vercel → *Environment Variables* → `CRON_SECRET` = 16+ random characters → **Redeploy**.
+2. [cron-job.org](https://cron-job.org) (free) → *Create cronjob* → URL `https://<your-app>/api/cron/tick`, every minute,
+   *Advanced → Headers*: `Authorization: Bearer <CRON_SECRET>`.
+The Notifications page shows when it works (green dot). Buttons in notifications ("Done", "Snooze 1h", "✓ habit")
+are signed by the server, so they work without opening the app and can't be forged.
 
 ## Connect Claude Code (one time)
 
@@ -67,8 +73,9 @@ The app's **Claude** page shows the exact URL. Then, in any Claude Code session:
 Claude's tools (most accept `area`):
 - read: `get_today`, `get_overview`, `get_agenda` (next days by due date), `get_week` (review numbers), `list_areas`,
   `list_habits`, `list_goals`, `list_projects`, `list_tasks`, `get_task`, `list_docs`, `get_doc`, `list_logs`, `list_metrics`
-- write: `create_task` / `update_task` (area, repeat, repeat days), `save_project`, `save_doc`, `add_log`, `add_metric`,
-  `save_habit`, `check_habit`, `save_goal`, `log_focus`, `save_weekly_review`, `send_telegram` (a note to your Telegram)
+- write: `create_task` / `update_task` (area, repeat, repeat days, `remind_at` phone reminder), `save_project`, `save_doc`,
+  `add_log`, `add_metric`, `save_habit`, `check_habit`, `save_goal`, `log_focus`, `save_weekly_review`,
+  `send_notification` (a note to your phone)
 
 Claude cannot delete anything; deletions are done in the app. Ask it to *"plan my week"* or *"run my Sunday review"*.
 
@@ -87,13 +94,13 @@ It opens full screen on **Today**.
 
 ## Security notes
 
-- Every page, server action and API route checks the session, the MCP token, Telegram's webhook secret or `CRON_SECRET`
-  itself (the middleware is only a redirect).
+- Every page, server action and API route checks the session, the MCP token, `CRON_SECRET` or a signed notification
+  action itself (the middleware is only a redirect).
 - Login cookie: HMAC-signed, httpOnly, 30 days. Markdown is rendered with HTML escaped and safe links only.
 - Pages send `noindex` and `X-Frame-Options: DENY`.
 - Next.js is on 14.2.35 (latest 14.2 patch, December 2026). Keep it updated: `npm i next@14 && npm run build`.
 
 ## Structure
 
-`lib/data.ts` (all logic) · `lib/telegram.ts` + `app/api/telegram` + `app/api/cron/[kind]` (bot, schedule) · `lib/quickadd.ts` · `lib/store.ts` (Redis/local file, atomic writes) · `lib/mcp.ts` + `app/api/mcp/route.ts` (Claude) ·
+`lib/data.ts` (all logic) · `lib/push.ts` + `lib/notify.ts` + `app/api/cron/[kind]` + `app/api/push/*` + `public/sw.js` (notifications) · `lib/quickadd.ts` · `lib/store.ts` (Redis/local file, atomic writes) · `lib/mcp.ts` + `app/api/mcp/route.ts` (Claude) ·
 `lib/auth.ts`, `lib/session.ts`, `middleware.ts` (login) · `app/(app)/*` (pages, shared layout) · `components/*` (UI, animations).

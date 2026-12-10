@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { SESSION_COOKIE, checkPassword, createSessionValue } from "@/lib/auth";
@@ -12,7 +12,9 @@ import {
   toggleCheck,
 } from "@/lib/data";
 import { parseQuickAdd } from "@/lib/quickadd";
-import { connectBot, disconnectBot, sendBrief, type SendResult } from "@/lib/telegram";
+import { cancelJob, pushAll, removeDevice, setJob, type PushResult } from "@/lib/push";
+import { testPayload } from "@/lib/notify";
+import { timerText } from "@/lib/notify-text";
 import { SAHLA, TASK_STATUSES, type Repeat, type TaskStatus } from "@/lib/types";
 
 const f = (fd: FormData, k: string) => {
@@ -90,6 +92,7 @@ export async function saveTaskAction(fd: FormData) {
     priority: f(fd, "priority") as never,
     assignee: f(fd, "assignee") as never,
     due: fd.has("due") ? f(fd, "due") ?? "" : undefined,
+    remindAt: fd.has("remindAt") ? f(fd, "remindAt") || null : undefined,
     notes: fd.has("notes") ? f(fd, "notes") : undefined,
     repeat: repeatFrom(fd),
   });
@@ -114,7 +117,7 @@ export async function quickAddAction(text: string, defaults: { projectId?: strin
     const p = parseQuickAdd(text, await listProjects(), await listAreas());
     if (!p.title) return { ok: false, error: "Write what to do" };
     await saveTask({
-      title: p.title, priority: p.priority, assignee: p.assignee, due: p.due ?? undefined, repeat: p.repeat ?? null,
+      title: p.title, priority: p.priority, assignee: p.assignee, due: p.due ?? undefined, repeat: p.repeat ?? null, remindAt: p.remindAt ?? null,
       projectId: p.projectId ?? defaults.projectId ?? null,
       areaId: p.areaId ?? (defaults.areaId && defaults.areaId !== "all" ? defaults.areaId : areaFrom()),
     });
@@ -282,45 +285,37 @@ export async function saveReviewAction(fd: FormData) {
   redirect(`/docs/${doc.id}`);
 }
 
-// ------------------------------------------------------------ telegram
-/** Public https address of the app. On Vercel the production domain wins (preview URLs are password-protected). */
-function appUrl(): string {
-  const prod = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  if (prod) return `https://${prod.replace(/^https?:\/\//, "").replace(/\/$/, "")}`;
-  const h = headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
-}
-export async function connectTelegramAction(): Promise<{ ok: boolean; link?: string; bot?: string; code?: string; error?: string }> {
+// ------------------------------------------------------------ notifications
+const NT_SWITCHES = ["ntMorning", "ntEvening", "ntHabits", "ntTasks", "ntTimer"] as const;
+const NT_TIMES = ["ntMorningAt", "ntEveningAt", "ntHabitsAt"] as const;
+/** One switch or one time on the Notifications page. */
+export async function setNotifyAction(key: string, value: boolean | string): Promise<{ ok: boolean }> {
   await requireAuth();
-  const url = appUrl();
-  if (!url.startsWith("https://") && !process.env.TELEGRAM_API_BASE) {
-    return { ok: false, error: "Telegram needs a public https address. Open the planner from your Vercel link and connect from there." };
-  }
-  try {
-    const r = await connectBot(url);
-    return { ok: true, ...r };
-  } catch (e) {
-    return { ok: false, error: (e as Error).message };
-  }
+  if ((NT_SWITCHES as readonly string[]).includes(key)) await saveSettings({ [key]: Boolean(value) });
+  else if ((NT_TIMES as readonly string[]).includes(key)) await saveSettings({ [key]: String(value) });
+  else return { ok: false };
+  revalidatePath("/notifications");
+  return { ok: true };
 }
-export async function telegramStatusAction(): Promise<{ linked: boolean; user: string }> {
+export async function testPushAction(): Promise<PushResult> {
+  await requireAuth();
+  return pushAll(await testPayload());
+}
+export async function removeDeviceAction(id: string) {
+  await requireAuth();
+  await removeDevice(id);
+  revalidatePath("/notifications");
+}
+/** The focus timer started: ask the server to notify the phone when it ends (works with the screen off). */
+export async function scheduleTimerAction(input: { endsAt: number; mode: "focus" | "break"; minutes: number; areaId: string }) {
   await requireAuth();
   const s = await getSettings();
-  return { linked: !!s.tgChatId, user: s.tgUser };
+  if (!s.ntTimer || !Number.isFinite(input.endsAt) || input.endsAt < Date.now() - 60_000 || input.endsAt > Date.now() + 6 * 3600_000) return;
+  const area = (await listAreas()).find((a) => a.id === input.areaId)?.name ?? "";
+  const text = timerText(input.mode === "break" ? "break" : "focus", Math.max(1, Math.round(input.minutes)), area);
+  await setJob({ id: "timer", at: new Date(input.endsAt).toISOString(), ...text, url: "/today" });
 }
-export async function disconnectTelegramAction() {
+export async function cancelTimerAction() {
   await requireAuth();
-  await disconnectBot();
-  revalidatePath("/telegram");
-}
-export async function setBriefAction(kind: "morning" | "evening", on: boolean) {
-  await requireAuth();
-  await saveSettings(kind === "morning" ? { tgMorning: on } : { tgEvening: on });
-  revalidatePath("/telegram");
-}
-export async function sendBriefNowAction(kind: "morning" | "evening"): Promise<SendResult> {
-  await requireAuth();
-  return sendBrief(kind === "evening" ? "evening" : "morning");
+  await cancelJob("timer");
 }

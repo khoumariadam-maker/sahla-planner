@@ -17,6 +17,10 @@ export function weekStart(startsOn = 0, date = today()): string {
 export function daysBetween(a: string, b: string): number {
   return Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000);
 }
+/** Algeria time now, "HH:MM". */
+export function nowHHMM(): string {
+  return new Date(Date.now() + 3600_000).toISOString().slice(11, 16);
+}
 export function hourNow(): number {
   return new Date(Date.now() + 3600_000).getUTCHours();
 }

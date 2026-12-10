@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, Repeat, User } from "lucide-react";
+import { Bell, Bot, Repeat, User } from "lucide-react";
 import { toggleDoneAction } from "@/app/actions";
 import { relDay, today } from "@/lib/dates";
 import { LABELS, type Task, type TaskStatus } from "@/lib/types";
@@ -98,8 +98,9 @@ function Row({ task, projects, areas, showArea, back, onDone }: { task: Task; pr
       </div>
       {task.status === "blocked" && !done && <span className="shrink-0 text-xs font-semibold text-brand">Blocked</span>}
       {task.due && (
-        <span className={`w-[68px] shrink-0 text-right text-xs tabular-nums ${late ? "font-semibold text-brand" : isToday ? "font-semibold text-ink" : "text-muted"}`} title={task.due}>
+        <span className={`min-w-[68px] shrink-0 whitespace-nowrap text-right text-xs tabular-nums ${late ? "font-semibold text-brand" : isToday ? "font-semibold text-ink" : "text-muted"}`} title={task.due}>
           {relDay(task.due)}
+          {task.remindAt && !done && <span className="ms-1 inline-flex items-center gap-0.5 font-normal text-neutral-500"><Bell className="h-3 w-3" aria-label="Reminder" />{task.remindAt}</span>}
         </span>
       )}
     </div>

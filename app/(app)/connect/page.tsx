@@ -31,7 +31,7 @@ export default async function ConnectPage() {
           <p className="text-sm text-muted">
             Then in any Claude Code session: “check my planner”, “plan my week” or “run my Sunday review”. Claude can read
             everything, create and update tasks, plans, habits and goals, log focus time, metrics and log entries, save your
-            weekly review and send you a note on Telegram. It can’t delete anything.
+            weekly review, set task reminders and send a notification to your phone. It can’t delete anything.
           </p>
         </section>
       </div>
