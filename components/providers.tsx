@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { MotionConfig } from "framer-motion";
 import { TimerProvider } from "./timer-context";
 import { Confetti } from "./confetti";
+import { ToastFromUrl, ToastHost } from "./toast";
 
 export function Providers({ children, focusMinutes, breakMinutes, defaultArea }: { children: React.ReactNode; focusMinutes: number; breakMinutes: number; defaultArea: string }) {
   const router = useRouter();
@@ -26,6 +27,8 @@ export function Providers({ children, focusMinutes, breakMinutes, defaultArea }:
       <TimerProvider focusMinutes={focusMinutes} breakMinutes={breakMinutes} defaultArea={defaultArea}>
         {children}
         <Confetti />
+        <ToastHost />
+        <Suspense fallback={null}><ToastFromUrl /></Suspense>
       </TimerProvider>
     </MotionConfig>
   );

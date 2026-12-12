@@ -17,9 +17,7 @@ export function PageHeader({ title, sub, children, area }: { title: string; sub?
         <h1 className="h1 flex flex-wrap items-center gap-x-3 gap-y-1" dir="auto">
           {title}
           {area && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-1 text-xs font-semibold tracking-normal text-neutral-700">
-              <AreaDot color={area.color} size={7} /> {area.name}
-            </span>
+            <span className="rounded-full border border-line bg-paper px-2.5 py-1 text-xs font-medium tracking-normal text-neutral-600">{area.name}</span>
           )}
         </h1>
       </div>
@@ -48,9 +46,7 @@ export function SectionHeader({ title, icon: Icon, count, href, link = "All", ch
 export function AreaTag({ area }: { area?: { name: string; color?: string; icon?: string } | null }) {
   if (!area) return null;
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-neutral-600">
-      <AreaDot color={area.color} size={7} /> {area.name}
-    </span>
+    <span className="whitespace-nowrap text-xs font-medium text-neutral-500">{area.name}</span>
   );
 }
 
@@ -138,7 +134,7 @@ export function ActivityBars({ data }: { data: { date: string; done: number; cre
         {data.map((d, i) => (
           <div key={d.date} className="group relative flex h-full flex-1 items-end justify-center gap-[2px]">
             <div className="bar-grow w-1/2 rounded-t-[3px] bg-neutral-200 transition-colors duration-160 group-hover:bg-neutral-300" style={{ height: `${Math.max(d.created ? 4 : 0, (d.created / max) * 100)}%`, ["--i" as string]: i } as React.CSSProperties} />
-            <div className={`bar-grow w-1/2 rounded-t-[3px] ${d.date === t ? "bg-brand" : "bg-ink"}`} style={{ height: `${Math.max(d.done ? 4 : 0, (d.done / max) * 100)}%`, ["--i" as string]: i } as React.CSSProperties} />
+            <div className={`bar-grow w-1/2 rounded-t-[3px] bg-ink`} style={{ height: `${Math.max(d.done ? 4 : 0, (d.done / max) * 100)}%`, ["--i" as string]: i } as React.CSSProperties} />
             {/* tooltip anchored inwards on the edges, so it never sticks out of the page */}
             <span className={`pointer-events-none absolute -top-8 z-10 translate-y-1 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-lift transition duration-160 ease-out group-hover:translate-y-0 group-hover:opacity-100 ${i < 3 ? "left-0" : i > data.length - 4 ? "right-0" : "left-1/2 -translate-x-1/2"}`}>
               {d.date.slice(5)} · {d.done} done · {d.created} new

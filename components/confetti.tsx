@@ -7,8 +7,8 @@ export function celebrate(opts: { x?: number; y?: number; count?: number } = {})
   window.dispatchEvent(new CustomEvent("sp-confetti", { detail: opts }));
 }
 
-// brand colours only: red, black and two greys (no rainbow)
-const COLORS = ["#E10600", "#0A0A0A", "#E10600", "#BDBDBD", "#0A0A0A", "#737373"];
+// black and greys only
+const COLORS = ["#0A0A0A", "#737373", "#BDBDBD", "#0A0A0A", "#D4D4D4", "#404040"];
 
 type P = { x: number; y: number; vx: number; vy: number; r: number; rot: number; vr: number; c: string; life: number; shape: 0 | 1 };
 

@@ -14,25 +14,20 @@ export default async function ConnectPage() {
 
   return (
     <>
-      <PageHeader title="Connect Claude" sub="Let Claude Code read and update this planner" />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="card min-w-0 space-y-3">
-          <h2 className="h2">Status</h2>
-          <p className="text-sm">Storage: <strong>{storageName()}</strong></p>
-          <p className="text-sm">
-            Claude access (MCP_TOKEN): {tokenSet ? <strong>set</strong> : <strong className="text-brand">not set: add MCP_TOKEN (24+ characters) in Vercel settings</strong>}
-          </p>
-          <p className="text-sm">Endpoint: <code className="break-all rounded bg-mist px-1">{url}</code></p>
+      <PageHeader title="Connect Claude" />
+      <div className="grid gap-5 lg:grid-cols-2">
+        <section className="card min-w-0">
+          <h2 className="h2 mb-3">Status</h2>
+          <dl className="divide-y divide-line text-sm">
+            <div className="flex justify-between gap-4 py-2 first:pt-0"><dt className="text-muted">Storage</dt><dd className="font-medium">{storageName()}</dd></div>
+            <div className="flex justify-between gap-4 py-2"><dt className="text-muted">MCP_TOKEN</dt><dd className={`font-medium ${tokenSet ? "" : "text-brand"}`}>{tokenSet ? "Set" : "Missing"}</dd></div>
+            <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 last:pb-0"><dt className="text-muted">Endpoint</dt><dd className="min-w-0 break-all font-mono text-xs">{url}</dd></div>
+          </dl>
         </section>
-        <section className="card min-w-0 space-y-3">
-          <h2 className="h2">Add it to Claude Code (once)</h2>
-          <p className="text-sm text-muted">In a terminal, replace YOUR_MCP_TOKEN with the token you saved in Vercel:</p>
-          <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-ink p-3 text-xs text-white">{cmd}</pre>
-          <p className="text-sm text-muted">
-            Then in any Claude Code session: “check my planner”, “plan my week” or “run my Sunday review”. Claude can read
-            everything, create and update tasks, plans, habits and goals, log focus time, metrics and log entries, save your
-            weekly review, set task reminders and send a notification to your phone. It can’t delete anything.
-          </p>
+        <section className="card min-w-0">
+          <h2 className="h2 mb-3">Add to Claude Code</h2>
+          <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-mist p-3 font-mono text-xs text-ink ring-1 ring-inset ring-line">{cmd}</pre>
+          <p className="mt-3 text-sm text-muted">Run it once in a terminal, with your token in place of YOUR_MCP_TOKEN.</p>
         </section>
       </div>
     </>

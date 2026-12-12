@@ -25,6 +25,10 @@ const back = (fd: FormData, fallback = "/") => {
   const to = f(fd, "redirect");
   return to && to.startsWith("/") && !to.startsWith("//") ? to : fallback;
 };
+/** Adds ?t=<kind> so the next page shows a toast (components/toast.tsx > ToastFromUrl). */
+function toastUrl(path: string, kind: string): string {
+  return `${path}${path.includes("?") ? "&" : "?"}t=${kind}`;
+}
 function refresh() {
   revalidatePath("/", "layout");
 }
@@ -64,13 +68,13 @@ export async function saveProjectAction(fd: FormData) {
   const id = f(fd, "id") || undefined;
   const p = await saveProject({ id, name: f(fd, "name"), description: f(fd, "description"), status: f(fd, "status") as never, areaId: id ? f(fd, "areaId") : areaFrom(fd) });
   refresh();
-  redirect(f(fd, "redirect") ? back(fd) : `/projects/${p.id}`);
+  redirect(toastUrl(f(fd, "redirect") ? back(fd) : `/projects/${p.id}`, "saved"));
 }
 export async function deleteProjectAction(fd: FormData) {
   await requireAuth();
   await deleteProject(f(fd, "id")!);
   refresh();
-  redirect("/projects");
+  redirect(toastUrl("/projects", "deleted"));
 }
 
 // ------------------------------------------------------------ tasks
@@ -97,7 +101,7 @@ export async function saveTaskAction(fd: FormData) {
     repeat: repeatFrom(fd),
   });
   refresh();
-  redirect(back(fd, "/tasks"));
+  redirect(toastUrl(back(fd, "/tasks"), "saved"));
 }
 export async function setTaskStatusAction(fd: FormData) {
   await requireAuth();
@@ -108,24 +112,30 @@ export async function deleteTaskAction(fd: FormData) {
   await requireAuth();
   await deleteTask(f(fd, "id")!);
   refresh();
-  redirect(back(fd, "/tasks"));
+  redirect(toastUrl(back(fd, "/tasks"), "deleted"));
 }
 /** Smart quick-add (called from the client). */
-export async function quickAddAction(text: string, defaults: { projectId?: string; areaId?: string } = {}): Promise<{ ok: boolean; error?: string }> {
+export async function quickAddAction(text: string, defaults: { projectId?: string; areaId?: string } = {}): Promise<{ ok: boolean; id?: string; error?: string }> {
   await requireAuth();
   try {
     const p = parseQuickAdd(text, await listProjects(), await listAreas());
     if (!p.title) return { ok: false, error: "Write what to do" };
-    await saveTask({
+    const t = await saveTask({
       title: p.title, priority: p.priority, assignee: p.assignee, due: p.due ?? undefined, repeat: p.repeat ?? null, remindAt: p.remindAt ?? null,
       projectId: p.projectId ?? defaults.projectId ?? null,
       areaId: p.areaId ?? (defaults.areaId && defaults.areaId !== "all" ? defaults.areaId : areaFrom()),
     });
     refresh();
-    return { ok: true };
+    return { ok: true, id: t.id };
   } catch (e) {
     return { ok: false, error: (e as Error).message };
   }
+}
+/** Undo of a quick-add (the toast's "Undo"). */
+export async function undoAddAction(id: string) {
+  await requireAuth();
+  await deleteTask(id);
+  refresh();
 }
 export async function toggleDoneAction(id: string, done: boolean) {
   await requireAuth();
@@ -144,13 +154,13 @@ export async function saveDocAction(fd: FormData) {
   await requireAuth();
   const d = await saveDoc({ id: f(fd, "id") || undefined, title: f(fd, "title"), body: f(fd, "body") ?? "", projectId: f(fd, "projectId") || null, areaId: areaFrom(fd) });
   refresh();
-  redirect(`/docs/${d.id}`);
+  redirect(toastUrl(`/docs/${d.id}`, "saved"));
 }
 export async function deleteDocAction(fd: FormData) {
   await requireAuth();
   await deleteDoc(f(fd, "id")!);
   refresh();
-  redirect(back(fd, "/docs"));
+  redirect(toastUrl(back(fd, "/docs"), "deleted"));
 }
 
 // ------------------------------------------------------------ log & metrics
@@ -158,7 +168,7 @@ export async function addLogAction(fd: FormData) {
   await requireAuth();
   await addLog({ text: f(fd, "text"), date: f(fd, "date"), projectId: f(fd, "projectId") || null, author: "owner", area: areaFrom(fd) });
   refresh();
-  redirect(back(fd, "/log"));
+  redirect(toastUrl(back(fd, "/log"), "logged"));
 }
 export async function deleteLogAction(fd: FormData) {
   await requireAuth();
@@ -169,7 +179,7 @@ export async function addMetricAction(fd: FormData) {
   await requireAuth();
   await addMetric({ name: f(fd, "name"), value: f(fd, "value"), date: f(fd, "date"), note: f(fd, "note"), area: f(fd, "areaId") || undefined });
   refresh();
-  redirect(back(fd, "/metrics"));
+  redirect(toastUrl(back(fd, "/metrics"), "added"));
 }
 export async function deleteMetricAction(fd: FormData) {
   await requireAuth();
@@ -194,7 +204,7 @@ export async function saveHabitAction(fd: FormData) {
     frequency: f(fd, "frequency") as never, target: f(fd, "target") as never,
   });
   refresh();
-  redirect(back(fd, "/habits"));
+  redirect(toastUrl(back(fd, "/habits"), "saved"));
 }
 export async function toggleCheckAction(habitId: string, date?: string): Promise<{ ok: boolean; checked?: boolean; error?: string }> {
   await requireAuth();
@@ -215,7 +225,7 @@ export async function deleteHabitAction(fd: FormData) {
   await requireAuth();
   await deleteHabit(f(fd, "id")!);
   refresh();
-  redirect("/habits");
+  redirect(toastUrl("/habits", "deleted"));
 }
 
 // ------------------------------------------------------------ goals
@@ -228,7 +238,7 @@ export async function saveGoalAction(fd: FormData) {
     manualValue: fd.has("manualValue") ? (f(fd, "manualValue") as never) : undefined,
   });
   refresh();
-  redirect(back(fd, "/goals"));
+  redirect(toastUrl(back(fd, "/goals"), "saved"));
 }
 export async function bumpGoalAction(id: string, delta: number) {
   await requireAuth();
@@ -246,7 +256,7 @@ export async function deleteGoalAction(fd: FormData) {
   await requireAuth();
   await deleteGoal(f(fd, "id")!);
   refresh();
-  redirect("/goals");
+  redirect(toastUrl("/goals", "deleted"));
 }
 
 // ------------------------------------------------------------ settings & areas
@@ -257,13 +267,13 @@ export async function saveSettingsAction(fd: FormData) {
     breakMinutes: f(fd, "breakMinutes") as never, weekStartsOn: f(fd, "weekStartsOn") as never,
   });
   refresh();
-  redirect("/settings?saved=1");
+  redirect(toastUrl("/settings", "saved"));
 }
 export async function saveAreaAction(fd: FormData) {
   await requireAuth();
   await saveArea({ id: f(fd, "id") || undefined, name: f(fd, "name"), icon: f(fd, "icon"), color: f(fd, "color"), hidden: f(fd, "hidden") === "1" });
   refresh();
-  redirect("/settings");
+  redirect(toastUrl("/settings", "saved"));
 }
 export async function moveAreaAction(id: string, dir: -1 | 1) {
   await requireAuth();
@@ -282,7 +292,7 @@ export async function saveReviewAction(fd: FormData) {
     top, createTasks: f(fd, "createTasks") === "1", author: "owner",
   });
   refresh();
-  redirect(`/docs/${doc.id}`);
+  redirect(toastUrl(`/docs/${doc.id}`, "review"));
 }
 
 // ------------------------------------------------------------ notifications

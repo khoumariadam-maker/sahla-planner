@@ -1,14 +1,13 @@
-import { Check, Eye, EyeOff, Lock, Plus } from "lucide-react";
+import { Eye, EyeOff, Lock, Plus } from "lucide-react";
 import { requireAuth } from "@/lib/session";
 import { getSettings, listAreas } from "@/lib/data";
-import { AREA_ICONS } from "@/lib/area-style";
 import { PageHeader } from "@/components/ui";
 import { SubmitButton } from "@/components/client";
-import { AreaMove, IconPicker, SahlaTarget, Swatches } from "@/components/forms-client";
+import { AreaMove, SahlaTarget } from "@/components/forms-client";
 import { saveAreaAction, saveSettingsAction } from "@/app/actions";
 import { SAHLA } from "@/lib/types";
 
-export default async function SettingsPage({ searchParams }: { searchParams: { saved?: string; area?: string } }) {
+export default async function SettingsPage({ searchParams }: { searchParams: { area?: string } }) {
   await requireAuth();
   const [s, areas] = await Promise.all([getSettings(), listAreas({ includeHidden: true })]);
   const others = areas.filter((a) => a.id !== SAHLA);
@@ -16,9 +15,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: { s
 
   return (
     <>
-      <PageHeader title="Settings" sub="Your areas, your Sahla target, your timer">
-        {searchParams.saved && <span className="inline-flex animate-scale-in items-center gap-1.5 text-xs font-semibold text-ink"><Check className="h-3.5 w-3.5" /> Saved</span>}
-      </PageHeader>
+      <PageHeader title="Settings" />
 
       <div className="grid gap-5 lg:grid-cols-2">
         <form action={saveSettingsAction} className="card space-y-5">
@@ -53,18 +50,15 @@ export default async function SettingsPage({ searchParams }: { searchParams: { s
           <h2 className="h2 mb-3">Areas</h2>
           <ul className="space-y-2">
             {areas.map((a) => {
-              const Icon = AREA_ICONS[a.icon];
               const idx = others.findIndex((x) => x.id === a.id);
               return (
                 <li key={a.id} className={`flex items-center gap-3 rounded-xl border border-line px-3 py-2 transition-opacity ${a.hidden ? "opacity-50" : ""}`}>
                   {a.id === SAHLA ? <Lock className="h-4 w-4 text-neutral-300" /> : <AreaMove id={a.id} first={idx === 0} last={idx === others.length - 1} />}
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-mist" style={{ color: a.color }}>{Icon && <Icon className="h-4 w-4" />}</span>
-                  <span className="flex-1 text-sm font-medium">{a.name}{a.id === SAHLA && <span className="ms-2 text-xs font-medium text-brand">always first</span>}</span>
+                  <span className="flex-1 text-sm font-medium">{a.name}{a.id === SAHLA && <span className="ms-2 text-xs font-normal text-muted">always first</span>}</span>
                   <a href={`/settings?area=${a.id}`} className="btn-ghost py-1 text-xs">Edit</a>
                   {a.id !== SAHLA && (
                     <form action={saveAreaAction}>
                       <input type="hidden" name="id" value={a.id} /><input type="hidden" name="name" value={a.name} />
-                      <input type="hidden" name="icon" value={a.icon} /><input type="hidden" name="color" value={a.color} />
                       <input type="hidden" name="hidden" value={a.hidden ? "0" : "1"} />
                       <button className="icon-btn" aria-label={a.hidden ? "Show" : "Hide"} title={a.hidden ? "Show" : "Hide (data is kept)"}>
                         {a.hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -80,9 +74,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: { s
             <h3 className="flex items-center gap-1.5 text-sm font-semibold">{editing ? `Edit “${editing.name}”` : <><Plus className="h-4 w-4" /> New area</>}</h3>
             {editing && <input type="hidden" name="id" value={editing.id} />}
             {editing && <input type="hidden" name="hidden" value={editing.hidden ? "1" : "0"} />}
-            <input name="name" required defaultValue={editing?.name} placeholder="e.g. Faith, Finance, Family" className="input" />
-            <Swatches value={editing?.color} />
-            <IconPicker value={editing?.icon ?? "sparkles"} />
+            <input name="name" required defaultValue={editing?.name} placeholder="Area name" className="input" />
             <div className="flex gap-2">
               <SubmitButton>{editing ? "Save area" : "Add area"}</SubmitButton>
               {editing && <a href="/settings" className="btn-ghost">Cancel</a>}

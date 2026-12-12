@@ -66,11 +66,11 @@ export function FocusTimer({ areas, tasks }: { areas: Opt[]; tasks: TaskOpt[] })
 
       {s.mode === "focus" && (
         <div className="grid w-full grid-cols-1 gap-2">
-          <div className="mx-auto flex w-max max-w-full gap-0.5 overflow-x-auto [scrollbar-width:none]">
+          <div className="flex flex-wrap justify-center gap-1">
             {areas.map((a) => (
               <button key={a.id} disabled={running} onClick={() => set({ areaId: a.id, taskId: "" })}
                 className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors duration-160 disabled:opacity-60 ${s.areaId === a.id ? "bg-paper text-ink ring-1 ring-inset ring-neutral-300" : "text-neutral-500 hover:text-ink"}`}>
-                <span className="h-1.5 w-1.5 rounded-full" style={{ background: a.color }} /> {a.name}
+                {a.name}
               </button>
             ))}
           </div>

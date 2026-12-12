@@ -8,6 +8,7 @@ import { AREA_ICONS } from "@/lib/area-style";
 import { addDays, today } from "@/lib/dates";
 import { EASE_OUT, settle, snap } from "@/lib/motion";
 import { celebrate } from "./confetti";
+import { toast } from "./toast";
 
 export type HabitView = {
   id: string; name: string; icon: string; color: string; areaName: string; kind: "manual" | "sahla-task";
@@ -53,7 +54,11 @@ export function HabitToggle({ h, allIds, size = "md" }: { h: HabitView; allIds?:
           const allDone = others.every((id) => document.querySelector(`[data-habit="${id}"][aria-pressed="true"]`));
           if (allIds && allIds.length > 1 && allDone) celebrate({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
         }
-        start(async () => { const res = await toggleCheckAction(h.id); if (!res.ok) setOn(!next); });
+        start(async () => {
+          const res = await toggleCheckAction(h.id);
+          if (!res.ok) { setOn(!next); toast(res.error ?? "Could not save", { error: true }); }
+          else if (next) toast(`${h.name} ✓`);
+        });
       }}
       data-habit={h.id}
       className="relative flex shrink-0 items-center justify-center rounded-full disabled:cursor-default"
@@ -129,7 +134,7 @@ export function Heatmap({ h, weeks = 20 }: { h: HabitView; weeks?: number }) {
         <div key={col[0]} className="flex shrink-0 animate-fade-in flex-col gap-[3px]" style={{ animationDelay: `${w * 14}ms` }}>
           {col.map((d) => (
             <span key={d} title={d} className="h-[11px] w-[11px] rounded-[3px]"
-              style={{ background: d > t ? "transparent" : set.has(d) ? h.color : "#EFEFEF", outline: d === t ? `1.5px solid ${h.color}` : undefined, outlineOffset: 1 }} />
+              style={{ background: d > t ? "transparent" : set.has(d) ? h.color : "#EFEFEF", outline: d === t ? "1.5px solid #A3A3A3" : undefined, outlineOffset: 1 }} />
           ))}
         </div>
       ))}
@@ -140,7 +145,7 @@ export function Heatmap({ h, weeks = 20 }: { h: HabitView; weeks?: number }) {
 export function StreakBadge({ n, unit }: { n: number; unit: string }) {
   return (
     <span className={`inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium tabular-nums ${n ? "text-ink" : "text-neutral-400"}`} title={`${n} ${unit}${n === 1 ? "" : "s"} in a row`}>
-      <Flame className={`h-3.5 w-3.5 ${n ? "text-brand" : ""}`} strokeWidth={2.2} /> {n} {unit}{n === 1 ? "" : "s"}
+      <Flame className={`h-3.5 w-3.5 ${n ? "text-ink" : ""}`} strokeWidth={2.2} /> {n} {unit}{n === 1 ? "" : "s"}
     </span>
   );
 }

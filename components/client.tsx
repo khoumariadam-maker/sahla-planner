@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { motion } from "framer-motion";
 import { settle } from "@/lib/motion";
@@ -40,26 +41,39 @@ export function SubmitButton({ className = "btn", children }: { className?: stri
 }
 
 /**
- * Number whose digits roll to the new value when it changes (like an odometer).
- * It does not animate when the page opens, only when the value really changes.
+ * Number whose digits roll like an odometer: up from 0 the first time it comes on screen,
+ * then to each new value. The server HTML shows the real number (no JavaScript needed to read it).
  */
 export function RollingNumber({ value, className = "" }: { value: number | string; className?: string }) {
   const str = String(value);
   const chars = str.split("");
+  const ref = useRef<HTMLSpanElement>(null);
+  const [phase, setPhase] = useState<"real" | "zero" | "live">("real");
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setPhase("zero"); // jump to 0 before the first paint after hydration…
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { requestAnimationFrame(() => setPhase("live")); io.disconnect(); } // …then roll up when seen
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
-    <span className={`relative inline-block whitespace-nowrap tabular-nums ${className}`}>
+    <span ref={ref} className={`relative inline-block whitespace-nowrap tabular-nums ${className}`}>
       <span className="sr-only">{str}</span>
       <span className="invisible" aria-hidden>{str}</span>
       <span className="absolute inset-0 flex overflow-hidden" aria-hidden>
         {chars.map((ch, i) => {
           const key = chars.length - i; // keyed from the right: units stay units when a digit is added
           if (!/\d/.test(ch)) return <span key={`s${key}`} className="relative h-full">{ch}</span>;
-          const d = Number(ch);
+          const d = phase === "zero" ? 0 : Number(ch);
           return (
             <span key={key} className="relative h-full">
               <span className="invisible">{ch}</span>
               <motion.span className="absolute inset-x-0 top-0 flex flex-col items-center" style={{ height: "1000%" }}
-                initial={false} animate={{ y: `${-d * 10}%` }} transition={settle}>
+                initial={false} animate={{ y: `${-d * 10}%` }}
+                transition={phase === "zero" ? { duration: 0 } : { ...settle, delay: Math.min(i, 4) * 0.04 }}>
                 {Array.from({ length: 10 }, (_, n) => <span key={n} style={{ height: "10%", lineHeight: "inherit" }}>{n}</span>)}
               </motion.span>
             </span>

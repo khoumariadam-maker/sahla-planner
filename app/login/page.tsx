@@ -15,7 +15,6 @@ export default function LoginPage() {
             S<span className="absolute right-2 top-2 h-[7px] w-[7px] rounded-full bg-brand" />
           </span>
           <h1 className="mt-4 text-2xl font-black tracking-[-0.03em]">Sahla Planner</h1>
-          <p className="mt-1 text-sm text-muted">Plans, tasks and progress in one place</p>
         </div>
         <div className="space-y-3 rounded-2xl border border-line bg-paper p-5 shadow-soft">
           <div>

@@ -49,7 +49,7 @@ body {
   }
   /* interactive card: border darkens, nothing jumps */
   .card-link {
-    @apply transition-colors duration-160 ease-out hover:border-neutral-300 hover:bg-[#FCFCFC];
+    @apply transition-[border-color,box-shadow,transform] duration-240 ease-out hover:-translate-y-px hover:border-neutral-300 hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,.18)] active:translate-y-0;
   }
   .btn {
     @apply inline-flex select-none items-center justify-center gap-1.5 rounded-xl bg-ink px-3.5 py-2 text-sm font-semibold text-white transition duration-160 ease-out hover:bg-neutral-800 active:scale-[.97] disabled:opacity-50;
@@ -108,6 +108,14 @@ body {
   to { opacity: 1; transform: none; }
 }
 
+/* when the skeleton is replaced by the page, the new content fades in (backwards fill: no effect after the end) */
+.page-in > :not(.sk) {
+  animation: fade-in 0.28s var(--ease) backwards;
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
 /* Gentle staggered entrance for small grids: style={{ "--i": n }} */
 .stagger > * {
   animation: fade-up 0.4s var(--ease) both;
@@ -133,6 +141,21 @@ body {
 }
 @keyframes grow {
   from { transform: scaleY(0); }
+}
+
+/* Reveal on scroll (components/reveal.tsx): blocks below the fold wait off-screen, then slide in once */
+.reveal[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.reveal[data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s var(--ease), transform 0.65s var(--ease);
+}
+/* their rings, bars and chart lines start when the block arrives, not while it is off screen */
+.reveal[data-reveal="hidden"] :is(.ring-arc, .bar-grow, .animate-grow-x, .animate-fade-in) {
+  animation: none;
 }
 
 /* forms often start with hidden fields; they must not push the first visible field down (space-y-*) */

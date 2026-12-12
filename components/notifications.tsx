@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { BellOff, BellRing, Check, Copy, Smartphone, Trash2 } from "lucide-react";
 import { removeDeviceAction, setNotifyAction, testPushAction } from "@/app/actions";
-import { deviceLabel, isInstalled, pushState, turnOff, turnOn, type PushState } from "@/lib/push-client";
+import { deviceLabel, pushState, turnOff, turnOn, type PushState } from "@/lib/push-client";
 import { EASE_OUT, snap } from "@/lib/motion";
 import { Spinner } from "./client";
+import { toast } from "./toast";
 
 // ------------------------------------------------------------ small parts
 export function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
@@ -36,9 +37,8 @@ export function PhoneCard({ publicKey, devices }: { publicKey: string; devices: 
   const [state, setState] = useState<PushState | "loading">("loading");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [installed, setInstalled] = useState(true);
   const router = useRouter();
-  useEffect(() => { setInstalled(isInstalled()); pushState().then(setState).catch(() => setState("unsupported")); }, []);
+  useEffect(() => { pushState().then(setState).catch(() => setState("unsupported")); }, []);
   const flash = (ok: boolean, text: string) => { setMsg({ ok, text }); setTimeout(() => setMsg(null), 4000); };
 
   async function on() {
@@ -78,20 +78,18 @@ export function PhoneCard({ publicKey, devices }: { publicKey: string; devices: 
               {state === "unsupported" && (
                 <>
                   <h2 className="h2">This browser can’t receive notifications</h2>
-                  <p className="mt-1 text-sm text-muted">Open the planner in Chrome on your phone (or from the app icon you installed with Chrome).</p>
+                  <p className="mt-1 text-sm text-muted">Open the planner in Chrome on your phone.</p>
                 </>
               )}
               {state === "denied" && (
                 <>
                   <h2 className="h2">Notifications are blocked</h2>
-                  <p className="mt-1 text-sm text-muted">On your phone: <b className="font-medium text-ink">Settings → Apps → Sahla Planner → Notifications → Allow</b> (or Chrome → Site settings → Notifications). Then reload this page.</p>
+                  <p className="mt-1 text-sm text-muted">Allow them in <b className="font-medium text-ink">Settings → Apps → Sahla Planner → Notifications</b>, then reload.</p>
                 </>
               )}
               {state === "off" && (
                 <>
-                  <h2 className="h2">Turn on notifications for this phone</h2>
-                  <p className="mt-1 text-sm text-muted">Chrome will ask for permission. You can change what you get below at any time.</p>
-                  {!installed && <p className="mt-2 text-xs text-muted">Tip: open the planner from its app icon, so tapping a notification opens the app.</p>}
+                  <h2 className="h2">Notifications are off on this phone</h2>
                 </>
               )}
               {state === "on" && (
@@ -129,17 +127,15 @@ export function NotifyRow({ title, desc, switchKey, on, timeKey, time, hint }: {
 }) {
   const [v, setV] = useState(on);
   const [t, setT] = useState(time ?? "");
-  const [saved, setSaved] = useState(false);
   const [, start] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout>>();
-  const done = () => { setSaved(true); setTimeout(() => setSaved(false), 1200); };
+  const done = () => toast("Saved");
   const save = (key: string, value: boolean | string) => start(async () => { const r = await setNotifyAction(key, value); if (r.ok) done(); });
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5 first:pt-0 last:pb-0">
       <div className="min-w-[200px] flex-1">
         <p className="flex items-center gap-2 text-sm font-medium">
           {title}
-          <AnimatePresence>{saved && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="inline-flex items-center gap-0.5 text-[11px] font-normal text-muted"><Check className="h-3 w-3" /> saved</motion.span>}</AnimatePresence>
         </p>
         <p className="text-xs text-muted">{desc}</p>
         {hint && <p className="mt-0.5 text-[11px] text-neutral-400">{hint}</p>}
@@ -195,7 +191,7 @@ export type PreviewItem = { key: string; title: string; body: string; actions?: 
 export function AndroidPreview({ items, now }: { items: PreviewItem[]; now: string }) {
   return (
     <div className="lg:sticky lg:top-8">
-      <p className="label mb-2 px-1">Preview, from your data now</p>
+      <p className="label mb-2 px-1">Preview</p>
       <div className="rounded-[28px] bg-[#EDEDED] p-2.5">
         <div className="mb-2 flex items-center justify-between px-3 pt-1 text-[11px] font-medium text-neutral-500">
           <span>Notifications</span><span className="tabular-nums">{now}</span>
@@ -212,14 +208,13 @@ export function AndroidPreview({ items, now }: { items: PreviewItem[]; now: stri
               <p className="mt-0.5 whitespace-pre-line text-[13px] leading-snug text-neutral-600" dir="auto">{n.body}</p>
               {n.actions?.length ? (
                 <div className="mt-2 flex gap-4">
-                  {n.actions.map((a) => <span key={a} className="text-[12.5px] font-semibold text-[#1A5FB4]">{a}</span>)}
+                  {n.actions.map((a) => <span key={a} className="text-[12.5px] font-semibold text-neutral-700">{a}</span>)}
                 </div>
               ) : null}
             </motion.li>
           ))}
         </ul>
       </div>
-      <p className="mt-2 px-1 text-[11px] leading-relaxed text-muted">Buttons work from the notification itself: “Done” and “✓ habit” update the planner without opening it.</p>
     </div>
   );
 }

@@ -14,13 +14,24 @@ export const AREA_ICONS: Record<string, LucideIcon> = {
 /** Accent colours for areas (small dots, tints and rings only). A calm, slightly muted set that sits well next to black + Sahla red. */
 export const AREA_COLORS = ["#E10600", "#3358D4", "#C27C0E", "#1D8A5F", "#9A4A8C", "#127C8A", "#C23A6B", "#0A0A0A", "#6A8A22", "#B8521F"];
 
-/** The first palette (stock Tailwind colours) mapped to the new one; applied when areas are read, the database is not changed. */
+/**
+ * The planner is black & white: every area is drawn in ink, areas are told apart by name.
+ * The colour saved with each area stays in the database untouched (MONO = false brings colours back).
+ */
+const MONO = true;
+const INK = "#0A0A0A";
 const LEGACY: Record<string, string> = {
   "#4F46E5": "#3358D4", "#D97706": "#C27C0E", "#059669": "#1D8A5F", "#7C3AED": "#9A4A8C",
   "#0891B2": "#127C8A", "#DB2777": "#C23A6B", "#65A30D": "#6A8A22", "#EA580C": "#B8521F",
 };
 export function areaColor(hex: string): string {
-  return LEGACY[hex.toUpperCase()] ?? hex;
+  return MONO ? INK : LEGACY[hex.toUpperCase()] ?? hex;
+}
+
+/** Grey ramp for graphics that show several areas side by side (first = ink). */
+const SHADES = ["#0A0A0A", "#5C5C5C", "#9A9A9A", "#C4C4C4", "#DEDEDE"];
+export function shade(i: number): string {
+  return SHADES[Math.min(Math.max(0, i), SHADES.length - 1)];
 }
 
 export function areaIcon(key: string | undefined): LucideIcon {

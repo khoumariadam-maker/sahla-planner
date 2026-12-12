@@ -130,8 +130,13 @@ async function areaIdOr(ref: unknown, fallback: string): Promise<string> {
   if (typeof ref !== "string" || !ref || ref === "all") return fallback;
   return (await findArea(ref))?.id ?? fallback;
 }
+/** Areas exactly as stored (real colours). listAreas() returns display colours; writes must start from these. */
+async function storedAreas(): Promise<Area[]> {
+  await listAreas({ includeHidden: true }); // creates the defaults the first time
+  return (await store().all("areas")).sort((a, b) => (a.id === SAHLA ? -1 : b.id === SAHLA ? 1 : a.order - b.order));
+}
 export async function saveArea(input: Partial<Area>): Promise<Area> {
-  const areas = await listAreas({ includeHidden: true });
+  const areas = await storedAreas();
   const prev = input.id ? areas.find((a) => a.id === input.id) ?? null : null;
   const name = str(input.name, 40, prev?.name ?? "");
   if (!name) throw new Error("Area name is required");
@@ -148,7 +153,7 @@ export async function saveArea(input: Partial<Area>): Promise<Area> {
   return a;
 }
 export async function moveArea(id: string, dir: -1 | 1): Promise<void> {
-  const areas = (await listAreas({ includeHidden: true })).filter((a) => a.id !== SAHLA);
+  const areas = (await storedAreas()).filter((a) => a.id !== SAHLA);
   const i = areas.findIndex((a) => a.id === id);
   const j = i + dir;
   if (i < 0 || j < 0 || j >= areas.length) return;

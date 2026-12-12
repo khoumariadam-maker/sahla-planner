@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { ArrowRight, Flame } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { requireAuth } from "@/lib/session";
 import { currentArea } from "@/lib/current-area";
 import { listProjects, listTasks, overview } from "@/lib/data";
 import { fmtDay, hourNow } from "@/lib/dates";
 import { LABELS, SAHLA } from "@/lib/types";
-import { ActivityBars, AreaDot, Empty, LineChart, Ring, SectionHeader, lookups } from "@/components/ui";
+import { ActivityBars, Empty, LineChart, Ring, SectionHeader, lookups } from "@/components/ui";
+import { ProgressLine } from "@/components/progress";
 import { RollingNumber, SubmitButton } from "@/components/client";
 import { QuickAdd } from "@/components/quick-add";
 import { FocusTimer } from "@/components/timer";
@@ -13,6 +14,7 @@ import { TaskList } from "@/components/task-list";
 import { HabitToggle, type HabitView } from "@/components/habits";
 import { BalanceBar } from "@/components/balance";
 import { addLogAction } from "@/app/actions";
+import { Reveal } from "@/components/reveal";
 
 function greeting() {
   const h = hourNow();
@@ -28,8 +30,6 @@ export default async function Dashboard() {
   const weekTotal = o.doneThisWeek.length + o.counts.open;
   const weekPct = weekTotal ? Math.round((o.doneThisWeek.length / weekTotal) * 100) : 0;
   const todayTotal = o.doneToday + o.todayTasks.length;
-  const segments = Math.min(12, todayTotal);
-  const filled = todayTotal ? Math.round((o.doneToday / todayTotal) * segments) : 0;
   const stats = [
     { label: "Open", value: o.counts.open, href: "/tasks" },
     { label: "In progress", value: o.counts.doing, href: "/tasks?status=doing" },
@@ -45,61 +45,34 @@ export default async function Dashboard() {
   const active = o.perProject.filter((p) => p.project.status !== "done");
   // Sahla first: when looking at all areas, Sahla's focus tasks come first
   const focus = areaId === "all" ? [...o.focus.filter((t) => t.areaId === SAHLA), ...o.focus.filter((t) => t.areaId !== SAHLA)] : o.focus;
-  const summary = [
-    o.todayTasks.length ? `${o.todayTasks.length} task${o.todayTasks.length > 1 ? "s" : ""} due today` : "Nothing due today",
-    o.counts.overdue ? `${o.counts.overdue} overdue` : "",
-    o.habitsToday.due ? `${o.habitsToday.done} of ${o.habitsToday.due} habits done` : "",
-  ].filter(Boolean).join(" · ");
-
   return (
     <>
-      {/* Day header: flat, no decoration, the numbers carry it */}
-      <section className="mb-6 rounded-2xl bg-ink px-6 py-6 text-white sm:px-8 sm:py-7">
-        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+      {/* Day header: light, like every page; one quiet line of numbers */}
+      <header className="mb-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-[13px] font-medium text-white/50">
-              {fmtDay(o.today, { weekday: "long", day: "numeric", month: "long" })}
-              {area && <span className="ms-2 inline-flex items-center gap-1.5 text-white/70"><AreaDot color={area.color} size={6} /> {area.name}</span>}
-            </p>
-            <h1 className="mt-1.5 text-[28px] font-black leading-tight tracking-[-0.03em] sm:text-[34px]">{greeting()}{o.settings.name ? `, ${o.settings.name}` : ""}</h1>
-            <p className="mt-1.5 text-sm text-white/60">{summary}</p>
-            <Link href="/today" className="group mt-5 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-ink transition duration-160 ease-out hover:bg-white/90 active:scale-[.97]">
-              Plan my day <ArrowRight className="h-4 w-4 transition-transform duration-160 ease-out group-hover:translate-x-0.5" />
-            </Link>
+            <p className="mb-1 text-[13px] font-medium text-muted">{fmtDay(o.today, { weekday: "long", day: "numeric", month: "long" })}{area ? ` · ${area.name}` : ""}</p>
+            <h1 className="h1">{greeting()}{o.settings.name ? `, ${o.settings.name}` : ""}</h1>
           </div>
-          <dl className="flex flex-wrap gap-x-9 gap-y-5">
-            <div>
-              <dt className="text-[11px] font-medium text-white/45">Today</dt>
-              <dd className="mt-1 text-[28px] font-semibold leading-none tracking-[-0.02em]">
-                <RollingNumber value={o.doneToday} /><span className="text-white/35">/{todayTotal}</span>
-              </dd>
-              {segments > 0 && (
-                <div className="mt-2.5 flex gap-[3px]" aria-hidden>
-                  {Array.from({ length: segments }, (_, i) => (
-                    <span key={i} className={`h-1 w-3 rounded-full transition-colors duration-240 ${i < filled ? "bg-white" : "bg-white/15"}`} />
-                  ))}
-                </div>
-              )}
-            </div>
-            <div>
-              <dt className="text-[11px] font-medium text-white/45">Streak</dt>
-              <dd className="mt-1 flex items-center gap-1.5 text-[28px] font-semibold leading-none tracking-[-0.02em]">
-                <RollingNumber value={o.streak} />
-                <Flame className={`h-5 w-5 ${o.streak ? "text-brand" : "text-white/25"}`} strokeWidth={2.2} />
-              </dd>
-              <p className="mt-2 text-[11px] text-white/40">day{o.streak === 1 ? "" : "s"} in a row</p>
-            </div>
-            <div className="flex items-center gap-3">
-              <Ring percent={weekPct} size={52} stroke={5} color="#FFFFFF" track="rgba(255,255,255,.14)" delay={150}
-                label={<span className="text-[11px] font-semibold text-white">{weekPct}%</span>} />
-              <div>
-                <dt className="text-[11px] font-medium text-white/45">This week</dt>
-                <dd className="mt-0.5 text-sm font-medium text-white/80">{o.doneThisWeek.length} of {weekTotal} done</dd>
-              </div>
-            </div>
-          </dl>
+          <Link href="/today" className="btn-ghost group">
+            Plan my day <ArrowRight className="h-4 w-4 transition-transform duration-160 ease-out group-hover:translate-x-0.5" />
+          </Link>
         </div>
-      </section>
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+          <span><b className="font-semibold text-ink"><RollingNumber value={o.doneToday} />/{todayTotal}</b> today</span>
+          <span className="h-3 w-px bg-line" aria-hidden />
+          <span><b className="font-semibold text-ink"><RollingNumber value={o.streak} /></b>-day streak</span>
+          <span className="h-3 w-px bg-line" aria-hidden />
+          <span><b className="font-semibold text-ink"><RollingNumber value={weekPct} />%</b> of the week</span>
+          {o.counts.overdue > 0 && (
+            <>
+              <span className="h-3 w-px bg-line" aria-hidden />
+              <Link href="/tasks" className="font-medium text-brand hover:underline">{o.counts.overdue} overdue</Link>
+            </>
+          )}
+        </div>
+        <ProgressLine percent={todayTotal ? (o.doneToday / todayTotal) * 100 : 0} className="mt-4" />
+      </header>
 
       <div className="mb-6">
         <QuickAdd projects={allProjects.map((p) => ({ id: p.id, name: p.name }))} areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} areaId={areaId} />
@@ -119,29 +92,29 @@ export default async function Dashboard() {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <section className="card lg:col-span-3">
+        <Reveal as="section" className="card lg:col-span-3">
           <SectionHeader title="Focus time this week" href="/settings" link="Change target" className="mb-2" />
           <BalanceBar b={o.balance} />
-        </section>
+        </Reveal>
 
-        <section className="card lg:col-span-2">
-          <SectionHeader title={<span className="flex items-center gap-2">{area && <AreaDot color={area.color} />}Focus</span>} count={focus.length} href="/tasks" link="All tasks" className="mb-1.5" />
+        <Reveal as="section" className="card lg:col-span-2">
+          <SectionHeader title="Focus" count={focus.length} href="/tasks" link="All tasks" className="mb-1.5" />
           <TaskList tasks={focus} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back="/" celebrateWhenEmpty
-            empty={<Empty>Nothing urgent. Pick something from “Next up”.</Empty>} />
+            empty={<Empty>Nothing urgent</Empty>} />
           {o.nextUp.length > 0 && (
             <>
               <p className="label mb-1 mt-5">Next up</p>
               <TaskList tasks={o.nextUp} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back="/" />
             </>
           )}
-        </section>
+        </Reveal>
 
-        <section className="card">
+        <Reveal as="section" className="card">
           <SectionHeader title="Focus timer" className="mb-4" />
           <FocusTimer areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} tasks={openAll.map((t) => ({ id: t.id, title: t.title, areaId: t.areaId }))} />
-        </section>
+        </Reveal>
 
-        <section className="card lg:col-span-2">
+        <Reveal as="section" className="card lg:col-span-2">
           <SectionHeader title="Habits today" count={`${o.habitsToday.done}/${o.habitsToday.due}`} href="/habits" />
           {habitViews.length ? (
             <div className="grid gap-x-6 sm:grid-cols-2">
@@ -156,11 +129,11 @@ export default async function Dashboard() {
               ))}
             </div>
           ) : (
-            <Empty><Link href="/habits" className="font-medium text-ink underline decoration-neutral-300 underline-offset-2">Add your first habit</Link></Empty>
+            <Empty><Link href="/habits" className="font-medium text-ink underline decoration-neutral-300 underline-offset-2">Add a habit</Link></Empty>
           )}
-        </section>
+        </Reveal>
 
-        <section className="card">
+        <Reveal as="section" className="card">
           <SectionHeader title="Goals" href="/goals" />
           {o.goals.length ? (
             <ul className="space-y-3.5">
@@ -182,18 +155,18 @@ export default async function Dashboard() {
               })}
             </ul>
           ) : (
-            <Empty><Link href="/goals" className="font-medium text-ink underline decoration-neutral-300 underline-offset-2">Set a goal</Link> for this quarter.</Empty>
+            <Empty><Link href="/goals" className="font-medium text-ink underline decoration-neutral-300 underline-offset-2">Set a goal</Link></Empty>
           )}
-        </section>
+        </Reveal>
 
-        <section className="card lg:col-span-2">
+        <Reveal as="section" className="card lg:col-span-2">
           <SectionHeader title="Last 14 days" className="mb-4">
             <span className="text-xs text-muted">{o.activity.reduce((a, d) => a + d.done, 0)} tasks done</span>
           </SectionHeader>
           <ActivityBars data={o.activity} />
-        </section>
+        </Reveal>
 
-        <section className="card">
+        <Reveal as="section" className="card">
           <SectionHeader title="Log" href="/log" />
           <form action={addLogAction} className="mb-4 flex gap-2">
             <input type="hidden" name="redirect" value="/" />
@@ -211,11 +184,11 @@ export default async function Dashboard() {
               ))}
             </ol>
           ) : (
-            <Empty>One line a day becomes your history.</Empty>
+            <Empty>No entries yet</Empty>
           )}
-        </section>
+        </Reveal>
 
-        <section className={`card ${o.latestMetrics.length ? "lg:col-span-2" : "lg:col-span-3"}`}>
+        <Reveal as="section" className={`card ${o.latestMetrics.length ? "lg:col-span-2" : "lg:col-span-3"}`}>
           <SectionHeader title="Projects" count={active.length} href="/projects" link="Manage" />
           {active.length ? (
             <div className="grid gap-x-6 sm:grid-cols-2">
@@ -232,10 +205,10 @@ export default async function Dashboard() {
           ) : (
             <Empty><Link href="/projects" className="font-medium text-ink underline decoration-neutral-300 underline-offset-2">Create a project</Link></Empty>
           )}
-        </section>
+        </Reveal>
 
         {o.latestMetrics.length > 0 && (
-          <section className="card">
+          <Reveal as="section" className="card">
             <SectionHeader title="Metrics" href="/metrics" link="Add / view" />
             <ul className="divide-y divide-line">
               {o.latestMetrics.slice(0, 3).map((m) => {
@@ -256,7 +229,7 @@ export default async function Dashboard() {
                 );
               })}
             </ul>
-          </section>
+          </Reveal>
         )}
       </div>
     </>

@@ -9,6 +9,7 @@ import { relDay, today } from "@/lib/dates";
 import { LABELS, type Task, type TaskStatus } from "@/lib/types";
 import { EASE_OUT, smooth, snap } from "@/lib/motion";
 import { celebrate } from "./confetti";
+import { toast } from "./toast";
 
 export type Lookup = Record<string, { name: string; color?: string }>;
 
@@ -71,6 +72,7 @@ function Row({ task, projects, areas, showArea, back, onDone }: { task: Task; pr
         setDone(next);
         if (next) onDone?.();
         start(() => toggleDoneAction(task.id, next));
+        if (next) toast("Done", { undo: () => { setDone(false); start(() => toggleDoneAction(task.id, false)); } });
       }} />
       <Link href={`/tasks/${task.id}?back=${encodeURIComponent(back)}`} className="min-w-0 flex-1 rounded-sm" dir="auto">
         <span className={`relative inline-block max-w-full truncate align-middle text-sm transition-colors duration-240 ${done ? "text-neutral-400" : "text-ink"}`}>
@@ -84,7 +86,6 @@ function Row({ task, projects, areas, showArea, back, onDone }: { task: Task; pr
         {task.repeat && <Repeat className="h-3.5 w-3.5 shrink-0 text-neutral-400" aria-label="Repeats" />}
         {(showArea && area) || project ? (
           <span className="flex min-w-0 items-center gap-1.5">
-            {showArea && area && <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: area.color }} />}
             {showArea && area && <span className="shrink-0 text-neutral-600">{area.name}</span>}
             {showArea && area && project && <span className="text-neutral-300">/</span>}
             {project && <Link href={`/projects/${task.projectId}`} className="max-w-[150px] truncate transition-colors hover:text-ink" dir="auto">{project.name}</Link>}

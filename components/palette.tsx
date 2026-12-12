@@ -8,6 +8,7 @@ import {
   Bell, Settings, SquareCheckBig, Sunrise,
 } from "lucide-react";
 import { quickAddAction } from "@/app/actions";
+import { toast } from "./toast";
 import { EASE_OUT } from "@/lib/motion";
 import { Spinner } from "./client";
 
@@ -89,7 +90,7 @@ export function CommandPalette({
       // "add task" comes first only when nothing matches; otherwise it's the last option
       const add: Item = {
         kind: "Create", label: `Add task: “${q.trim()}”`, icon: Plus, hint: list.length ? "task" : "↵",
-        run: () => start(async () => { await quickAddAction(q.trim(), { areaId }); after.current = () => router.refresh(); setOpen(false); }),
+        run: () => start(async () => { await quickAddAction(q.trim(), { areaId }); after.current = () => { router.refresh(); toast("Task added"); }; setOpen(false); }),
       };
       if (list.length) list.push(add); else list.unshift(add);
     }

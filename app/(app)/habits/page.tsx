@@ -10,6 +10,7 @@ import { Heatmap, HabitToggle, StreakBadge, WeekDots, type HabitView } from "@/c
 import { IconPicker } from "@/components/forms-client";
 import { ProgressLine } from "@/components/progress";
 import { archiveHabitAction, deleteHabitAction, saveHabitAction } from "@/app/actions";
+import { Reveal } from "@/components/reveal";
 
 export default async function HabitsPage({ searchParams }: { searchParams: { edit?: string; new?: string } }) {
   await requireAuth();
@@ -32,28 +33,28 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
 
   return (
     <>
-      <PageHeader title="Habits" sub="Small things, every day. Tap to check." area={area}>
+      <PageHeader title="Habits" area={area}>
         {!showForm && <Link href="/habits?new=1" className="btn"><Plus className="h-4 w-4" /> New habit</Link>}
       </PageHeader>
 
       {views.length > 0 && (
-        <section className="card mb-6 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <Reveal as="section" className="card mb-6 flex flex-wrap items-center gap-x-6 gap-y-4">
           <Ring percent={pct} size={64} stroke={5} color={area?.color ?? "#0A0A0A"} label={<span className="text-[13px] font-semibold">{doneToday}/{dueToday.length}</span>} />
           <div className="min-w-[180px] flex-1">
             <p className="text-lg font-semibold tracking-[-0.01em]">{pct === 100 ? "All done for today" : `${dueToday.length - doneToday} left for today`}</p>
-            <p className="text-sm text-muted">Best current streak {Math.max(0, ...views.map((v) => v.streak))} · longest ever {Math.max(0, ...views.map((v) => v.best))}</p>
+            <p className="text-sm text-muted">Best streak {Math.max(0, ...views.map((v) => v.best))}</p>
           </div>
           <div className="flex flex-wrap gap-2.5">
             {views.map((h) => <HabitToggle key={h.id} h={h} allIds={manualIds} />)}
           </div>
-        </section>
+        </Reveal>
       )}
 
       {showForm && (
         <form action={saveHabitAction} className="card mb-6 animate-scale-in space-y-4">
           {editing && <input type="hidden" name="id" value={editing.id} />}
           <h2 className="h2">{editing ? "Edit habit" : "New habit"}</h2>
-          <input name="name" required defaultValue={editing?.name} placeholder="e.g. Gym, Study 2h, Post on Sahla, Read 10 pages, Sleep before 00:00" className="input text-base font-medium" dir="auto" />
+          <input name="name" required defaultValue={editing?.name} placeholder="Habit name" className="input text-base font-medium" dir="auto" />
           <div className="grid gap-2 sm:grid-cols-3">
             <select name="frequency" defaultValue={editing?.frequency ?? "daily"} className="input">
               <option value="daily">Every day</option>
@@ -76,7 +77,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
       {views.length ? (
         <div className="grid gap-5 lg:grid-cols-2">
           {views.map((h, i) => (
-            <section key={h.id} className="card">
+            <Reveal as="section" key={h.id} className="card">
               <div className="flex items-start gap-3.5">
                 <HabitToggle h={h} allIds={manualIds} />
                 <div className="min-w-0 flex-1 pt-0.5">
@@ -113,11 +114,11 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
                   <Heatmap h={h} />
                 </div>
               </div>
-            </section>
+            </Reveal>
           ))}
         </div>
       ) : !showForm ? (
-        <div className="card"><Empty>No habits{area ? ` in ${area.name}` : ""} yet.</Empty></div>
+        <div className="card"><Empty>No habits yet</Empty></div>
       ) : null}
 
       {archived.length > 0 && (

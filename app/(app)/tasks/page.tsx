@@ -10,6 +10,7 @@ import { SegmentedLinks } from "@/components/segmented";
 import { QuickAdd } from "@/components/quick-add";
 import { TaskList } from "@/components/task-list";
 import { ASSIGNEES, LABELS, TASK_STATUSES, type Task } from "@/lib/types";
+import { Reveal } from "@/components/reveal";
 
 export default async function TasksPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
   await requireAuth();
@@ -53,7 +54,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Record
           {status && <input type="hidden" name="status" value={status} />}
           <div className="relative min-w-[180px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
-            <input name="q" defaultValue={q} placeholder="Search tasks and press Enter" className="input py-[7px] pl-9" type="search" />
+            <input name="q" defaultValue={q} placeholder="Search" className="input py-[7px] pl-9" type="search" />
           </div>
           <AutoSelect name="assignee" defaultValue={assignee ?? ""} className="input w-auto py-[7px]" aria-label="Assignee">
             <option value="">Anyone</option>
@@ -75,12 +76,12 @@ export default async function TasksPage({ searchParams }: { searchParams: Record
       {status !== "done" && (
         <div className="space-y-5">
           {groups.filter((g) => g.items.length).map((g) => (
-            <section key={g.title} className="card pb-3">
+            <Reveal as="section" key={g.title} className="card pb-3">
               <SectionHeader className="mb-1.5" count={g.items.length} title={<span className={g.red ? "text-brand" : ""}>{g.title}</span>} />
               <TaskList tasks={g.items} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back={here} />
-            </section>
+            </Reveal>
           ))}
-          {!open.length && <div className="card"><Empty>{filtered ? "No open tasks match these filters." : "No open tasks here. Add one above, or press N anywhere."}</Empty></div>}
+          {!open.length && <div className="card"><Empty>{filtered ? "No matching tasks" : "No open tasks"}</Empty></div>}
         </div>
       )}
 

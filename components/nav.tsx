@@ -67,11 +67,6 @@ export function AreaSwitcher({ areas, current }: { areas: AreaOpt[]; current: st
           <button key={a.id} onClick={() => pick(a.id)} aria-pressed={on}
             className={`relative flex items-center gap-2.5 rounded-lg px-2.5 py-[6px] text-left text-[13px] transition-colors duration-160 ${on ? "" : "hover:bg-black/[.035]"}`}>
             {on && <Tab id="area-tab" />}
-            <span className="relative flex h-4 w-4 items-center justify-center">
-              {a.id === "all"
-                ? <span className="grid grid-cols-2 gap-[2px]">{[0, 1, 2, 3].map((k) => <span key={k} className={`h-[5px] w-[5px] rounded-[1.5px] ${on ? "bg-ink" : "bg-neutral-400"}`} />)}</span>
-                : <span className="h-2 w-2 rounded-full" style={{ background: a.color }} />}
-            </span>
             <span className={`relative flex-1 truncate ${on ? "font-semibold text-ink" : "font-medium text-neutral-600"}`}>{a.name}</span>
             {on && pending && <span className="relative h-1.5 w-1.5 animate-breathe rounded-full bg-neutral-400" />}
           </button>
@@ -97,7 +92,6 @@ export function AreaChips({ areas, current }: { areas: AreaOpt[]; current: strin
             onClick={() => { if (on) return; setSel(a.id); start(async () => { await setAreaAction(a.id); router.refresh(); }); }}
             className={`relative flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-160 ${on ? "text-white" : "bg-paper text-neutral-600 ring-1 ring-inset ring-line"}`}>
             {on && <motion.span layoutId="area-chip" className="absolute inset-0 rounded-full bg-ink" transition={snap} />}
-            {a.color && <span className="relative h-1.5 w-1.5 rounded-full" style={{ background: a.color }} />}
             <span className="relative">{a.name}</span>
           </motion.button>
         );

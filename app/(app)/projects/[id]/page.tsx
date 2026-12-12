@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, FileText, NotebookPen, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import { requireAuth } from "@/lib/session";
 import { getProject, listAreas, listDocs, listLogs, listProjects, listTasks } from "@/lib/data";
 import { fmtDay } from "@/lib/dates";
@@ -10,6 +10,7 @@ import { QuickAdd } from "@/components/quick-add";
 import { ConfirmButton, SubmitButton } from "@/components/client";
 import { addLogAction, deleteProjectAction, saveProjectAction } from "@/app/actions";
 import { LABELS, PROJECT_STATUSES } from "@/lib/types";
+import { Reveal } from "@/components/reveal";
 
 export default async function ProjectPage({ params, searchParams }: { params: { id: string }; searchParams: { edit?: string } }) {
   await requireAuth();
@@ -42,7 +43,6 @@ export default async function ProjectPage({ params, searchParams }: { params: { 
             <SubmitButton>Save</SubmitButton>
             <Link href={here} className="btn-ghost">Cancel</Link>
           </div>
-          <p className="text-[11px] text-muted">Moving the project to another area moves its tasks and notes too.</p>
         </form>
       ) : (
         <div className="mb-6 flex flex-wrap items-center gap-5">
@@ -72,7 +72,7 @@ export default async function ProjectPage({ params, searchParams }: { params: { 
       <div className="mb-6"><Board tasks={tasks} back={here} color={area?.color} /></div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <section className="card">
+        <Reveal as="section" className="card">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="h2">Plans & notes</h2>
             <Link href={`/docs/new?project=${project.id}`} className="btn-ghost py-1.5"><Plus className="h-4 w-4" /> New</Link>
@@ -88,9 +88,9 @@ export default async function ProjectPage({ params, searchParams }: { params: { 
                 </li>
               ))}
             </ul>
-          ) : <Empty icon={FileText}>No plans yet.</Empty>}
-        </section>
-        <section className="card">
+          ) : <Empty>No plans yet</Empty>}
+        </Reveal>
+        <Reveal as="section" className="card">
           <h2 className="h2 mb-3">Log</h2>
           <form action={addLogAction} className="mb-3 flex gap-2">
             <input type="hidden" name="redirect" value={here} />
@@ -108,8 +108,8 @@ export default async function ProjectPage({ params, searchParams }: { params: { 
                 </li>
               ))}
             </ol>
-          ) : <Empty icon={NotebookPen}>No entries yet.</Empty>}
-        </section>
+          ) : <Empty>No entries yet</Empty>}
+        </Reveal>
       </div>
     </>
   );

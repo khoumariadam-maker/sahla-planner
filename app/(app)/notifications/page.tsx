@@ -7,6 +7,7 @@ import { eveningPayload, habitsPayload, morningPayload, taskPayload } from "@/li
 import { timerText } from "@/lib/notify-text";
 import { PageHeader, SectionHeader } from "@/components/ui";
 import { AndroidPreview, CopyChip, DeviceRow, NotifyRow, PhoneCard, SecretMaker, type PreviewItem } from "@/components/notifications";
+import { Reveal } from "@/components/reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -41,36 +42,31 @@ export default async function NotificationsPage() {
 
   return (
     <>
-      <PageHeader title="Notifications" sub="Your planner on your phone’s lock screen" />
+      <PageHeader title="Notifications" />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-5">
           <PhoneCard publicKey={key} devices={devices.length} />
 
-          <section className="card">
+          <Reveal as="section" className="card">
             <SectionHeader title="What you get" />
             <div className="divide-y divide-line">
-              <NotifyRow title="Morning brief" desc="Today’s tasks (Sahla first), overdue, habits" switchKey="ntMorning" on={s.ntMorning} timeKey="ntMorningAt" time={s.ntMorningAt} />
-              <NotifyRow title="Task reminders" desc="At the time you set on a task" switchKey="ntTasks" on={s.ntTasks}
-                hint="Add a time when you create a task, e.g. “Call supplier 14:30”, or on the task page." />
-              <NotifyRow title="Focus timer" desc="When a focus or break session ends, even with the screen off" switchKey="ntTimer" on={s.ntTimer} />
-              <NotifyRow title="Evening check-in" desc="What you finished, what is still open, a line for your log" switchKey="ntEvening" on={s.ntEvening} timeKey="ntEveningAt" time={s.ntEveningAt} />
-              <NotifyRow title="Habit nudge" desc="Only if habits are still unticked, with buttons to tick them" switchKey="ntHabits" on={s.ntHabits} timeKey="ntHabitsAt" time={s.ntHabitsAt} />
+              <NotifyRow title="Morning brief" desc="Tasks, overdue, habits" switchKey="ntMorning" on={s.ntMorning} timeKey="ntMorningAt" time={s.ntMorningAt} />
+              <NotifyRow title="Task reminders" desc="At each task’s time" switchKey="ntTasks" on={s.ntTasks} />
+              <NotifyRow title="Focus timer" desc="When a session ends" switchKey="ntTimer" on={s.ntTimer} />
+              <NotifyRow title="Evening check-in" desc="Done, still open, your log" switchKey="ntEvening" on={s.ntEvening} timeKey="ntEveningAt" time={s.ntEveningAt} />
+              <NotifyRow title="Habit nudge" desc="Only if some are unticked" switchKey="ntHabits" on={s.ntHabits} timeKey="ntHabitsAt" time={s.ntHabitsAt} />
             </div>
-          </section>
+          </Reveal>
 
-          <section className="card">
+          <Reveal as="section" className="card">
             <SectionHeader title="Exact times" className="mb-2" />
             <p className={`flex items-center gap-2 text-sm font-medium ${tickActive ? "text-ink" : "text-muted"}`}>
-              <span className={`h-2 w-2 rounded-full ${tickActive ? "bg-[#1D8A5F]" : "bg-neutral-300"}`} />
+              <span className={`h-2 w-2 rounded-full ${tickActive ? "bg-ink" : "bg-neutral-300"}`} />
               {tickActive ? `On · last check ${ago(s.ntLastTick)}` : s.ntLastTick ? `Stopped · last check ${ago(s.ntLastTick)}` : "Not set up yet"}
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              {tickActive
-                ? "Notifications arrive at your times. Task reminders and the timer work."
-                : "Without it, the morning brief, evening check-in and habit nudge still come once a day, sometime between 07–08, 20–21 and 22–23 (Vercel’s free plan). Your own times, task reminders and the timer need a free scheduler that calls the planner every minute. About 3 minutes to set up:"}
-            </p>
-            <details className="group/d mt-3" open={!tickActive}>
-              <summary className="cursor-pointer select-none rounded text-xs font-semibold text-muted transition-colors hover:text-ink">{tickActive ? "Show the setup" : "How to set it up"}</summary>
+            {!tickActive && <p className="mt-1.5 text-sm text-muted">Needed for your own times, task reminders and the timer.</p>}
+            <details className="group/d mt-3">
+              <summary className="cursor-pointer select-none rounded text-xs font-semibold text-muted transition-colors hover:text-ink">Setup</summary>
               <ol className="mt-3 space-y-3 text-sm">
                 <li className="flex gap-3">
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mist text-[11px] font-semibold">1</span>
@@ -92,16 +88,12 @@ export default async function NotificationsPage() {
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mist text-[11px] font-semibold">4</span>
                   <div className="min-w-0">Advanced → Headers → add <CopyChip text="Authorization" /> with the value <code className="rounded bg-mist px-1 font-mono text-[12px]">Bearer </code> followed by your CRON_SECRET. Save.</div>
                 </li>
-                <li className="flex gap-3">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mist text-[11px] font-semibold">5</span>
-                  <p className="min-w-0 text-muted">Reload this page after a minute: the dot above turns green.</p>
-                </li>
               </ol>
             </details>
-          </section>
+          </Reveal>
 
           {devices.length > 0 && (
-            <section className="card">
+            <Reveal as="section" className="card">
               <SectionHeader title="Phones" count={devices.length} className="mb-1" />
               <ul className="divide-y divide-line">
                 {devices.map((d) => (
@@ -109,7 +101,7 @@ export default async function NotificationsPage() {
                     lastOk={d.lastOk ? ago(d.lastOk) : ""} />
                 ))}
               </ul>
-            </section>
+            </Reveal>
           )}
         </div>
         <AndroidPreview items={items} now={nowHHMM()} />

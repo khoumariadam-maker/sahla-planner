@@ -6,6 +6,7 @@ import { today } from "@/lib/dates";
 import { AreaSelect, AreaTag, Empty, LineChart, PageHeader } from "@/components/ui";
 import { ConfirmButton, RollingNumber, SubmitButton } from "@/components/client";
 import { addMetricAction, deleteMetricAction } from "@/app/actions";
+import { Reveal } from "@/components/reveal";
 
 const SUGGESTED = ["ad spend $", "bot starts", "buyers", "revenue DA", "study hours", "weight kg", "run km", "sleep h", "pages read"];
 
@@ -18,18 +19,17 @@ export default async function MetricsPage() {
 
   return (
     <>
-      <PageHeader title="Metrics" sub="One number a day: spend, bot starts, study hours, km run…" area={area} />
+      <PageHeader title="Metrics" area={area} />
       <form action={addMetricAction} className="card mb-6 grid gap-2 p-3 sm:grid-cols-[auto_1fr_120px_1fr_auto_auto]">
         <input type="hidden" name="redirect" value="/metrics" />
         <input type="date" name="date" defaultValue={today()} className="input" aria-label="Date" />
-        <input name="name" required list="metric-names" placeholder="Metric (e.g. bot starts)" className="input" />
+        <input name="name" required list="metric-names" placeholder="Metric" className="input" />
         <input name="value" required inputMode="decimal" placeholder="Value" className="input" />
-        <input name="note" placeholder="Note (optional)" className="input" dir="auto" />
+        <input name="note" placeholder="Note" className="input" dir="auto" />
         <AreaSelect areas={areas} defaultValue={areaId} />
         <SubmitButton>Add</SubmitButton>
         <datalist id="metric-names">{Array.from(new Set([...allNames, ...SUGGESTED])).map((n) => <option key={n} value={n} />)}</datalist>
       </form>
-      <p className="-mt-4 mb-6 px-1 text-[11px] text-muted">A metric stays in the area where it was first recorded.</p>
       {names.length ? (
         <div className="grid gap-5 lg:grid-cols-2">
           {names.map((name) => {
@@ -39,7 +39,7 @@ export default async function MetricsPage() {
             const diff = prev ? last.value - prev.value : null;
             const a = amap.get(last.areaId);
             return (
-              <section key={name} className="card">
+              <Reveal as="section" key={name} className="card">
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div>
                     <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium text-muted">{name} {areaId === "all" && <AreaTag area={a} />}</h2>
@@ -70,12 +70,12 @@ export default async function MetricsPage() {
                     ))}
                   </ul>
                 </details>
-              </section>
+              </Reveal>
             );
           })}
         </div>
       ) : (
-        <div className="card"><Empty>Log one number per day. Charts appear here, and goals can follow these numbers.</Empty></div>
+        <div className="card"><Empty>No metrics yet</Empty></div>
       )}
     </>
   );

@@ -27,7 +27,7 @@ export function GoalForm({ goal, areas, areaId, projects, metricNames, quarter, 
       {goal && <input type="hidden" name="id" value={goal.id} />}
       <input type="hidden" name="redirect" value={redirect} />
       <input type="hidden" name="kind" value={kind} />
-      <input name="title" required defaultValue={goal?.title} placeholder="Goal, e.g. “100 Sahla buyers this quarter”" className="input text-base font-medium" dir="auto" />
+      <input name="title" required defaultValue={goal?.title} placeholder="Goal" className="input text-base font-medium" dir="auto" />
       <div className="relative grid grid-cols-3 gap-0.5 rounded-lg bg-black/[.045] p-0.5">
         {kinds.map((x) => (
           <button key={x.k} type="button" onClick={() => setKind(x.k)} className="relative z-10 flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold">
@@ -72,7 +72,7 @@ export function GoalForm({ goal, areas, areaId, projects, metricNames, quarter, 
         <input type="date" name="endDate" defaultValue={goal?.endDate ?? quarter.end} className="input" aria-label="End" />
         <SubmitButton>{goal ? "Save goal" : "Add goal"}</SubmitButton>
       </div>
-      <textarea name="why" defaultValue={goal?.why} rows={2} placeholder="Why it matters (optional, it helps on hard days)" className="input" dir="auto" />
+      <textarea name="why" defaultValue={goal?.why} rows={2} placeholder="Why it matters (optional)" className="input" dir="auto" />
     </form>
   );
 }
@@ -84,11 +84,11 @@ export function SahlaTarget({ value }: { value: number }) {
     <div>
       <div className="mb-2 flex items-baseline justify-between">
         <label className="label" htmlFor="sahlaTarget">Sahla share of weekly focus time</label>
-        <span className="text-2xl font-semibold tabular-nums tracking-[-0.02em] text-brand">{v}%</span>
+        <span className="text-2xl font-semibold tabular-nums tracking-[-0.02em]">{v}%</span>
       </div>
-      <input id="sahlaTarget" name="sahlaTarget" type="range" min={0} max={100} step={5} value={v} onChange={(e) => setV(Number(e.target.value))} className="w-full accent-[#E10600]" />
+      <input id="sahlaTarget" name="sahlaTarget" type="range" min={0} max={100} step={5} value={v} onChange={(e) => setV(Number(e.target.value))} className="w-full accent-[#0A0A0A]" />
       <div className="mt-2 flex h-2 gap-[3px] overflow-hidden rounded-full">
-        <motion.div className="h-full rounded-s-full bg-brand" initial={false} animate={{ width: `${v}%` }} transition={settle} />
+        <motion.div className="h-full rounded-s-full bg-ink" initial={false} animate={{ width: `${v}%` }} transition={settle} />
         <motion.div className="h-full flex-1 rounded-e-full bg-neutral-200" />
       </div>
       <p className="mt-1 flex justify-between text-[11px] text-muted"><span>Sahla</span><span>Everything else</span></p>

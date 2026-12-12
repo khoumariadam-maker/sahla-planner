@@ -10,6 +10,7 @@ import { AnimatedNumber, CelebrateOnce, GoalStepper, PaceBar, SpringRing } from 
 import { GoalForm } from "@/components/forms-client";
 import { deleteGoalAction, setGoalStatusAction } from "@/app/actions";
 import { LABELS } from "@/lib/types";
+import { Reveal } from "@/components/reveal";
 
 export default async function GoalsPage({ searchParams }: { searchParams: { edit?: string; new?: string } }) {
   await requireAuth();
@@ -31,12 +32,12 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
       </PageHeader>
 
       {showForm && (
-        <section className="card mb-6 animate-scale-in">
+        <Reveal as="section" className="card mb-6 animate-scale-in">
           <h2 className="h2 mb-4">{editing ? "Edit goal" : "New goal"}</h2>
           <GoalForm goal={editing} areas={areas.map((a) => ({ id: a.id, name: a.name }))} areaId={areaId}
             projects={projects.map((p) => ({ id: p.id, name: p.name, areaId: p.areaId }))} metricNames={names} quarter={q} redirect="/goals" />
           {(editing || searchParams.new) && <Link href="/goals" className="mt-3 inline-block text-xs font-medium text-muted hover:text-ink">Cancel</Link>}
-        </section>
+        </Reveal>
       )}
 
       {active.length ? (
@@ -46,7 +47,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
             const color = a?.color ?? "#0A0A0A";
             const reached = g.percent >= 100;
             return (
-              <article key={g.goal.id} className="card flex flex-col">
+              <Reveal as="article" key={g.goal.id} className="card flex flex-col">
                 <CelebrateOnce id={g.goal.id} when={reached} />
                 <div className="flex items-start gap-4">
                   <SpringRing percent={g.percent} color={color} size={76} stroke={6}>
@@ -72,7 +73,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
                   <PaceBar percent={g.percent} timePercent={g.timePercent} color={color} />
                   <div className="mt-2 flex justify-between text-[11px] tabular-nums text-neutral-400">
                     <span>{fmtDay(g.goal.startDate, { day: "numeric", month: "short" })}</span>
-                    <span>marker = where you should be today ({g.timePercent}%)</span>
+                    <span>today {g.timePercent}%</span>
                     <span>{fmtDay(g.goal.endDate, { day: "numeric", month: "short" })}</span>
                   </div>
                 </div>
@@ -90,12 +91,12 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
                       <button className="icon-btn hover:text-brand" aria-label="Drop" title="Drop this goal"><XCircle className="h-4 w-4" /></button></form>
                   </div>
                 </div>
-              </article>
+              </Reveal>
             );
           })}
         </div>
       ) : !showForm ? (
-        <div className="card"><Empty>No active goals{area ? ` in ${area.name}` : ""}.</Empty></div>
+        <div className="card"><Empty>No goals yet</Empty></div>
       ) : null}
 
       {closed.length > 0 && (

@@ -38,7 +38,7 @@ export default async function DocsPage() {
           })}
         </div>
       ) : (
-        <div className="card"><Empty>Strategy, campaign plans, course notes, training programs… Markdown works: # titles, - lists, - [ ] checklists, | tables |.</Empty></div>
+        <div className="card"><Empty>No plans or notes yet</Empty></div>
       )}
     </>
   );

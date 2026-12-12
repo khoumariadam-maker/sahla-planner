@@ -38,7 +38,7 @@ export default async function TaskPage({ params, searchParams }: { params: { id:
               <AreaSelect areas={areas} defaultValue={task.areaId} />
             </div>
             <div>
-              <label className="label">Project <span className="normal-case tracking-normal text-neutral-400">(sets the area)</span></label>
+              <label className="label">Project</label>
               <ProjectSelect projects={projects} defaultValue={task.projectId} />
             </div>
             <div>
@@ -59,7 +59,6 @@ export default async function TaskPage({ params, searchParams }: { params: { id:
                 <input type="date" name="due" defaultValue={task.due ?? ""} className="input min-w-0 flex-1" />
                 <input type="time" name="remindAt" defaultValue={task.remindAt ?? ""} className="input w-[8.5rem]" aria-label="Reminder time" title="Phone reminder at this time on the due date" />
               </div>
-              <p className="mt-1 text-[11px] text-muted">Add a time to get a phone reminder{task.remindAt ? ` (now ${task.remindAt})` : ""}. Clear it to remove.</p>
             </div>
           </div>
           <fieldset className="rounded-xl border border-line p-3">
@@ -80,7 +79,7 @@ export default async function TaskPage({ params, searchParams }: { params: { id:
                 ))}
               </div>
             </div>
-            <p className="mt-2 text-[11px] text-muted">When you complete it, the next one is created automatically.{task.repeat ? ` Now: ${repeatLabel(task.repeat)}.` : ""}</p>
+            {task.repeat && <p className="mt-2 text-[11px] text-muted">{repeatLabel(task.repeat)}</p>}
           </fieldset>
           <div>
             <label className="label" htmlFor="notes">Notes (markdown)</label>

@@ -35,7 +35,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <Logo />
             <span className="min-w-0 leading-tight">
               <span className="block truncate text-[14px] font-bold tracking-[-0.01em]">{settings.name ? `${settings.name}’s planner` : "Sahla Planner"}</span>
-              <span className="block text-[11px] text-muted">Sahla first</span>
             </span>
           </Link>
           <PaletteButton className="mb-5" />

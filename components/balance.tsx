@@ -1,11 +1,13 @@
-import Link from "next/link";
 import { minutesLabel } from "@/lib/dates";
 import type { Area } from "@/lib/types";
+import { shade } from "@/lib/area-style";
 
 type Bal = { total: number; perArea: { area: Area; minutes: number }[]; sahlaShare: number; target: number; below: boolean };
 
 /** Focus time per area this week as one segmented bar, with the Sahla target marked on it. */
 export function BalanceBar({ b, compact }: { b: Bal; compact?: boolean }) {
+  // grey shade per area (by position, Sahla = ink); areas without time are left out of the bar
+  const tone = new Map(b.perArea.map((p, i) => [p.area.id, shade(i)]));
   const parts = b.perArea.filter((p) => p.minutes > 0);
   return (
     <div>
@@ -24,21 +26,21 @@ export function BalanceBar({ b, compact }: { b: Bal; compact?: boolean }) {
       <div className="relative pt-1">
         <div className="flex h-2.5 w-full origin-left animate-grow-x gap-[3px] overflow-hidden rounded-full">
           {parts.length ? parts.map((p) => (
-            <div key={p.area.id} className="h-full first:rounded-s-full last:rounded-e-full" style={{ flexGrow: p.minutes, flexBasis: 0, background: p.area.color }} title={`${p.area.name}: ${minutesLabel(p.minutes)}`} />
+            <div key={p.area.id} className="h-full first:rounded-s-full last:rounded-e-full" style={{ flexGrow: p.minutes, flexBasis: 0, background: tone.get(p.area.id) }} title={`${p.area.name}: ${minutesLabel(p.minutes)}`} />
           )) : <div className="h-full w-full rounded-full bg-mist" />}
         </div>
         {/* target notch: a short tick above and below the bar */}
-        <span className="pointer-events-none absolute -bottom-1 top-0 w-[2px] -translate-x-1/2 rounded-full bg-ink" style={{ left: `${b.target}%` }} title={`Sahla target ${b.target}%`} />
+        <span className="pointer-events-none absolute -bottom-1 top-0 w-[2px] -translate-x-1/2 rounded-full bg-ink shadow-[0_0_0_2px_#fff]" style={{ left: `${b.target}%` }} title={`Sahla target ${b.target}%`} />
       </div>
       {!compact && (
         <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs">
           {b.perArea.map((p) => (
             <span key={p.area.id} className={`flex items-center gap-1.5 ${p.minutes ? "text-neutral-600" : "text-neutral-400"}`}>
-              <span className="h-2 w-2 rounded-full" style={{ background: p.area.color, opacity: p.minutes ? 1 : 0.35 }} /> {p.area.name}
+              <span className="h-2 w-2 rounded-sm" style={{ background: tone.get(p.area.id), opacity: p.minutes ? 1 : 0.35 }} /> {p.area.name}
               <span className={`tabular-nums ${p.minutes ? "font-semibold text-ink" : ""}`}>{minutesLabel(p.minutes)}</span>
             </span>
           ))}
-          {b.total === 0 && <span className="w-full text-muted">No focus sessions yet this week. Start the timer to track your time. <Link href="/settings" className="font-medium text-ink underline decoration-neutral-300 underline-offset-2">Change the target</Link></span>}
+          {b.total === 0 && <span className="w-full text-muted">No focus time yet</span>}
         </div>
       )}
     </div>

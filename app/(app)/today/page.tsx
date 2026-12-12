@@ -4,14 +4,14 @@ import { requireAuth } from "@/lib/session";
 import { currentArea } from "@/lib/current-area";
 import { listProjects, listTasks, todayView } from "@/lib/data";
 import { fmtDay, minutesLabel } from "@/lib/dates";
-import { SAHLA } from "@/lib/types";
-import { AreaDot, Empty, PageHeader, SectionHeader, lookups } from "@/components/ui";
+import { Empty, PageHeader, SectionHeader, lookups } from "@/components/ui";
 import { QuickAdd } from "@/components/quick-add";
 import { TaskList } from "@/components/task-list";
 import { HabitToggle, StreakBadge, type HabitView } from "@/components/habits";
 import { FocusTimer } from "@/components/timer";
 import { BalanceBar } from "@/components/balance";
 import { ProgressLine } from "@/components/progress";
+import { Reveal } from "@/components/reveal";
 
 export default async function TodayPage() {
   await requireAuth();
@@ -51,22 +51,22 @@ export default async function TodayPage() {
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
           {groups.length ? groups.map((g) => (
-            <section key={g.area.id} className="card pb-3">
+            <Reveal as="section" key={g.area.id} className="card pb-3">
               <SectionHeader className="mb-1.5" count={g.tasks.length}
-                title={<span className="flex items-center gap-2"><AreaDot color={g.area.color} />{g.area.name}{g.area.id === SAHLA && <span className="text-xs font-medium text-brand">first</span>}</span>} />
+                title={g.area.name} />
               <TaskList tasks={g.tasks} projects={lk.projects} areas={lk.areas} showArea={false} back="/today" celebrateWhenEmpty />
-            </section>
+            </Reveal>
           )) : (
             <div className="card">
-              <Empty>Nothing due today{area ? ` in ${area.name}` : ""}. Add something above, or pull a task from <Link href="/tasks" className="font-medium text-ink underline decoration-neutral-300 underline-offset-2">your list</Link>.</Empty>
+              <Empty>Nothing due today</Empty>
             </div>
           )}
 
           {v.upcoming.length > 0 && (
-            <section className="card pb-3">
+            <Reveal as="section" className="card pb-3">
               <SectionHeader title="Next 3 days" count={v.upcoming.length} className="mb-1.5" />
               <TaskList tasks={v.upcoming} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back="/today" />
-            </section>
+            </Reveal>
           )}
 
           {v.doneToday.length > 0 && (
@@ -81,7 +81,7 @@ export default async function TodayPage() {
         </div>
 
         <div className="space-y-5">
-          <section className="card">
+          <Reveal as="section" className="card">
             <SectionHeader title="Habits" href="/habits" />
             {habits.length ? (
               <div className="divide-y divide-line">
@@ -97,17 +97,17 @@ export default async function TodayPage() {
                 ))}
               </div>
             ) : (
-              <Empty><Link href="/habits" className="font-medium text-ink underline decoration-neutral-300 underline-offset-2">Create habits</Link> to check them here.</Empty>
+              <Empty><Link href="/habits" className="font-medium text-ink underline decoration-neutral-300 underline-offset-2">Add a habit</Link></Empty>
             )}
-          </section>
-          <section className="card">
+          </Reveal>
+          <Reveal as="section" className="card">
             <SectionHeader title="Focus" className="mb-4" />
             <FocusTimer areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} tasks={openAll.map((t) => ({ id: t.id, title: t.title, areaId: t.areaId }))} />
-          </section>
-          <section className="card">
+          </Reveal>
+          <Reveal as="section" className="card">
             <SectionHeader title="Week balance" className="mb-2" />
             <BalanceBar b={v.balance} compact />
-          </section>
+          </Reveal>
         </div>
       </div>
     </>

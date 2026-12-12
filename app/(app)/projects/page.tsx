@@ -3,10 +3,11 @@ import { Plus } from "lucide-react";
 import { requireAuth } from "@/lib/session";
 import { currentArea } from "@/lib/current-area";
 import { listTasks, overview } from "@/lib/data";
-import { AreaDot, AreaSelect, Empty, PageHeader, Ring } from "@/components/ui";
+import { AreaSelect, Empty, PageHeader, Ring } from "@/components/ui";
 import { SubmitButton } from "@/components/client";
 import { saveProjectAction } from "@/app/actions";
 import { LABELS } from "@/lib/types";
+import { Reveal } from "@/components/reveal";
 
 export default async function ProjectsPage() {
   await requireAuth();
@@ -18,8 +19,8 @@ export default async function ProjectsPage() {
     <>
       <PageHeader title="Projects" sub={`${perProject.filter((p) => p.project.status === "active").length} active`} area={area} />
       <form action={saveProjectAction} className="card mb-7 grid gap-2 p-3 sm:grid-cols-[1fr_2fr_auto_auto]">
-        <input name="name" required placeholder="New project name" className="input" dir="auto" />
-        <input name="description" placeholder="What is it about? (optional)" className="input" dir="auto" />
+        <input name="name" required placeholder="Project name" className="input" dir="auto" />
+        <input name="description" placeholder="Description" className="input" dir="auto" />
         <AreaSelect areas={areas} defaultValue={areaId} className="input sm:w-40" />
         <SubmitButton><Plus className="h-4 w-4" /> Create</SubmitButton>
       </form>
@@ -27,10 +28,10 @@ export default async function ProjectsPage() {
         <div className="space-y-8">
           {groups.map((g) => {
             return (
-              <section key={g.area.id}>
+              <Reveal as="section" key={g.area.id}>
                 {areaId === "all" && (
                   <h2 className="h2 mb-3">
-                    <AreaDot color={g.area.color} /> {g.area.name} <span className="count">{g.items.length}</span>
+                    {g.area.name} <span className="count">{g.items.length}</span>
                   </h2>
                 )}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -61,12 +62,12 @@ export default async function ProjectsPage() {
                     );
                   })}
                 </div>
-              </section>
+              </Reveal>
             );
           })}
         </div>
       ) : (
-        <div className="card"><Empty>No projects{area ? ` in ${area.name}` : ""} yet. Studies: one project per subject. Sport: “5 km by March”. Sahla: “Store campaign”.</Empty></div>
+        <div className="card"><Empty>No projects yet</Empty></div>
       )}
     </>
   );
