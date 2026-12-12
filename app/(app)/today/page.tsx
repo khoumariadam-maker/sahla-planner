@@ -45,7 +45,7 @@ export default async function TodayPage() {
       <ProgressLine percent={pct} className="mb-6" />
 
       <div className="mb-7">
-        <QuickAdd projects={projects.map((p) => ({ id: p.id, name: p.name }))} areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} areaId={areaId} autoFocus />
+        <QuickAdd projects={projects.map((p) => ({ id: p.id, name: p.name, areaId: p.areaId }))} areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} areaId={areaId} defaultDue="today" autoFocus />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-3">

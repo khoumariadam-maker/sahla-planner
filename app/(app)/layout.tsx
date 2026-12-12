@@ -9,6 +9,7 @@ import { Providers } from "@/components/providers";
 import { AreaChips, AreaSwitcher, MobileNav, SideNav } from "@/components/nav";
 import { CommandPalette, PaletteButton } from "@/components/palette";
 import { MiniTimer } from "@/components/timer";
+import { NewTaskButton, NewTaskSheet } from "@/components/new-task";
 
 function Logo({ size = 32 }: { size?: number }) {
   return (
@@ -37,6 +38,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <span className="block truncate text-[14px] font-bold tracking-[-0.01em]">{settings.name ? `${settings.name}’s planner` : "Sahla Planner"}</span>
             </span>
           </Link>
+          <NewTaskButton className="mb-2" />
           <PaletteButton className="mb-5" />
           <div className="mb-4">
             <p className="label px-2.5">Areas</p>
@@ -69,6 +71,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
         <MobileNav />
         <MiniTimer areas={areaOpts} />
+        <NewTaskSheet projects={projects.map((p) => ({ id: p.id, name: p.name, areaId: p.areaId }))} areas={areaOpts} areaId={areaId} />
         <CommandPalette
           projects={projects.map((p) => ({ id: p.id, name: p.name }))}
           tasks={openTasks.slice(0, 300).map((t) => ({ id: t.id, title: t.title }))}

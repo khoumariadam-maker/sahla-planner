@@ -158,6 +158,12 @@ body {
   animation: none;
 }
 
+/* toasts go to the top while a bottom sheet is open */
+html[data-sheet="1"] .toast-host {
+  top: calc(env(safe-area-inset-top) + 12px);
+  bottom: auto;
+}
+
 /* forms often start with hidden fields; they must not push the first visible field down (space-y-*) */
 [class*="space-y-"] > input[type="hidden"]:first-child + :not(input[type="hidden"]),
 [class*="space-y-"] > input[type="hidden"]:first-child + input[type="hidden"] + :not(input[type="hidden"]),

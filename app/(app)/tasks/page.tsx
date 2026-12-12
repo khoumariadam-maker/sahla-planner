@@ -45,7 +45,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Record
     <>
       <PageHeader title="Tasks" sub={`${open.length} open · ${done.length} done`} area={area} />
       <div className="mb-5">
-        <QuickAdd projects={allProjects.map((p) => ({ id: p.id, name: p.name }))} areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} areaId={areaId} />
+        <QuickAdd projects={allProjects.map((p) => ({ id: p.id, name: p.name, areaId: p.areaId }))} areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} areaId={areaId} />
       </div>
 
       <div className="mb-6 flex flex-wrap items-center gap-2">

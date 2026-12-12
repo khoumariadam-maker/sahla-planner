@@ -30,7 +30,7 @@ export function ToastHost() {
   }, []);
   const drop = (id: number) => setItems((l) => l.filter((x) => x.id !== id));
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+76px)] z-[70] flex flex-col items-center gap-2 px-4 lg:bottom-6" aria-live="polite">
+    <div className="toast-host pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+148px)] z-[70] flex flex-col items-center gap-2 px-4 lg:bottom-6" aria-live="polite">
       <AnimatePresence initial={false}>
         {items.map((t) => (
           <motion.div key={t.id} layout

@@ -63,7 +63,8 @@ export function CommandPalette({
       if (e.key === "/") { e.preventDefault(); setOpen(true); }
       if (e.key === "n") {
         const qa = document.getElementById("quick-add-input");
-        if (qa) { e.preventDefault(); qa.focus(); } else { e.preventDefault(); setOpen(true); }
+        e.preventDefault();
+        if (qa) qa.focus(); else window.dispatchEvent(new Event("sp-new-task"));
       }
       if (Date.now() - gPressed.current < 900 && SHORT[e.key]) { router.push(SHORT[e.key]); gPressed.current = 0; return; }
       if (e.key === "g") { gPressed.current = Date.now(); return; }
@@ -82,6 +83,7 @@ export function CommandPalette({
     const s = q.trim().toLowerCase();
     const match = (t: string) => !s || t.toLowerCase().includes(s);
     const list: Item[] = [];
+    if (match("New task")) list.push({ kind: "Create", label: "New task", icon: Plus, hint: "N", run: () => { after.current = () => window.dispatchEvent(new Event("sp-new-task")); setOpen(false); } });
     list.push(...PAGES.filter((p) => match(p.label)));
     list.push(...projects.filter((p) => match(p.name)).slice(0, 6).map((p) => ({ kind: "Project", label: p.name, href: `/projects/${p.id}`, icon: FolderKanban })));
     if (s) {

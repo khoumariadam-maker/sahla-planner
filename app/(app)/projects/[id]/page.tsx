@@ -67,7 +67,7 @@ export default async function ProjectPage({ params, searchParams }: { params: { 
       )}
 
       <div className="mb-5">
-        <QuickAdd projects={projects.map((p) => ({ id: p.id, name: p.name }))} areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} areaId={project.areaId} projectId={project.id} />
+        <QuickAdd projects={projects.map((p) => ({ id: p.id, name: p.name, areaId: p.areaId }))} areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} areaId={project.areaId} projectId={project.id} />
       </div>
       <div className="mb-6"><Board tasks={tasks} back={here} color={area?.color} /></div>
 

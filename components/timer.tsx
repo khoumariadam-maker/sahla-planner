@@ -114,7 +114,7 @@ export function MiniTimer({ areas }: { areas: Opt[] }) {
       {show && (
         <motion.div initial={{ opacity: 0, y: 30, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 30, scale: 0.9 }}
           transition={snap}
-          className="fixed bottom-20 right-4 z-40 flex items-center gap-2 rounded-full bg-ink py-1.5 pl-3 pr-1.5 text-white shadow-lift lg:bottom-6">
+          className="fixed bottom-[calc(env(safe-area-inset-bottom)+88px)] left-4 z-40 flex lg:left-auto lg:right-4 items-center gap-2 rounded-full bg-ink py-1.5 pl-3 pr-1.5 text-white shadow-lift lg:bottom-6">
           <span className="relative flex h-2.5 w-2.5">
             <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${running ? "animate-breathe" : ""}`} style={{ background: s.mode === "focus" ? area?.color ?? "#E10600" : "#a3a3a3" }} />
           </span>

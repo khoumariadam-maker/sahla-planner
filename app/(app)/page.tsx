@@ -75,7 +75,7 @@ export default async function Dashboard() {
       </header>
 
       <div className="mb-6">
-        <QuickAdd projects={allProjects.map((p) => ({ id: p.id, name: p.name }))} areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} areaId={areaId} />
+        <QuickAdd projects={allProjects.map((p) => ({ id: p.id, name: p.name, areaId: p.areaId }))} areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} areaId={areaId} />
       </div>
 
       {/* One strip instead of four boxed cards */}

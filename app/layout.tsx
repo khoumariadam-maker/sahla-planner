@@ -25,7 +25,8 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Planner", statusBarStyle: "black-translucent" },
   icons: { apple: "/apple-touch-icon.png" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0A0A0A" };
+// resizes-content: the on-screen keyboard shrinks the page, so bottom sheets (New task) stay above it on Android
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0A0A0A", interactiveWidget: "resizes-content" };
 export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

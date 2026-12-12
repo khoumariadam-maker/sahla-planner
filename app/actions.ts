@@ -131,6 +131,26 @@ export async function quickAddAction(text: string, defaults: { projectId?: strin
     return { ok: false, error: (e as Error).message };
   }
 }
+/** New task from the composer (fields already chosen with the pickers or typed shortcuts). */
+export async function createTaskAction(input: {
+  title: string; areaId?: string; due?: string | null; priority?: string; remindAt?: string | null; projectId?: string | null;
+  assignee?: string; repeat?: Repeat | null;
+}): Promise<{ ok: boolean; id?: string; due?: string | null; areaId?: string; error?: string }> {
+  await requireAuth();
+  try {
+    const title = String(input.title ?? "").trim();
+    if (!title) return { ok: false, error: "Write what to do" };
+    const t = await saveTask({
+      title, areaId: input.areaId && input.areaId !== "all" ? input.areaId : areaFrom(), due: input.due ?? null,
+      priority: input.priority as never, remindAt: input.remindAt ?? null, projectId: input.projectId ?? null,
+      assignee: input.assignee as never, repeat: input.repeat ?? null,
+    });
+    refresh();
+    return { ok: true, id: t.id, due: t.due, areaId: t.areaId };
+  } catch (e) {
+    return { ok: false, error: (e as Error).message };
+  }
+}
 /** Undo of a quick-add (the toast's "Undo"). */
 export async function undoAddAction(id: string) {
   await requireAuth();
