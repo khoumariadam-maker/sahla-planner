@@ -135,7 +135,7 @@ export default async function Dashboard() {
                 return (
                   <li key={g.goal.id}>
                     <Link href="/goals" className="group flex items-center gap-3">
-                      <Ring percent={g.percent} size={40} stroke={4} delay={i * 80} color={a?.color} />
+                      <Ring percent={g.percent} size={40} stroke={4} color={a?.color} />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium group-hover:text-ink" dir="auto">{g.goal.title}</p>
                         <p className="text-xs text-muted">
@@ -187,7 +187,7 @@ export default async function Dashboard() {
             <div className="grid gap-x-6 sm:grid-cols-2">
               {active.slice(0, 6).map((p, i) => (
                 <Link key={p.project.id} href={`/projects/${p.project.id}`} className="group -mx-2 flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-mist/70">
-                  <Ring percent={p.percent} size={36} stroke={3.5} delay={i * 70} color={areaMap.get(p.project.areaId)?.color} label={<span className="text-xs font-semibold">{p.percent}</span>} />
+                  <Ring percent={p.percent} size={36} stroke={3.5} color={areaMap.get(p.project.areaId)?.color} label={<span className="text-xs font-semibold">{p.percent}</span>} />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium" dir="auto">{p.project.name}</p>
                     <p className="text-xs text-muted">{areaId === "all" ? `${areaMap.get(p.project.areaId)?.name ?? ""} · ` : ""}{p.open} open · {p.done} done</p>

@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { ProgressRing } from "./progress";
+import { motion } from "framer-motion";
 import { Check, Flame, Lock } from "lucide-react";
 import { toggleCheckAction } from "@/app/actions";
 import { AREA_ICONS } from "@/lib/area-style";
 import { addDays, today } from "@/lib/dates";
-import { EASE_OUT, settle, snap } from "@/lib/motion";
+import { snap } from "@/lib/motion";
 import { toast } from "./toast";
 
 export type HabitView = {
@@ -56,13 +57,7 @@ export function HabitToggle({ h, size = "md" }: { h: HabitView; size?: "sm" | "m
     >
       <motion.span className="absolute inset-[3px] rounded-full" initial={false}
         style={{ backgroundColor: on ? h.color : "#f5f5f5" }} transition={snap} />
-      <svg width={px} height={px} className="absolute inset-0 -rotate-90" aria-hidden>
-        <circle cx={px / 2} cy={px / 2} r={r} fill="none" stroke={on && !weekly ? h.color : "#E6E6E6"} strokeWidth={stroke} />
-        {weekly && (
-          <motion.circle cx={px / 2} cy={px / 2} r={r} fill="none" stroke={h.color} strokeWidth={stroke} strokeLinecap="round"
-            initial={false} animate={{ pathLength: progress, opacity: progress > 0 ? 1 : 0 }} transition={settle} />
-        )}
-      </svg>
+      <span className="absolute inset-0"><ProgressRing size={px} stroke={stroke} color={h.color} percent={weekly ? progress * 100 : on ? 100 : 0}>{false}</ProgressRing></span>
       <motion.span className="relative" initial={false} animate={{ opacity: on ? 1 : 0.85 }} transition={snap}>
         <Icon className={size === "sm" ? "h-4 w-4" : "h-[18px] w-[18px]"} style={{ color: on ? "#fff" : Icon === Check ? "#C4C4C4" : "#8A8A8A" }} strokeWidth={Icon === Check ? 2.6 : 2.2} />
       </motion.span>
@@ -115,7 +110,7 @@ export function Heatmap({ h, weeks = 20 }: { h: HabitView; weeks?: number }) {
   return (
     <div className="-m-[3px] flex h-[101px] flex-row-reverse flex-wrap gap-[3px] overflow-hidden p-[3px]" title="This week is on the right">
       {cols.map((col, w) => (
-        <div key={col[0]} className="flex shrink-0 animate-fade-in flex-col gap-[3px]" style={{ animationDelay: `${w * 14}ms` }}>
+        <div key={col[0]} className="flex shrink-0 flex-col gap-[3px]">
           {col.map((d) => (
             <span key={d} title={d} className="h-[11px] w-[11px] rounded-[3px]"
               style={{ background: d > t ? "transparent" : set.has(d) ? h.color : "#EFEFEF", outline: d === t ? "1.5px solid #A3A3A3" : undefined, outlineOffset: 1 }} />

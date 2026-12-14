@@ -24,7 +24,7 @@ export function BalanceBar({ b, compact }: { b: Bal; compact?: boolean }) {
         )}
       </div>
       <div className="relative pt-1">
-        <div className="flex h-2.5 w-full origin-left animate-grow-x gap-[3px] overflow-hidden rounded-full">
+        <div className="flex h-2.5 w-full origin-left gap-[3px] overflow-hidden rounded-full">
           {parts.length ? parts.map((p) => (
             <div key={p.area.id} className="h-full first:rounded-s-full last:rounded-e-full" style={{ flexGrow: p.minutes, flexBasis: 0, background: tone.get(p.area.id) }} title={`${p.area.name}: ${minutesLabel(p.minutes)}`} />
           )) : <div className="h-full w-full rounded-full bg-mist" />}

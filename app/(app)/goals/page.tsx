@@ -54,7 +54,6 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
                   <div className="min-w-0 flex-1 pt-1">
                     {areaId === "all" && <div className="mb-1"><AreaTag area={a} /></div>}
                     <h3 className="text-sm font-semibold leading-snug tracking-[-0.01em]" dir="auto">{g.goal.title}</h3>
-                    {g.goal.why && <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted" dir="auto">{g.goal.why}</p>}
                     <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-muted">
                       <span className={`inline-flex items-center gap-1 font-medium ${reached ? "text-ink" : "text-muted"}`}>
                         {reached ? "Reached" : g.onTrack ? "On track" : "Behind pace"}
@@ -66,27 +65,32 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
                     </p>
                   </div>
                 </div>
-                <div className="mt-4">
+                <details className="mt-3">
+                  <summary className="cursor-pointer text-xs font-medium text-muted">Progress details</summary>
+                  {g.goal.why && <p className="my-3 text-sm text-muted" dir="auto">{g.goal.why}</p>}
                   <PaceBar percent={g.percent} timePercent={g.timePercent} color={color} />
                   <div className="mt-2 flex justify-between text-xs tabular-nums text-neutral-400">
                     <span>{fmtDay(g.goal.startDate, { day: "numeric", month: "short" })}</span>
                     <span>today {g.timePercent}%</span>
                     <span>{fmtDay(g.goal.endDate, { day: "numeric", month: "short" })}</span>
                   </div>
-                </div>
+                </details>
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
                   {g.goal.kind === "manual" ? (
                     <GoalStepper id={g.goal.id} value={g.value} target={g.target} unit={g.goal.unit} step={g.target >= 50 ? 5 : 1} />
                   ) : (
                     <span className="text-sm font-semibold tabular-nums">{g.value} <span className="font-normal text-muted">/ {g.target}{g.goal.kind === "tasks" ? " tasks" : g.goal.unit ? ` ${g.goal.unit}` : ""}</span></span>
                   )}
-                  <div className="-mr-1 flex">
-                    <Link href={`/goals?edit=${g.goal.id}`} className="icon-btn" aria-label="Edit" title="Edit"><Pencil className="h-4 w-4" /></Link>
+                  <details className="relative">
+                    <summary className="icon-btn cursor-pointer" aria-label="Goal actions">•••</summary>
+                    <div className="absolute bottom-full right-0 z-10 grid w-44 rounded-xl border border-line bg-paper p-1 shadow-soft">
+                    <Link href={`/goals?edit=${g.goal.id}`} className="icon-btn" aria-label="Edit" title="Edit"><Pencil className="h-4 w-4" /> Edit</Link>
                     <form action={setGoalStatusAction}><input type="hidden" name="id" value={g.goal.id} /><input type="hidden" name="status" value="achieved" />
-                      <button className="icon-btn" aria-label="Mark achieved" title="Mark achieved"><CheckCircle2 className="h-4 w-4" /></button></form>
+                      <button className="btn-ghost w-full" aria-label="Mark achieved" title="Mark achieved"><CheckCircle2 className="h-4 w-4" /> Mark achieved</button></form>
                     <form action={setGoalStatusAction}><input type="hidden" name="id" value={g.goal.id} /><input type="hidden" name="status" value="dropped" />
-                      <button className="icon-btn hover:text-ink" aria-label="Drop" title="Drop this goal"><XCircle className="h-4 w-4" /></button></form>
-                  </div>
+                      <button className="btn-ghost w-full" aria-label="Drop" title="Drop this goal"><XCircle className="h-4 w-4" /> Drop</button></form>
+                    </div>
+                  </details>
                 </div>
               </article>
             );

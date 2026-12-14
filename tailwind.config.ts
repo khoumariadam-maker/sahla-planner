@@ -24,14 +24,6 @@ const config: Config = {
       },
       transitionTimingFunction: { out: EASE },
       transitionDuration: { 160: "160ms", 240: "240ms" },
-      keyframes: {
-        "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },
-        "grow-x": { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
-      },
-      animation: {
-        "fade-in": `fade-in .24s ${EASE} both`,
-        "grow-x": `grow-x .8s ${EASE} both`,
-      },
     },
   },
   plugins: [],

@@ -2,6 +2,8 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Coffee, Pause, Play, RotateCcw, Square, Target, Timer as TimerIcon } from "lucide-react";
+import { ProgressRing } from "./progress";
+import { RollingNumber } from "./client";
 import Link from "next/link";
 import { useTimer } from "./timer-context";
 import { fade, snap } from "@/lib/motion";
@@ -20,7 +22,7 @@ export function FocusTimer({ areas, tasks }: { areas: Opt[]; tasks: TaskOpt[] })
   const area = areas.find((a) => a.id === s.areaId) ?? areas[0];
   const color = s.mode === "focus" ? area?.color ?? "#0A0A0A" : "#737373";
   const pct = s.total ? 1 - left / s.total : 0;
-  const R = 62, C = 2 * Math.PI * R;
+
   const areaTasks = tasks.filter((t) => t.areaId === s.areaId);
 
   return (
@@ -36,16 +38,12 @@ export function FocusTimer({ areas, tasks }: { areas: Opt[]; tasks: TaskOpt[] })
       </div>
 
       <div className="relative">
-        <svg width="156" height="156" viewBox="0 0 160 160" className="-rotate-90">
-          <circle cx="80" cy="80" r={R} fill="none" stroke="#F0F0F0" strokeWidth="8" />
-          <motion.circle cx="80" cy="80" r={R} fill="none" stroke={color} strokeWidth="8" strokeLinecap="round" strokeDasharray={C}
-            initial={false} animate={{ strokeDashoffset: C * (1 - pct), stroke: color }} transition={{ strokeDashoffset: { duration: 1, ease: "linear" }, stroke: { duration: 0.3 } }} />
-        </svg>
+        <ProgressRing size={136} stroke={7} percent={pct * 100} color={color}>{false}</ProgressRing>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={s.finished ? "done" : "time"} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={fade}
+            <motion.span key={s.finished ? "done" : "time"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}
               className="text-xl font-semibold tabular-nums tracking-[-0.03em]">
-              {s.finished ? <Check className="h-9 w-9" strokeWidth={2.6} /> : mmss(left)}
+              {s.finished ? <Check className="h-9 w-9" strokeWidth={2.6} /> : <RollingNumber value={mmss(left)} />}
             </motion.span>
           </AnimatePresence>
           <span className="mt-1 text-xs font-medium text-muted">
@@ -54,8 +52,13 @@ export function FocusTimer({ areas, tasks }: { areas: Opt[]; tasks: TaskOpt[] })
         </div>
       </div>
 
+      <details className="w-full">
+        <summary className="cursor-pointer justify-center text-center text-xs font-medium text-muted">
+          {s.mode === "focus" ? s.label || area?.name : "Break"} · {s.total / 60} min
+        </summary>
+        <div className="mt-2 grid gap-3">
       {!running && !s.finished && (
-        <div className="flex gap-1">
+        <div className="flex justify-center gap-1">
           {PRESETS[s.mode].map((m) => (
             <button key={m} onClick={() => reset(s.mode, m)} className={`rounded-md px-2 py-1 text-xs font-semibold tabular-nums ${s.total === m * 60 ? "bg-ink text-white" : "text-muted hover:bg-mist hover:text-ink"}`}>
               {m}m
@@ -66,14 +69,10 @@ export function FocusTimer({ areas, tasks }: { areas: Opt[]; tasks: TaskOpt[] })
 
       {s.mode === "focus" && (
         <div className="grid w-full grid-cols-1 gap-2">
-          <div className="flex flex-wrap justify-center gap-1">
-            {areas.map((a) => (
-              <button key={a.id} disabled={running} onClick={() => set({ areaId: a.id, taskId: "" })}
-                className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-xs font-semibold disabled:opacity-60 ${s.areaId === a.id ? "bg-paper text-ink ring-1 ring-inset ring-neutral-300" : "text-neutral-500 hover:text-ink"}`}>
-                {a.name}
-              </button>
-            ))}
-          </div>
+          <select aria-label="Focus area" className="input" value={s.areaId} disabled={running}
+            onChange={e => set({ areaId: e.target.value, taskId: "", label: "" })}>
+            {areas.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+          </select>
           <select value={s.taskId} disabled={running} onChange={(e) => set({ taskId: e.target.value, label: e.target.value ? areaTasks.find((t) => t.id === e.target.value)?.title ?? "" : s.label })}
             className="input py-1 text-xs" aria-label="Task">
             <option value="">No specific task</option>
@@ -85,6 +84,8 @@ export function FocusTimer({ areas, tasks }: { areas: Opt[]; tasks: TaskOpt[] })
         </div>
       )}
 
+        </div>
+      </details>
       <div className="flex gap-2">
         {running ? (
           <>
@@ -107,12 +108,12 @@ export function FocusTimer({ areas, tasks }: { areas: Opt[]; tasks: TaskOpt[] })
 /** Floating pill while the timer runs on another page. */
 export function MiniTimer({ areas }: { areas: Opt[] }) {
   const { s, left, running, pause, start } = useTimer();
-  const area = areas.find((a) => a.id === s.areaId);
+
   const show = running || (s.finished && !s.saved);
   return (
     <AnimatePresence>
       {show && (
-        <motion.div initial={{ opacity: 0, y: 30, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 30, scale: 0.9 }}
+        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }}
           transition={snap}
           className="fixed bottom-[calc(env(safe-area-inset-bottom)+88px)] left-4 z-40 flex lg:left-auto lg:right-4 items-center gap-2 rounded-full bg-ink py-1 pl-3 pr-1 text-white shadow-lift lg:bottom-6">
 

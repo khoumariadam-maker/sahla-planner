@@ -42,9 +42,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
             <p className="text-sm font-semibold tracking-[-0.01em]">{pct === 100 ? "All done for today" : `${dueToday.length - doneToday} left for today`}</p>
             <p className="text-sm text-muted">Best streak {Math.max(0, ...views.map((v) => v.best))}</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {views.map((h) => <HabitToggle key={h.id} h={h} />)}
-          </div>
+
         </section>
       )}
 
@@ -62,8 +60,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
             <AreaSelect areas={areas} defaultValue={editing?.areaId ?? areaId} />
           </div>
           <div>
-            <p className="label">Icon</p>
-            <IconPicker value={editing?.icon ?? "target"} />
+            <details><summary className="cursor-pointer text-sm">Icon</summary><IconPicker value={editing?.icon ?? "target"} /></details>
           </div>
           <div className="flex gap-2">
             <SubmitButton>{editing ? "Save" : "Add habit"}</SubmitButton>
@@ -102,7 +99,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
                 </div>
                 <ProgressLine percent={Math.min(100, (h.weekCount / h.weekTarget) * 100)} color={h.color} />
               </div>
-              <div className="mt-4 grid gap-4 sm:grid-cols-[auto_1fr]">
+              <details className="mt-3"><summary className="cursor-pointer text-xs font-medium text-muted">History</summary><div className="mt-2 grid gap-4">
                 <div>
                   <p className="label">Last 7 days</p>
                   <WeekDots h={h} />
@@ -111,7 +108,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
                   <p className="label">20 weeks</p>
                   <Heatmap h={h} />
                 </div>
-              </div>
+              </div></details>
             </section>
           ))}
         </div>

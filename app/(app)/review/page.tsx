@@ -1,3 +1,4 @@
+import { ProgressLine } from "@/components/progress";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { requireAuth } from "@/lib/session";
@@ -36,7 +37,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
                 <div key={a.area.id} className="flex items-center gap-3">
                   <span className="w-28 truncate text-sm font-medium">{a.area.name}</span>
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/[.06]">
-                    <div className="h-full origin-left animate-grow-x rounded-full" style={{ width: `${(a.done / maxDone) * 100}%`, background: i === 0 ? shade(0) : shade(1), animationDelay: `${i * 80}ms` }} />
+                    <ProgressLine percent={(a.done / maxDone) * 100} color={shade(i)} />
                   </div>
                   <span className="w-28 text-right text-xs tabular-nums text-muted"><b className="font-semibold text-ink">{a.done}</b> done · {minutesLabel(a.minutes)}</span>
                 </div>
@@ -67,7 +68,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
                   {n.goals.map((g) => (
                     <li key={g.goal.id} className="text-sm">
                       <div className="flex justify-between gap-3"><span className="truncate" dir="auto">{g.goal.title}</span><b className={`font-semibold tabular-nums ${g.onTrack ? "" : "text-muted"}`}>{g.percent}%</b></div>
-                      <div className="mt-1 h-1 overflow-hidden rounded-full bg-black/[.06]"><div className="h-full origin-left animate-grow-x rounded-full bg-ink" style={{ width: `${g.percent}%` }} /></div>
+                      <div className="mt-1 h-1 overflow-hidden rounded-full bg-black/[.06]"><ProgressLine percent={g.percent} /></div>
                     </li>
                   ))}
                   {!n.goals.length && <li className="text-sm text-muted">No goals</li>}

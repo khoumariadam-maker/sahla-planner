@@ -1,3 +1,4 @@
+import { ProgressRing } from "./progress";
 import Link from "next/link";
 import { ArrowRight, type LucideIcon } from "lucide-react";
 import { LABELS, type Area, type Project } from "@/lib/types";
@@ -45,78 +46,8 @@ export function AreaTag({ area }: { area?: { name: string; color?: string; icon?
   );
 }
 
-export function Bar({ percent, delay = 0, color = "#0A0A0A" }: { percent: number; delay?: number; color?: string }) {
-  return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-mist">
-      <div className="h-full origin-left animate-grow-x rounded-full" style={{ width: `${Math.max(0, Math.min(100, percent))}%`, animationDelay: `${delay}ms`, background: color }} />
-    </div>
-  );
-}
-
-/** Circular progress (CSS-animated, server-rendered). */
-export function Ring({ percent, size = 56, stroke = 6, delay = 0, label, color, track = "#F0F0F0" }: { percent: number; size?: number; stroke?: number; delay?: number; label?: React.ReactNode; color?: string; track?: string }) {
-  const r = (size - stroke) / 2, c = 2 * Math.PI * r;
-  const p = Math.max(0, Math.min(100, percent));
-  const off = c * (1 - p / 100);
-  return (
-    <div className="relative shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
-        {p > 0 && (
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color ?? "#0A0A0A"} strokeWidth={stroke} strokeLinecap="round"
-            strokeDasharray={c} strokeDashoffset={off} className="ring-arc" style={{ ["--c" as string]: c, ["--d" as string]: `${delay}ms` } as React.CSSProperties} />
-        )}
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold tabular-nums">{label ?? `${p}%`}</span>
-    </div>
-  );
-}
-
-/** Donut of task statuses. */
-export function Donut({ counts }: { counts: Record<"todo" | "doing" | "blocked" | "done", number> }) {
-  const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  const segs: { key: keyof typeof counts; color: string }[] = [
-    { key: "done", color: "#0A0A0A" }, { key: "doing", color: "#737373" }, { key: "blocked", color: "#E10600" }, { key: "todo", color: "#E2E2E2" },
-  ];
-  return <DonutChart total={total} center={`${total ? Math.round((counts.done / total) * 100) : 0}%`} caption="done"
-    parts={segs.map((s) => ({ label: LABELS[s.key], value: counts[s.key], color: s.color }))} />;
-}
-
-export function DonutChart({ parts, total, center, caption, size = 132 }: { parts: { label: string; value: number; color: string }[]; total: number; center: React.ReactNode; caption: string; size?: number }) {
-  const stroke = 14, r = (size - stroke) / 2, c = 2 * Math.PI * r;
-  let acc = 0;
-  return (
-    <div className="flex flex-wrap items-center gap-4">
-      <div className="relative" style={{ width: size, height: size }}>
-        <svg width={size} height={size} className="-rotate-90">
-          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#F3F3F3" strokeWidth={stroke} />
-          {total > 0 && parts.map((s, i) => {
-            const len = (s.value / total) * c;
-            const el = (
-              <circle key={s.label + i} cx={size / 2} cy={size / 2} r={r} fill="none" stroke={s.color} strokeWidth={stroke}
-                strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-acc} className="ring-arc"
-                style={{ ["--c" as string]: -acc + len, ["--d" as string]: `${i * 90}ms` } as React.CSSProperties} />
-            );
-            acc += len;
-            return el;
-          })}
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xl font-bold tabular-nums">{center}</span>
-          <span className="text-xs font-medium text-muted">{caption}</span>
-        </div>
-      </div>
-      <ul className="space-y-1 text-sm">
-        {parts.map((s) => (
-          <li key={s.label} className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full" style={{ background: s.color }} />
-            <span className="min-w-[64px] text-neutral-600">{s.label}</span>
-            <span className="font-semibold tabular-nums">{s.value}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
+export function Ring({ label, ...props }: React.ComponentProps<typeof ProgressRing> & { label?: React.ReactNode }) {
+  return <ProgressRing {...props}>{label}</ProgressRing>;
 }
 
 /** 14-day bars: done (black, today red) and added (grey). Hover shows the numbers. */
@@ -127,11 +58,11 @@ export function ActivityBars({ data }: { data: { date: string; done: number; cre
     <div>
       <div className="flex h-28 items-end gap-1">
         {data.map((d, i) => (
-          <div key={d.date} className="group relative flex h-full flex-1 items-end justify-center gap-[2px]">
-            <div className="bar-grow w-1/2 rounded-t-[3px] bg-neutral-200 group-hover:bg-neutral-300" style={{ height: `${Math.max(d.created ? 4 : 0, (d.created / max) * 100)}%`, ["--i" as string]: i } as React.CSSProperties} />
-            <div className={`bar-grow w-1/2 rounded-t-[3px] bg-ink`} style={{ height: `${Math.max(d.done ? 4 : 0, (d.done / max) * 100)}%`, ["--i" as string]: i } as React.CSSProperties} />
+          <div key={d.date} tabIndex={0} className="group relative flex h-full flex-1 items-end justify-center gap-[2px]">
+            <div className="w-1/2 rounded-t-[3px] bg-neutral-200 group-hover:bg-neutral-300" style={{ height: `${Math.max(d.created ? 4 : 0, (d.created / max) * 100)}%` } as React.CSSProperties} />
+            <div className={`w-1/2 rounded-t-[3px] bg-ink`} style={{ height: `${Math.max(d.done ? 4 : 0, (d.done / max) * 100)}%` } as React.CSSProperties} />
             {/* tooltip anchored inwards on the edges, so it never sticks out of the page */}
-            <span className={`pointer-events-none absolute -top-8 z-10 translate-y-1 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-xs font-medium text-white opacity-0 shadow-lift group-hover:translate-y-0 group-hover:opacity-100 ${i < 3 ? "left-0" : i > data.length - 4 ? "right-0" : "left-1/2 -translate-x-1/2"}`}>
+            <span className={`pointer-events-none absolute -top-8 z-10 translate-y-1 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-xs font-medium text-white opacity-0 shadow-lift group-hover:translate-y-0 group-hover:opacity-100 group-focus:opacity-100 ${i < 3 ? "left-0" : i > data.length - 4 ? "right-0" : "left-1/2 -translate-x-1/2"}`}>
               {d.date.slice(5)} · {d.done} done · {d.created} new
             </span>
             <span className="absolute inset-x-0 bottom-0 h-px bg-line" />
@@ -181,9 +112,9 @@ export function LineChart({ points, height = 140, color = "#0A0A0A" }: { points:
     <svg viewBox={`0 0 ${w} ${h}`} className="h-auto w-full overflow-visible" role="img" aria-label="chart">
       <line x1={pad} x2={w - pad} y1={h - pad} y2={h - pad} stroke="#EDEDED" />
       <path d={d} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" pathLength={1}
-        strokeDasharray="1" className="ring-arc" style={{ ["--c" as string]: 1 } as React.CSSProperties} strokeDashoffset={0} vectorEffect="non-scaling-stroke" />
+        strokeDasharray="1" vectorEffect="non-scaling-stroke" />
       {points.map((p, i) => (
-        <circle key={i} cx={x(i)} cy={y(p.value)} r={i === last ? 4.5 : 0} fill={color} stroke="#fff" strokeWidth={2} className="animate-fade-in" style={{ animationDelay: "600ms" }}>
+        <circle key={i} cx={x(i)} cy={y(p.value)} r={i === last ? 4.5 : 0} fill={color} stroke="#fff" strokeWidth={2} >
           <title>{`${p.date}: ${p.value}`}</title>
         </circle>
       ))}

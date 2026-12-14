@@ -152,7 +152,7 @@ export function MobileNav() {
                 {on && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-black/[.07]" transition={snap} />}
                 <n.icon className={`relative h-[19px] w-[19px] ${on ? "text-ink" : "text-neutral-400"}`} strokeWidth={on ? 2.3 : 2} />
               </span>
-              <span className={`transition-colors duration-160 ${on ? "text-ink" : "text-neutral-400"}`}>{n.label}</span>
+              <span className={`${on ? "text-ink" : "text-neutral-400"}`}>{n.label}</span>
             </Link>
           );
         })}
