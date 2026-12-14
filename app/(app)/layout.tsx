@@ -20,7 +20,7 @@ function Logo({ size = 32 }: { size?: number }) {
 }
 
 /** The app shell: stays mounted between pages (timer, palette and nav animations keep running). */
-export default async function AppLayout({ children }: { children: React.ReactNode }) {
+export default async function AppLayout({ children, drawer }: { children: React.ReactNode; drawer: React.ReactNode }) {
   await requireAuth();
   const [{ id: areaId, areas }, settings, projects, openTasks, docs] = await Promise.all([
     currentArea(), getSettings(), listProjects(), listTasks({ openOnly: true }), listDocs(),
@@ -69,6 +69,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="mx-auto max-w-[1120px]">{children}</div>
         </main>
 
+        {drawer}
         <MobileNav />
         <MiniTimer areas={areaOpts} />
         <NewTaskSheet projects={projects.map((p) => ({ id: p.id, name: p.name, areaId: p.areaId }))} areas={areaOpts} areaId={areaId} />

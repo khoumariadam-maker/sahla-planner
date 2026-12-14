@@ -53,6 +53,7 @@ export function CommandPalette({
   useEffect(() => {
     const typing = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
     const onKey = (e: KeyboardEvent) => {
+      if (document.documentElement.dataset.sheet) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setOpen((o) => !o);
@@ -61,7 +62,7 @@ export function CommandPalette({
       if (e.key === "Escape") setOpen(false);
       if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "/") { e.preventDefault(); setOpen(true); }
-      if (e.key === "n") {
+      if (e.key === "n" && Date.now() - gPressed.current >= 900) {
         const qa = document.getElementById("quick-add-input");
         e.preventDefault();
         if (qa) qa.focus(); else window.dispatchEvent(new Event("sp-new-task"));
@@ -151,7 +152,7 @@ export function CommandPalette({
           ))}
           {!items.length && <li className="px-3 py-6 text-center text-sm text-muted">Nothing found</li>}
         </ul>
-        <div className="flex items-center gap-3 border-t border-line bg-[#FAFAFA] px-4 py-2 text-xs text-muted">
+        <div className="hidden items-center gap-3 sm:flex border-t border-line bg-[#FAFAFA] px-4 py-2 text-xs text-muted">
           <span><span className="kbd">↑</span> <span className="kbd">↓</span> move</span>
           <span><span className="kbd">↵</span> open</span>
           <span><span className="kbd">N</span> new task</span>

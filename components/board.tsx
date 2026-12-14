@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { anchorSheet } from "./sheet";
 import Link from "next/link";
 import { LayoutGroup, motion } from "framer-motion";
 import { GripVertical } from "lucide-react";
@@ -71,7 +72,7 @@ export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task
                       >
                         <div className="flex items-start gap-2">
                           <Check3 checked={t.status === "done"} status={t.status} color={color} size={18} onToggle={() => move(t.id, t.status === "done" ? "todo" : "done")} />
-                          <Link href={`/tasks/${t.id}?back=${encodeURIComponent(back)}`} className={`min-w-0 flex-1 text-sm leading-snug hover:text-neutral-600 ${t.status === "done" ? "text-neutral-400 line-through" : ""}`} dir="auto">
+                          <Link data-task="" scroll={false} onClick={e => anchorSheet(e.currentTarget)} href={`/tasks/${t.id}?back=${encodeURIComponent(back)}`} className={`min-w-0 flex-1 text-sm leading-snug hover:text-neutral-600 ${t.status === "done" ? "text-neutral-400 line-through" : ""}`} dir="auto">
                             {t.title}
                           </Link>
                           <GripVertical className="h-4 w-4 shrink-0 text-neutral-300 hidden lg:block" />

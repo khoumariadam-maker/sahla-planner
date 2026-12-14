@@ -104,7 +104,7 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
       onFocus={() => setActive(true)}
       onBlur={(e) => { if (!box.current?.contains(e.relatedTarget as Node)) { setActive(false); setHelp(false); if (!text) setPanel(null); } }}
       onKeyDown={(e) => { if (e.key === "Escape") { if (panel || help) { e.stopPropagation(); setPanel(null); setHelp(false); } } }}>
-      <motion.div
+      <motion.div layout="position" transition={snap}
         className={big ? "" : `rounded-xl border bg-paper ${active ? "border-neutral-400 shadow-[0_0_0_4px_rgba(10,10,10,.05)]" : "border-line shadow-soft hover:border-neutral-300"}`}>
         <div className={`flex items-center gap-2 ${big ? "" : "py-1 pl-3 pr-1"}`}>
           {!big && <Plus className={`h-4 w-4 shrink-0 ${active ? "text-ink" : "text-neutral-400"}`} strokeWidth={2.2} />}
@@ -116,7 +116,7 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${help ? "bg-mist text-ink" : "text-neutral-400 hover:bg-mist hover:text-ink"}`}>?</button>
           )}
           <motion.button type="submit" disabled={busy > 0} aria-label="Add task" initial={false}
-            animate={{ opacity: parsed.title ? 1 : 0.35, scale: parsed.title ? 1 : 0.92 }} transition={snap}
+            animate={{ opacity: parsed.title ? 1 : 0.35 }} transition={snap}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink text-white">
             {busy > 0 ? <Spinner className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" strokeWidth={2.4} />}
           </motion.button>
@@ -124,7 +124,7 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
 
         <AnimatePresence initial={false}>
           {open && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+            <motion.div layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               transition={fade} className="overflow-hidden">
               <div className={`flex flex-wrap gap-1 ${big ? "pt-3" : "border-t border-line px-2 py-2"}`}>
                 <Pick icon={CalendarDays} label={dueShown ? relDay(dueShown) : "Date"} on={!!dueShown} open={panel === "date"} onClick={() => toggle("date")} />
@@ -133,10 +133,10 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
                 <Pick icon={Bell} label={eff.remindAt ?? "Reminder"} on={!!eff.remindAt} open={panel === "time"} onClick={() => toggle("time")} />
                 <Pick icon={Folder} label={project?.name ?? "Project"} on={!!project} open={panel === "project"} onClick={() => toggle("project")} />
               </div>
-              <AnimatePresence initial={false} mode="wait">
+              <AnimatePresence initial={false} mode="popLayout">
                 {panel && (
-                  <motion.div key={panel} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4, transition: fade }}
-                    transition={fade} className={big ? "pt-3" : "px-2 pb-2"}>
+                  <motion.div key={panel} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
+                    transition={snap} className={big ? "pt-3" : "px-2 pb-2"}>
                     <div className="flex flex-wrap gap-1">
                       {panel === "date" && (
                         <>
@@ -193,9 +193,9 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
 
       <AnimatePresence>
         {help && !text && (
-          <motion.div initial={{ opacity: 0, y: -4, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, scale: 0.98, transition: fade }}
+          <motion.div initial={{ opacity: 0, y: -4, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={fade}
-            className="absolute right-0 top-[calc(100%+6px)] z-30 w-64 origin-top-right rounded-xl bg-paper p-2 shadow-pop">
+            className="relative mt-2 ms-auto z-30 w-64 origin-top-right rounded-xl bg-paper p-2 shadow-pop">
             <p className="px-2 pb-1 pt-1 text-xs text-muted">Or type them:</p>
             <ul className="text-xs">
               {SYNTAX.map(([code, what]) => (

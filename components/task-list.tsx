@@ -1,5 +1,6 @@
 "use client";
 
+import { anchorSheet } from "./sheet";
 import Link from "next/link";
 import { useEffect, useState, useRef, useTransition } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -86,7 +87,7 @@ function Row({ task, projects, areas, showArea, back }: { task: Task; projects: 
   return (
     <div ref={origin} className="group relative -mx-2 flex min-h-[40px] items-center gap-3 rounded-lg px-2 py-1 hover:bg-mist/70">
       <Check3 checked={done} status={task.status} color={area?.color ?? "#0A0A0A"} onToggle={() => change(!done)} />
-      <Link href={`/tasks/${task.id}?back=${encodeURIComponent(back)}`} className="min-w-0 flex-1 rounded-sm" dir="auto">
+      <Link data-task="" scroll={false} onClick={e => anchorSheet(e.currentTarget)} href={`/tasks/${task.id}?back=${encodeURIComponent(back)}`} className="min-w-0 flex-1 rounded-sm" dir="auto">
         <span className={`relative inline-block max-w-full truncate align-middle text-sm ${done ? "text-neutral-400" : "text-ink"}`}>
 
           {task.title}

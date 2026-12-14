@@ -1,5 +1,6 @@
 "use client";
 
+import { Sheet, anchorSheet } from "./sheet";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -155,7 +156,7 @@ export function MobileNav() {
             </Link>
           );
         })}
-        <button onClick={() => setOpen(true)} className="relative flex flex-1 flex-col items-center gap-1 py-2 text-xs font-semibold">
+        <button onClick={e => { anchorSheet(e.currentTarget); setOpen(true); }} className="relative flex flex-1 flex-col items-center gap-1 py-2 text-xs font-semibold">
           <span className="relative rounded-full px-4 py-1">
             {moreActive && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-black/[.07]" transition={snap} />}
             <Ellipsis className={`relative h-[19px] w-[19px] ${moreActive ? "text-ink" : "text-neutral-400"}`} />
@@ -165,20 +166,8 @@ export function MobileNav() {
       </nav>
       <AnimatePresence>
         {open && (
-          <>
-            <motion.div className="fixed inset-0 z-40 bg-ink/30 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={snap} onClick={() => setOpen(false)} />
-            <motion.div
-              className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl bg-paper p-4 pb-[calc(env(safe-area-inset-bottom)+16px)] shadow-pop lg:hidden"
-              initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }} transition={smooth}
-              drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.5 }}
-              onDragEnd={(_, info) => { if (info.offset.y > 80 || info.velocity.y > 500) setOpen(false); }}
-            >
-              <div className="mx-auto mb-4 h-1 w-9 rounded-full bg-neutral-200" />
-              <div className="mb-3 flex items-center justify-between px-1">
-                <p className="text-sm font-semibold">More</p>
-                <button onClick={() => setOpen(false)} className="icon-btn" aria-label="Close"><X className="h-4 w-4" /></button>
-              </div>
-              <div className="grid grid-cols-3 gap-2">
+          <Sheet title="More" close={() => setOpen(false)}>
+            <div className="grid grid-cols-3 gap-2">
                 {more.map((n) => {
                   const on = isActive(path, n.href);
                   return (
@@ -189,8 +178,7 @@ export function MobileNav() {
                   );
                 })}
               </div>
-            </motion.div>
-          </>
+          </Sheet>
         )}
       </AnimatePresence>
     </>
