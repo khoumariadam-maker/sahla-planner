@@ -92,7 +92,7 @@ export function CommandPalette({
       // "add task" comes first only when nothing matches; otherwise it's the last option
       const add: Item = {
         kind: "Create", label: `Add task: “${q.trim()}”`, icon: Plus, hint: list.length ? "task" : "↵",
-        run: () => start(async () => { await quickAddAction(q.trim(), { areaId }); after.current = () => { router.refresh(); toast("Task added"); }; setOpen(false); }),
+        run: () => start(async () => { const result = await quickAddAction(q.trim(), { areaId }); if (!result.ok) { toast(result.error ?? "Could not add task", { error: true }); return; } after.current = () => { router.refresh(); toast("Task added"); }; setOpen(false); }),
       };
       if (list.length) list.push(add); else list.unshift(add);
     }

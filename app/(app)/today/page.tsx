@@ -1,3 +1,4 @@
+import { TaskGroup, TaskGroups } from "@/components/task-motion";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { requireAuth } from "@/lib/session";
@@ -49,13 +50,14 @@ export default async function TodayPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
-          {groups.length ? groups.map((g) => (
-            <section key={g.area.id} className="card pb-3">
+          <TaskGroups>{groups.map((g) => (
+            <TaskGroup key={g.area.id}>
               <SectionHeader className="mb-1" count={g.tasks.length}
                 title={g.area.name} />
               <TaskList tasks={g.tasks} projects={lk.projects} areas={lk.areas} showArea={false} back="/today" />
-            </section>
-          )) : (
+            </TaskGroup>
+          ))}</TaskGroups>
+          {!groups.length && (
             <div className="card">
               <Empty>Nothing due today</Empty>
             </div>

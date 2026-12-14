@@ -2,13 +2,14 @@
 
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { GripVertical, Repeat } from "lucide-react";
+import { LayoutGroup, motion } from "framer-motion";
+import { GripVertical } from "lucide-react";
 import { moveTaskAction } from "@/app/actions";
+import { toast } from "./toast";
 import { Check3 } from "./task-list";
 import { relDay, today } from "@/lib/dates";
 import { LABELS, TASK_STATUSES, type Task, type TaskStatus } from "@/lib/types";
-import { smooth, snap } from "@/lib/motion";
+import { smooth } from "@/lib/motion";
 
 
 /** Kanban board: drag & drop (desktop), status menu (phone). Cards fly to their new column (shared layout). */
@@ -23,7 +24,14 @@ export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task
     const t = tasks.find((x) => x.id === id);
     if (!t || t.status === status) return;
     setTasks((ts) => ts.map((x) => (x.id === id ? { ...x, status } : x)));
-    start(() => moveTaskAction(id, status));
+    start(async () => {
+      try { await moveTaskAction(id, status); }
+      catch { setTasks(initial); toast("Could not move task", { error: true }); }
+    });
+    if (status === "done") toast("Done", { undo: () => {
+      setTasks(ts => ts.map(x => x.id === id ? { ...x, status: t.status } : x));
+      start(() => moveTaskAction(id, t.status));
+    } });
   };
   const t0 = today();
 
@@ -35,7 +43,7 @@ export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task
           return (
             <motion.section
               key={s}
-              layout
+              layout="position" transition={smooth}
               onDragOver={(e) => { e.preventDefault(); setOver(s); }}
               onDragLeave={() => setOver((o) => (o === s ? null : o))}
               onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); if (id) move(id, s); setOver(null); setDrag(null); }}
@@ -45,15 +53,14 @@ export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task
                 {LABELS[s]}<span className="count ms-auto">{col.length}</span>
               </h2>
               <div className="space-y-2">
-                <AnimatePresence mode="popLayout">
                   {col.map((t) => (
                     <motion.article
                       key={t.id}
                       layoutId={`card-${t.id}`}
                       layout
-                      initial={{ opacity: 0, scale: 0.97 }}
+                      initial={false}
                       animate={{ opacity: drag === t.id ? 0.45 : 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.97 }}
+
                       transition={smooth}
                       className="group cursor-grab rounded-xl border border-line bg-paper p-3 shadow-soft hover:border-neutral-300 active:cursor-grabbing"
                     >
@@ -67,15 +74,15 @@ export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task
                           <Link href={`/tasks/${t.id}?back=${encodeURIComponent(back)}`} className={`min-w-0 flex-1 text-sm leading-snug hover:text-neutral-600 ${t.status === "done" ? "text-neutral-400 line-through" : ""}`} dir="auto">
                             {t.title}
                           </Link>
-                          <GripVertical className="h-4 w-4 shrink-0 text-neutral-300 opacity-0 group-hover:opacity-100" />
+                          <GripVertical className="h-4 w-4 shrink-0 text-neutral-300 hidden lg:block" />
                         </div>
                         <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 ps-[26px] text-xs text-muted">
                           <select value={t.status} onChange={(e) => move(t.id, e.target.value as TaskStatus)} aria-label="Status"
-                            className="chip cursor-pointer appearance-none border-0 bg-mist py-1 text-neutral-700 md:hidden">
+                            className="min-h-11 cursor-pointer rounded-xl bg-mist px-2 text-xs text-ink">
                             {TASK_STATUSES.map((x) => <option key={x} value={x}>{LABELS[x]}</option>)}
                           </select>
-                          {t.repeat && <Repeat className="h-3.5 w-3.5 text-neutral-400" />}
-                          {t.assignee !== "owner" && <span>{LABELS[t.assignee]}</span>}
+
+
                           {t.due && (
                             <span className={`tabular-nums ${t.status !== "done" && t.due < t0 ? "font-semibold text-brand" : t.due === t0 ? "font-semibold text-ink" : ""}`}>{relDay(t.due)}</span>
                           )}
@@ -83,7 +90,6 @@ export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task
                       </div>
                     </motion.article>
                   ))}
-                </AnimatePresence>
                 {!col.length && <p className="rounded-xl border border-dashed border-neutral-200 py-6 text-center text-xs text-neutral-400">Drop tasks here</p>}
               </div>
             </motion.section>

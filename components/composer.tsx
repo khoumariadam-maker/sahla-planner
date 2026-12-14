@@ -9,6 +9,7 @@ import { addDays, relDay, today, weekday } from "@/lib/dates";
 import { LABELS, type Priority } from "@/lib/types";
 import { fade, snap } from "@/lib/motion";
 import { Spinner } from "./client";
+import { rememberComposer } from "./task-motion";
 import { toast } from "./toast";
 
 export type ComposerProject = { id: string; name: string; areaId?: string };
@@ -74,21 +75,23 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
     if (!parsed.title) { toast("Enter a title", { error: true }); input.current?.focus(); return; }
     const payload = { title: parsed.title, areaId: areaIdEff, due: eff.due, priority: eff.priority, remindAt: eff.remindAt, projectId: eff.projectId ?? null, assignee: parsed.assignee, repeat: parsed.repeat ?? null };
     const raw = text;
-    // optimistic: clear at once, keep area + project for the next one
-    setText(""); setPanel(null); setHelp(false);
-    setPick((p) => ({ ...p, ...fresh() }));
-    setExplicit((s) => new Set(Array.from(s).filter((k) => k === "areaId" || k === "projectId")));
-    setBusy((b) => b + 1);
-    input.current?.focus();
-    onDone?.();
+    const forget = rememberComposer(parsed.title, box.current);
+    if (busy) { forget(); return; }
+    setBusy(1);
+    setPanel(null);
+    setHelp(false);
+    if (!onDone) { setText(""); input.current?.focus(); }
     createTaskAction(payload)
       .then((r) => {
-        if (!r.ok || !r.id) { setText((t) => t || raw); toast(r.error ?? "Could not add the task", { error: true }); return; }
+        if (!r.ok || !r.id) { forget(); setText((t) => t || raw); toast(r.error ?? "Could not add the task", { error: true }); return; }
+        setPick(p => ({ ...p, ...fresh() }));
+        setExplicit(s => new Set(Array.from(s).filter(k => k === "areaId" || k === "projectId")));
+        onDone?.();
         const where = [r.due ? relDay(r.due) : "No date", areas.find((a) => a.id === r.areaId)?.name].filter(Boolean).join(" · ");
         const id = r.id;
         toast(`Added · ${where}`, { undo: () => undoAddAction(id).then(() => toast("Removed")) });
       })
-      .catch(() => { setText((t) => t || raw); toast("No connection. Try again.", { error: true }); })
+      .catch(() => { forget(); setText((t) => t || raw); toast("No connection. Try again.", { error: true }); })
       .finally(() => setBusy((b) => b - 1));
   }
 
@@ -105,17 +108,17 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
         className={big ? "" : `rounded-xl border bg-paper ${active ? "border-neutral-400 shadow-[0_0_0_4px_rgba(10,10,10,.05)]" : "border-line shadow-soft hover:border-neutral-300"}`}>
         <div className={`flex items-center gap-2 ${big ? "" : "py-1 pl-3 pr-1"}`}>
           {!big && <Plus className={`h-4 w-4 shrink-0 ${active ? "text-ink" : "text-neutral-400"}`} strokeWidth={2.2} />}
-          <input id={big ? "composer-sheet-input" : "quick-add-input"} ref={input} value={text} autoFocus={autoFocus} onChange={(e) => setText(e.target.value)}
+          <input id={big ? "composer-sheet-input" : "quick-add-input"} ref={input} readOnly={busy > 0 && big} value={text} autoFocus={autoFocus} onChange={(e) => setText(e.target.value)}
             placeholder={big ? "What needs doing?" : "Add a task"} dir="auto" aria-label="New task" enterKeyHint="done" autoComplete="off"
             className={`min-w-0 flex-1 bg-transparent outline-none placeholder:text-neutral-400 focus-visible:outline-none ${big ? "py-2 text-sm font-medium" : "py-1 text-sm"}`} />
           {!text && (
             <button type="button" onClick={() => setHelp((h) => !h)} aria-label="Shortcuts" aria-expanded={help}
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${help ? "bg-mist text-ink" : "text-neutral-400 hover:bg-mist hover:text-ink"}`}>?</button>
           )}
-          <motion.button type="submit" aria-label="Add task" initial={false}
+          <motion.button type="submit" disabled={busy > 0} aria-label="Add task" initial={false}
             animate={{ opacity: parsed.title ? 1 : 0.35, scale: parsed.title ? 1 : 0.92 }} transition={snap}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink text-white">
-            {busy > 0 && !parsed.title ? <Spinner className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" strokeWidth={2.4} />}
+            {busy > 0 ? <Spinner className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" strokeWidth={2.4} />}
           </motion.button>
         </div>
 
