@@ -39,7 +39,7 @@ export function SkeletonCard({ rows = 3, className = "", title = true }: { rows?
   );
 }
 
-const QuickAddBar = () => <span className="skeleton mb-6 block h-[58px] lg:h-[46px] w-full rounded-xl" />;
+const QuickAddBar = () => <span className="skeleton mb-6 block h-[54px] lg:h-[42px] w-full rounded-xl" />;
 
 export function SkeletonPage({ kind }: { kind: "connect" | "docs" | "log" | "metrics" | "notifications" | "projects" | "review" | "settings" | "tasks/[id]" | "projects/[id]" | "docs/[id]" | "docs/new" | "dashboard" | "today" | "tasks" | "habits" | "goals" }) {
   return (
@@ -49,7 +49,6 @@ export function SkeletonPage({ kind }: { kind: "connect" | "docs" | "log" | "met
           <SkeletonHeader action />
           <Bar h={4} className="-mt-3 mb-8 rounded-full" />
           <QuickAddBar />
-          <span className="skeleton mb-6 block h-[86px] w-full rounded-2xl" />
           <div className="grid gap-4 lg:grid-cols-3">
             <SkeletonCard rows={6} className="lg:col-span-2" />
             <div className="card flex flex-col items-center gap-4"><Bar w={110} h={13} /><span className="skeleton h-36 w-36 rounded-full" /></div>

@@ -12,7 +12,7 @@ export function PageHeader({ title, sub, children, area }: { title: string; sub?
         <h1 className="h1 flex flex-wrap items-center gap-x-3 gap-y-1" dir="auto">
           {title}
           {area && (
-            <span className="rounded-full border border-line bg-paper px-2 py-1 text-xs font-medium tracking-normal text-neutral-600">{area.name}</span>
+            <span className="text-xs font-medium tracking-normal text-muted">{area.name}</span>
           )}
         </h1>
       </div>

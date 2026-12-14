@@ -50,12 +50,15 @@ export default async function TasksPage({ searchParams }: { searchParams: Record
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <SegmentedLinks id="task-status" items={tabs.map((tab) => ({ href: params({ status: tab.v }), label: tab.l, active: status === tab.v || (!status && !tab.v) }))} />
-        <form method="get" className="flex flex-1 flex-wrap items-center gap-2">
+        <form method="get" className="flex min-w-[240px] flex-1 flex-wrap items-center gap-2">
           {status && <input type="hidden" name="status" value={status} />}
-          <div className="relative min-w-[180px] flex-1">
+          <div className="relative min-w-[132px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
             <input name="q" defaultValue={q} placeholder="Search" className="input py-[7px] pl-9" type="search" />
           </div>
+          <details className="relative" >
+            <summary className="btn-ghost cursor-pointer">Filters{assignee || project ? " · On" : ""}</summary>
+            <div className="absolute right-0 z-20 mt-2 grid w-56 gap-2 rounded-2xl border border-line bg-paper p-3">
           <AutoSelect name="assignee" defaultValue={assignee ?? ""} className="input w-auto py-[7px]" aria-label="Assignee">
             <option value="">Anyone</option>
             {ASSIGNEES.map((a) => <option key={a} value={a}>{LABELS[a]}</option>)}
@@ -65,6 +68,8 @@ export default async function TasksPage({ searchParams }: { searchParams: Record
             <option value="none">No project</option>
             {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </AutoSelect>
+            </div>
+          </details>
           {filtered && (
             <Link href={params({ q: undefined, assignee: undefined, project: undefined })} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-muted hover:bg-mist hover:text-ink">
               <X className="h-3.5 w-3.5" /> Clear
@@ -85,6 +90,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Record
         </div>
       )}
 
+      {!done.length && status === "done" && <div className="card"><Empty>No completed tasks</Empty><Link className="btn-ghost" href="/tasks">All tasks</Link></div>}
       {done.length > 0 && (
         <details className="card group/d mt-4 pb-3" open={status === "done"}>
           <summary className="h2 cursor-pointer select-none rounded-md">

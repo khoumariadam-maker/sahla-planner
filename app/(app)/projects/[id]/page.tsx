@@ -95,7 +95,7 @@ export default async function ProjectPage({ params, searchParams }: { params: { 
             <input type="hidden" name="redirect" value={here} />
             <input type="hidden" name="projectId" value={project.id} />
             <input name="text" required placeholder="What happened?" className="input" dir="auto" />
-            <SubmitButton>Log</SubmitButton>
+            <SubmitButton className="btn-ghost">Log</SubmitButton>
           </form>
           {logs.length ? (
             <ol className="relative space-y-3 border-s border-line ps-4">

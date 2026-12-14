@@ -48,16 +48,12 @@ export default async function Dashboard() {
             <p className="mb-1 text-xs font-medium text-muted">{fmtDay(o.today, { weekday: "long", day: "numeric", month: "long" })}{area ? ` · ${area.name}` : ""}</p>
             <h1 className="h1">Dashboard</h1>
           </div>
-          <Link href="/today" className="btn-ghost group">
+          <Link href="/today" className="btn group">
             Plan my day <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
           <span><b className="font-semibold text-ink"><RollingNumber value={o.doneToday} />/{todayTotal}</b> today</span>
-          <span className="h-3 w-px bg-line" aria-hidden />
-          <span><b className="font-semibold text-ink"><RollingNumber value={o.streak} /></b>-day streak</span>
-          <span className="h-3 w-px bg-line" aria-hidden />
-          <span><b className="font-semibold text-ink"><RollingNumber value={weekPct} />%</b> of the week</span>
           {o.counts.overdue > 0 && (
             <>
               <span className="h-3 w-px bg-line" aria-hidden />
@@ -72,25 +68,7 @@ export default async function Dashboard() {
         <QuickAdd projects={allProjects.map((p) => ({ id: p.id, name: p.name, areaId: p.areaId }))} areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} areaId={areaId} />
       </div>
 
-      {/* One strip instead of four boxed cards */}
-      <div className="cells mb-6 grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-paper sm:grid-cols-4 [&>*:nth-child(3)]:max-sm:border-s-0 [&>*:nth-child(n+3)]:max-sm:border-t [&>*:nth-child(n+3)]:max-sm:border-line">
-        {stats.map((s) => (
-          <Link key={s.label} href={s.href} className="group px-4 py-4 hover:bg-[#FCFCFC]">
-            <p className="flex items-center justify-between text-xs font-medium text-muted">
-              {s.label}
-              <ArrowRight className="h-3 w-3 -translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100" />
-            </p>
-            <p className={`mt-1 text-xl font-semibold leading-none tracking-[-0.02em] ${s.alert ? "text-brand" : ""}`}><RollingNumber value={s.value} /></p>
-          </Link>
-        ))}
-      </div>
-
       <div className="grid gap-4 lg:grid-cols-3">
-        <section className="card lg:col-span-3">
-          <SectionHeader title="Focus time this week" href="/settings" link="Change target" className="mb-2" />
-          <BalanceBar b={o.balance} />
-        </section>
-
         <section className="card lg:col-span-2">
           <SectionHeader title="Focus" count={focus.length} href="/tasks" link="All tasks" className="mb-1" />
           <TaskList tasks={focus} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back="/"
@@ -108,6 +86,27 @@ export default async function Dashboard() {
           <FocusTimer areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} tasks={openAll.map((t) => ({ id: t.id, title: t.title, areaId: t.areaId }))} />
         </section>
 
+        <details className="lg:col-span-3">
+          <summary className="h2 mb-2 cursor-pointer">Weekly overview <span className="count">{weekPct}% done · {o.streak}-day streak</span></summary>
+      {/* One strip instead of four boxed cards */}
+      <div className="cells mb-6 grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-paper sm:grid-cols-4 [&>*:nth-child(3)]:max-sm:border-s-0 [&>*:nth-child(n+3)]:max-sm:border-t [&>*:nth-child(n+3)]:max-sm:border-line">
+        {stats.map((s) => (
+          <Link key={s.label} href={s.href} className="group flex-col !items-start px-4 py-4 hover:bg-[#FCFCFC]">
+            <p className="flex items-center justify-between text-xs font-medium text-muted">
+              {s.label}
+              <ArrowRight className="h-3 w-3 -translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100" />
+            </p>
+            <p className={`mt-1 text-xl font-semibold leading-none tracking-[-0.02em] ${s.alert ? "text-brand" : ""}`}><RollingNumber value={s.value} /></p>
+          </Link>
+        ))}
+      </div>
+
+        <section className="card lg:col-span-3">
+          <SectionHeader title="Focus time this week" href="/settings" link="Change target" className="mb-2" />
+          <BalanceBar b={o.balance} />
+        </section>
+
+        </details>
         <section className="card lg:col-span-2">
           <SectionHeader title="Habits today" count={`${o.habitsToday.done}/${o.habitsToday.due}`} href="/habits" />
           {habitViews.length ? (
@@ -165,7 +164,7 @@ export default async function Dashboard() {
           <form action={addLogAction} className="mb-4 flex gap-2">
             <input type="hidden" name="redirect" value="/" />
             <input name="text" required placeholder="What happened today?" className="input" dir="auto" />
-            <SubmitButton>Log</SubmitButton>
+            <SubmitButton className="btn-ghost">Log</SubmitButton>
           </form>
           {o.recentLogs.length ? (
             <ol className="relative space-y-3 border-s border-line ps-4">
