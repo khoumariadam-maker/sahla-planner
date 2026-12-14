@@ -7,7 +7,7 @@ import { Bell, Bot, Repeat, User } from "lucide-react";
 import { toggleDoneAction } from "@/app/actions";
 import { relDay, today } from "@/lib/dates";
 import { LABELS, type Task, type TaskStatus } from "@/lib/types";
-import { EASE_OUT, smooth, snap } from "@/lib/motion";
+import { fade, snap, smooth, EASE_OUT } from "@/lib/motion";
 import { toast } from "./toast";
 
 export type Lookup = Record<string, { name: string; color?: string }>;
@@ -26,8 +26,9 @@ export function Check3({ checked, onToggle, color = "#0A0A0A", size = 20, disabl
     <motion.button
       type="button" role="checkbox" aria-checked={checked} aria-label={label} title={doing ? "In progress" : blocked ? "Blocked" : undefined} disabled={disabled}
       onClick={(e) => { e.preventDefault(); onToggle(); }}
-      whileTap={{ scale: 0.86 }} transition={snap}
-      className={`group/check relative flex shrink-0 items-center justify-center rounded-full ${blocked ? "border-[1.5px] border-dashed border-brand" : ""}`}
+      transition={snap}
+      className="group/check relative flex shrink-0 items-center justify-center">
+      <span className={`relative flex shrink-0 items-center justify-center rounded-full ${blocked ? "border-[1.5px] border-dashed border-brand" : ""}`}
       style={{ width: size, height: size }}
     >
       {!blocked && (
@@ -41,6 +42,7 @@ export function Check3({ checked, onToggle, color = "#0A0A0A", size = 20, disabl
         <motion.path d="M5 12.5l4.2 4.2L19 7" stroke="#fff" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round"
           initial={false} animate={{ pathLength: checked ? 1 : 0, opacity: checked ? 1 : 0 }} transition={{ duration: checked ? 0.28 : 0.12, ease: EASE_OUT, delay: checked ? 0.06 : 0 }} />
       </svg>
+      </span>
     </motion.button>
   );
 }
@@ -58,7 +60,7 @@ function Row({ task, projects, areas, showArea, back }: { task: Task; projects: 
   const project = task.projectId ? projects[task.projectId] : undefined;
   const Agent = AGENT_ICON[task.assignee] ?? Bot;
   return (
-    <div className="group relative -mx-2 flex min-h-[40px] items-center gap-3 rounded-lg px-2 py-1.5 transition-colors duration-160 ease-out hover:bg-mist/70">
+    <div className="group relative -mx-2 flex min-h-[40px] items-center gap-3 rounded-lg px-2 py-1 hover:bg-mist/70">
       <Check3 checked={done} status={task.status} color={area?.color ?? "#0A0A0A"} onToggle={() => {
         const next = !done;
         setDone(next);
@@ -66,20 +68,20 @@ function Row({ task, projects, areas, showArea, back }: { task: Task; projects: 
         if (next) toast("Done", { undo: () => { setDone(false); start(() => toggleDoneAction(task.id, false)); } });
       }} />
       <Link href={`/tasks/${task.id}?back=${encodeURIComponent(back)}`} className="min-w-0 flex-1 rounded-sm" dir="auto">
-        <span className={`relative inline-block max-w-full truncate align-middle text-sm transition-colors duration-240 ${done ? "text-neutral-400" : "text-ink"}`}>
+        <span className={`relative inline-block max-w-full truncate align-middle text-sm ${done ? "text-neutral-400" : "text-ink"}`}>
           {task.priority === "high" && !done && <span className="me-2 inline-block h-1.5 w-1.5 -translate-y-px rounded-full bg-ink align-middle" aria-label="High priority" />}
           {task.title}
           <motion.span className="absolute inset-x-0 top-1/2 h-px origin-left bg-neutral-400" initial={false}
-            animate={{ scaleX: done ? 1 : 0 }} transition={{ duration: 0.3, ease: EASE_OUT }} />
+            animate={{ scaleX: done ? 1 : 0 }} transition={fade} />
         </span>
       </Link>
       <div className="hidden min-w-0 shrink items-center gap-3 text-xs text-muted sm:flex">
         {task.repeat && <Repeat className="h-3.5 w-3.5 shrink-0 text-neutral-400" aria-label="Repeats" />}
         {(showArea && area) || project ? (
-          <span className="flex min-w-0 items-center gap-1.5">
+          <span className="flex min-w-0 items-center gap-1">
             {showArea && area && <span className="shrink-0 text-neutral-600">{area.name}</span>}
             {showArea && area && project && <span className="text-neutral-300">/</span>}
-            {project && <Link href={`/projects/${task.projectId}`} className="max-w-[150px] truncate transition-colors hover:text-ink" dir="auto">{project.name}</Link>}
+            {project && <Link href={`/projects/${task.projectId}`} className="max-w-[150px] truncate hover:text-ink" dir="auto">{project.name}</Link>}
           </span>
         ) : null}
         {task.assignee !== "owner" && (
@@ -92,7 +94,7 @@ function Row({ task, projects, areas, showArea, back }: { task: Task; projects: 
       {task.due && (
         <span className={`min-w-[68px] shrink-0 whitespace-nowrap text-right text-xs tabular-nums ${late ? "font-semibold text-brand" : isToday ? "font-semibold text-ink" : "text-muted"}`} title={task.due}>
           {relDay(task.due)}
-          {task.remindAt && !done && <span className="ms-1 inline-flex items-center gap-0.5 font-normal text-neutral-500"><Bell className="h-3 w-3" aria-label="Reminder" />{task.remindAt}</span>}
+          {task.remindAt && !done && <span className="ms-1 inline-flex items-center gap-1 font-normal text-neutral-500"><Bell className="h-3 w-3" aria-label="Reminder" />{task.remindAt}</span>}
         </span>
       )}
     </div>

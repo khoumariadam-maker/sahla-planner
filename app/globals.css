@@ -45,53 +45,45 @@ body {
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-line bg-paper p-5;
+    @apply rounded-2xl border border-line bg-paper p-4;
   }
   /* interactive card: border darkens, nothing jumps */
   .card-link {
     @apply hover:border-neutral-300;
   }
   .btn {
-    @apply inline-flex select-none items-center justify-center gap-1.5 rounded-xl bg-ink px-3.5 py-2 text-sm font-semibold text-white transition duration-160 ease-out hover:bg-neutral-800 active:scale-[.97] disabled:opacity-50;
-  }
-  .btn-red {
-    @apply inline-flex select-none items-center justify-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-sm font-semibold text-white transition duration-160 ease-out hover:bg-[#C40500] active:scale-[.97];
+    @apply inline-flex select-none items-center justify-center gap-1 rounded-xl bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-neutral-800 disabled:opacity-50;
   }
   .btn-ghost {
-    @apply inline-flex select-none items-center justify-center gap-1.5 rounded-xl border border-line bg-paper px-3 py-2 text-sm font-medium text-ink transition duration-160 ease-out hover:border-neutral-300 hover:bg-mist active:scale-[.97];
+    @apply inline-flex select-none items-center justify-center gap-1 rounded-xl border border-line bg-paper px-3 py-2 text-sm font-medium text-ink hover:border-neutral-300 hover:bg-mist;
   }
   .icon-btn {
-    @apply inline-flex items-center justify-center rounded-lg p-1.5 text-muted transition-colors duration-160 ease-out hover:bg-mist hover:text-ink;
+    @apply inline-flex items-center justify-center rounded-lg p-1 text-muted hover:bg-mist hover:text-ink;
   }
   .input {
-    @apply w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm outline-none transition-[border-color,box-shadow] duration-160 ease-out placeholder:text-neutral-400 focus:border-neutral-400 focus:shadow-[0_0_0_4px_rgba(10,10,10,.05)] focus-visible:outline-none;
+    @apply w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm outline-none placeholder:text-neutral-400 focus:border-neutral-400 focus-visible:outline-none;
   }
   .label {
-    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[.08em] text-neutral-400;
+    @apply mb-1 block text-xs font-semibold uppercase tracking-[.08em] text-neutral-400;
   }
   .chip {
-    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-semibold;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1 py-1 text-xs font-semibold;
   }
   .h1 {
-    @apply text-[26px] font-black leading-tight tracking-[-0.025em] sm:text-[32px];
+    @apply text-xl font-bold leading-tight tracking-[-0.025em];
   }
   .h2 {
-    @apply flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em];
+    @apply flex items-center gap-2 text-sm font-semibold tracking-[-0.01em];
   }
   .count {
-    @apply text-[13px] font-medium tabular-nums text-neutral-400;
+    @apply text-xs font-medium tabular-nums text-neutral-400;
   }
   .link-more {
-    @apply inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors duration-160 ease-out hover:text-ink;
+    @apply inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-ink;
   }
-  .link-more svg {
-    @apply transition-transform duration-160 ease-out;
-  }
-  .link-more:hover svg {
-    transform: translateX(2px);
-  }
+
   .kbd {
-    @apply inline-flex min-w-[1.3rem] items-center justify-center rounded-[5px] border border-line bg-paper px-1 font-mono text-[10px] font-medium text-neutral-500 shadow-[0_1px_0_#EAEAEA];
+    @apply inline-flex min-w-[1.3rem] items-center justify-center rounded-[5px] border border-line bg-paper px-1 font-mono text-xs font-medium text-neutral-500 shadow-[0_1px_0_#EAEAEA];
   }
   .skeleton {
     @apply animate-shimmer rounded-xl bg-[length:800px_100%];
@@ -176,29 +168,55 @@ html[data-sheet="1"] .toast-host {
   border-inline-start: 1px solid #eaeaea;
 }
 
+/* The visible icon can stay small inside its touch target. */
+@layer components {
+  .input, .btn, .btn-ghost, .icon-btn { border-radius: 12px; }
+  .input:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 2px; }
+  .label, .count { color: #666; }
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  :where(button, summary, .input, a.btn, a.btn-ghost, .link-more, label:has(input.sr-only)) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  summary, label:has(input.sr-only), main a:not(.card):not(.md a), header a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  label:has(input.sr-only) { justify-content: center; }
+  .md a { min-height: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, .btn, .btn-ghost, summary, [role="button"]):active:not(:disabled) {
+    scale: .97;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-delay: 0ms !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition-property: opacity !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
 /* rendered markdown */
-.md { @apply text-[15px] leading-relaxed text-neutral-800; }
-.md h1 { @apply mb-3 mt-6 text-2xl font-black tracking-tight text-ink; }
+.md { @apply text-sm leading-relaxed text-neutral-800; }
+.md h1 { @apply mb-3 mt-6 text-xl font-black tracking-tight text-ink; }
 .md h2 { @apply mb-2 mt-6 text-xl font-bold tracking-tight text-ink; }
-.md h3 { @apply mb-2 mt-5 text-lg font-bold text-ink; }
+.md h3 { @apply mb-2 mt-4 text-sm font-bold text-ink; }
 .md h4 { @apply mb-1 mt-4 font-bold text-ink; }
-.md p { @apply my-2.5; }
+.md p { @apply my-2; }
 .md ul { @apply my-2 list-disc ps-6; }
 .md ol { @apply my-2 list-decimal ps-6; }
-.md li { @apply my-0.5; }
+.md li { @apply my-1; }
 .md li.task { @apply -ms-6 list-none; }
-.md li.task input { @apply me-1.5 accent-[#0A0A0A]; }
-.md blockquote { @apply my-4 rounded-e-xl border-s-2 border-line bg-mist px-4 py-2.5 text-neutral-700; }
-.md code { @apply rounded-md bg-mist px-1.5 py-0.5 text-[13px]; }
-.md pre { @apply my-4 overflow-x-auto rounded-xl bg-ink p-4 text-[13px] text-white; }
+.md li.task input { @apply me-1 accent-[#0A0A0A]; }
+.md blockquote { @apply my-4 rounded-e-xl border-s-2 border-line bg-mist px-4 py-2 text-neutral-700; }
+.md code { @apply rounded-md bg-mist px-1 py-1 text-xs; }
+.md pre { @apply my-4 overflow-x-auto rounded-xl bg-ink p-4 text-xs text-white; }
 .md pre code { @apply bg-transparent p-0 text-white; }
 .md a { @apply font-medium text-ink underline decoration-neutral-400 underline-offset-2 hover:decoration-ink; }
 .md hr { @apply my-6 border-line; }
@@ -211,4 +229,4 @@ html[data-sheet="1"] .toast-host {
 /* Telegram preview (same HTML the bot sends) */
 .tg-html b { @apply font-bold; }
 .tg-html i { @apply text-neutral-600; }
-.tg-html code { @apply rounded bg-mist px-1 font-mono text-[12px]; }
+.tg-html code { @apply rounded bg-mist px-1 font-mono text-xs; }

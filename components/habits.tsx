@@ -26,7 +26,7 @@ export function HabitToggle({ h, size = "md" }: { h: HabitView; size?: "sm" | "m
   // the default "target" icon reads as circles-in-a-circle, so habits without a chosen icon show a tick
   const Icon = h.icon && h.icon !== "target" ? AREA_ICONS[h.icon] ?? Check : Check;
   const auto = h.kind !== "manual";
-  const px = size === "sm" ? 38 : 48;
+  const px = size === "sm" ? 44 : 48;
   const weekly = h.frequency === "weekly";
   const count = h.weekCount + (on === initial ? 0 : on ? 1 : -1);
   const progress = weekly ? Math.min(1, count / Math.max(1, h.weekTarget)) : 0;
@@ -38,7 +38,7 @@ export function HabitToggle({ h, size = "md" }: { h: HabitView; size?: "sm" | "m
       aria-pressed={on}
       aria-label={`${h.name}: ${on ? "done today" : "not done today"}`}
       title={auto ? "Checked automatically when a Sahla task is done today" : weekly ? `${count}/${h.weekTarget} this week` : undefined}
-      whileTap={auto ? undefined : { scale: 0.9 }}
+
       transition={snap}
       onClick={() => {
         if (auto) return;
@@ -55,16 +55,16 @@ export function HabitToggle({ h, size = "md" }: { h: HabitView; size?: "sm" | "m
       style={{ width: px, height: px }}
     >
       <motion.span className="absolute inset-[3px] rounded-full" initial={false}
-        animate={{ backgroundColor: on ? h.color : "rgba(245,245,245,1)", scale: on ? 1 : 0.94 }} transition={snap} />
+        style={{ backgroundColor: on ? h.color : "#f5f5f5" }} transition={snap} />
       <svg width={px} height={px} className="absolute inset-0 -rotate-90" aria-hidden>
-        <circle cx={px / 2} cy={px / 2} r={r} fill="none" stroke={on && !weekly ? h.color : "#E6E6E6"} strokeWidth={stroke} style={{ transition: "stroke .2s" }} />
+        <circle cx={px / 2} cy={px / 2} r={r} fill="none" stroke={on && !weekly ? h.color : "#E6E6E6"} strokeWidth={stroke} />
         {weekly && (
           <motion.circle cx={px / 2} cy={px / 2} r={r} fill="none" stroke={h.color} strokeWidth={stroke} strokeLinecap="round"
             initial={false} animate={{ pathLength: progress, opacity: progress > 0 ? 1 : 0 }} transition={settle} />
         )}
       </svg>
-      <motion.span className="relative" initial={false} animate={{ scale: on ? [0.82, 1] : 1 }} transition={snap}>
-        <Icon className={size === "sm" ? "h-4 w-4" : "h-[18px] w-[18px]"} style={{ color: on ? "#fff" : Icon === Check ? "#C4C4C4" : "#8A8A8A", transition: "color .2s" }} strokeWidth={Icon === Check ? 2.6 : 2.2} />
+      <motion.span className="relative" initial={false} animate={{ opacity: on ? 1 : 0.85 }} transition={snap}>
+        <Icon className={size === "sm" ? "h-4 w-4" : "h-[18px] w-[18px]"} style={{ color: on ? "#fff" : Icon === Check ? "#C4C4C4" : "#8A8A8A" }} strokeWidth={Icon === Check ? 2.6 : 2.2} />
       </motion.span>
       {auto && <Lock className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full bg-paper p-[2px] text-neutral-400 ring-1 ring-line" />}
     </motion.button>
@@ -79,12 +79,12 @@ export function WeekDots({ h }: { h: HabitView }) {
   const [, start] = useTransition();
   useEffect(() => setSet(new Set(h.dates)), [h.dates]);
   return (
-    <div className="flex gap-1">
+    <div className="flex justify-between overflow-x-auto">
       {days.map((d) => {
         const on = set.has(d);
         return (
-          <motion.button key={d} type="button" disabled={h.kind !== "manual"} whileTap={{ scale: 0.86 }}
-            initial={false} animate={{ backgroundColor: on ? h.color : "rgba(245,245,245,1)", color: on ? "#FFFFFF" : "#A3A3A3" }} transition={snap}
+          <motion.button key={d} type="button" disabled={h.kind !== "manual"}
+            initial={false} style={{ background: on ? h.color : "#f5f5f5", color: on ? "#fff" : "#666" }}
             onClick={() => {
               const n = new Set(set);
               if (on) n.delete(d); else n.add(d);
@@ -93,7 +93,7 @@ export function WeekDots({ h }: { h: HabitView }) {
             }}
             title={d}
             aria-label={`${d}: ${on ? "done" : "not done"}`}
-            className={`flex h-7 w-7 items-center justify-center rounded-md text-[10px] font-semibold disabled:cursor-default ${d === t ? "ring-1 ring-neutral-300 ring-offset-1" : ""}`}>
+            className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-semibold disabled:cursor-default ${d === t ? "ring-1 ring-neutral-300 ring-offset-1" : ""}`}>
             {["S", "M", "T", "W", "T", "F", "S"][new Date(d + "T12:00:00Z").getUTCDay()]}
           </motion.button>
         );

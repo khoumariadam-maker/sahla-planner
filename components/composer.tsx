@@ -7,7 +7,7 @@ import { createTaskAction, undoAddAction } from "@/app/actions";
 import { parseQuickAdd } from "@/lib/quickadd";
 import { addDays, relDay, today, weekday } from "@/lib/dates";
 import { LABELS, type Priority } from "@/lib/types";
-import { EASE_OUT, snap } from "@/lib/motion";
+import { fade, snap } from "@/lib/motion";
 import { Spinner } from "./client";
 import { toast } from "./toast";
 
@@ -102,19 +102,19 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
       onBlur={(e) => { if (!box.current?.contains(e.relatedTarget as Node)) { setActive(false); setHelp(false); if (!text) setPanel(null); } }}
       onKeyDown={(e) => { if (e.key === "Escape") { if (panel || help) { e.stopPropagation(); setPanel(null); setHelp(false); } } }}>
       <motion.div
-        className={big ? "" : `rounded-xl border bg-paper transition-[border-color,box-shadow] duration-160 ease-out ${active ? "border-neutral-400 shadow-[0_0_0_4px_rgba(10,10,10,.05)]" : "border-line shadow-soft hover:border-neutral-300"}`}>
-        <div className={`flex items-center gap-2.5 ${big ? "" : "py-1.5 pl-3 pr-1.5"}`}>
-          {!big && <Plus className={`h-4 w-4 shrink-0 transition-colors duration-160 ${active ? "text-ink" : "text-neutral-400"}`} strokeWidth={2.2} />}
+        className={big ? "" : `rounded-xl border bg-paper ${active ? "border-neutral-400 shadow-[0_0_0_4px_rgba(10,10,10,.05)]" : "border-line shadow-soft hover:border-neutral-300"}`}>
+        <div className={`flex items-center gap-2 ${big ? "" : "py-1 pl-3 pr-1"}`}>
+          {!big && <Plus className={`h-4 w-4 shrink-0 ${active ? "text-ink" : "text-neutral-400"}`} strokeWidth={2.2} />}
           <input id={big ? "composer-sheet-input" : "quick-add-input"} ref={input} value={text} autoFocus={autoFocus} onChange={(e) => setText(e.target.value)}
             placeholder={big ? "What needs doing?" : "Add a task"} dir="auto" aria-label="New task" enterKeyHint="done" autoComplete="off"
-            className={`min-w-0 flex-1 bg-transparent outline-none placeholder:text-neutral-400 focus-visible:outline-none ${big ? "py-2 text-lg font-medium" : "py-1.5 text-sm"}`} />
+            className={`min-w-0 flex-1 bg-transparent outline-none placeholder:text-neutral-400 focus-visible:outline-none ${big ? "py-2 text-sm font-medium" : "py-1 text-sm"}`} />
           {!text && (
             <button type="button" onClick={() => setHelp((h) => !h)} aria-label="Shortcuts" aria-expanded={help}
-              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold transition-colors duration-160 ${help ? "bg-mist text-ink" : "text-neutral-400 hover:bg-mist hover:text-ink"}`}>?</button>
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${help ? "bg-mist text-ink" : "text-neutral-400 hover:bg-mist hover:text-ink"}`}>?</button>
           )}
           <motion.button type="submit" aria-label="Add task" initial={false}
             animate={{ opacity: parsed.title ? 1 : 0.35, scale: parsed.title ? 1 : 0.92 }} transition={snap}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink text-white active:scale-95">
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ink text-white">
             {busy > 0 && !parsed.title ? <Spinner className="h-4 w-4" /> : <ArrowUp className="h-4 w-4" strokeWidth={2.4} />}
           </motion.button>
         </div>
@@ -122,8 +122,8 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
         <AnimatePresence initial={false}>
           {open && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.22, ease: EASE_OUT }} className="overflow-hidden">
-              <div className={`flex flex-wrap gap-1.5 ${big ? "pt-3" : "border-t border-line px-2 py-2"}`}>
+              transition={fade} className="overflow-hidden">
+              <div className={`flex flex-wrap gap-1 ${big ? "pt-3" : "border-t border-line px-2 py-2"}`}>
                 <Pick icon={CalendarDays} label={dueShown ? relDay(dueShown) : "Date"} on={!!dueShown} open={panel === "date"} onClick={() => toggle("date")} />
                 <Pick icon={Layers} label={area?.name ?? "Area"} on open={panel === "area"} onClick={() => toggle("area")} />
                 <Pick icon={Flag} label={eff.priority === "medium" ? "Priority" : LABELS[eff.priority]} on={eff.priority !== "medium"} open={panel === "priority"} onClick={() => toggle("priority")} />
@@ -132,13 +132,13 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
               </div>
               <AnimatePresence initial={false} mode="wait">
                 {panel && (
-                  <motion.div key={panel} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4, transition: { duration: 0.1 } }}
-                    transition={{ duration: 0.18, ease: EASE_OUT }} className={big ? "pt-3" : "px-2 pb-2.5"}>
-                    <div className="flex flex-wrap gap-1.5">
+                  <motion.div key={panel} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4, transition: fade }}
+                    transition={fade} className={big ? "pt-3" : "px-2 pb-2"}>
+                    <div className="flex flex-wrap gap-1">
                       {panel === "date" && (
                         <>
                           {[["Today", today()], ["Tomorrow", addDays(today(), 1)], ["This weekend", nextDay(5, true)], ["Next week", nextDay(0)]].map(([l, d]) => (
-                            <Opt key={l} on={eff.due === d} onClick={() => { choose("due", d); setPanel(null); }}>{l}<span className="ms-1.5 text-neutral-400">{relDay(d) === l ? "" : relDay(d)}</span></Opt>
+                            <Opt key={l} on={eff.due === d} onClick={() => { choose("due", d); setPanel(null); }}>{l}<span className="ms-1 text-neutral-400">{relDay(d) === l ? "" : relDay(d)}</span></Opt>
                           ))}
                           <span className="relative inline-flex">
                             <Opt on={!!eff.due && ![today(), addDays(today(), 1), nextDay(5, true), nextDay(0)].includes(eff.due)}
@@ -190,13 +190,13 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
 
       <AnimatePresence>
         {help && !text && (
-          <motion.div initial={{ opacity: 0, y: -4, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.12 } }}
-            transition={{ duration: 0.18, ease: EASE_OUT }}
+          <motion.div initial={{ opacity: 0, y: -4, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, scale: 0.98, transition: fade }}
+            transition={fade}
             className="absolute right-0 top-[calc(100%+6px)] z-30 w-64 origin-top-right rounded-xl bg-paper p-2 shadow-pop">
-            <p className="px-2 pb-1 pt-0.5 text-[11px] text-muted">Or type them:</p>
+            <p className="px-2 pb-1 pt-1 text-xs text-muted">Or type them:</p>
             <ul className="text-xs">
               {SYNTAX.map(([code, what]) => (
-                <li key={code} className="flex items-center justify-between gap-3 rounded-md px-2 py-1.5">
+                <li key={code} className="flex items-center justify-between gap-3 rounded-md px-2 py-1">
                   <code className="font-mono text-ink">{code}</code><span className="text-muted">{what}</span>
                 </li>
               ))}
@@ -210,8 +210,8 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
 
 function Pick({ icon: Icon, label, on, open, onClick }: { icon: typeof Flag; label: string; on?: boolean; open?: boolean; onClick: () => void }) {
   return (
-    <motion.button type="button" whileTap={{ scale: 0.95 }} transition={snap} onClick={onClick} aria-expanded={open}
-      className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors duration-160 ${
+    <motion.button type="button" transition={snap} onClick={onClick} aria-expanded={open}
+      className={`inline-flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium ${
         open ? "bg-ink text-white" : on ? "bg-mist text-ink" : "text-neutral-500 hover:bg-mist hover:text-ink"}`}>
       <Icon className="h-3.5 w-3.5" /> <span className="max-w-[9rem] truncate">{label}</span>
     </motion.button>
@@ -221,7 +221,7 @@ function Pick({ icon: Icon, label, on, open, onClick }: { icon: typeof Flag; lab
 function Opt({ on, onClick, children }: { on?: boolean; onClick?: () => void; children: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick}
-      className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-medium ring-1 ring-inset transition-colors duration-160 ${
+      className={`inline-flex h-8 items-center gap-1 rounded-lg px-3 text-xs font-medium ring-1 ring-inset ${
         on ? "bg-ink text-white ring-ink" : "bg-paper text-neutral-700 ring-line hover:bg-mist"}`}>
       {on && <Check className="h-3 w-3" />}{children}
     </button>

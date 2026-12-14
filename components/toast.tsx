@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, X } from "lucide-react";
-import { smooth } from "@/lib/motion";
+import { fade, smooth } from "@/lib/motion";
 
 type Opts = { undo?: () => unknown; error?: boolean };
 type Item = Opts & { id: number; text: string };
@@ -34,16 +34,16 @@ export function ToastHost() {
       <AnimatePresence initial={false}>
         {items.map((t) => (
           <motion.div key={t.id} layout
-            initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.16 } }}
+            initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.96, transition: fade }}
             transition={smooth}
             drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.6}
             onDragEnd={(_, i) => { if (Math.abs(i.offset.x) > 80) drop(t.id); }}
-            className="pointer-events-auto flex min-h-[44px] max-w-[min(92vw,420px)] cursor-grab items-center gap-3 rounded-xl bg-ink py-2 pl-3.5 pr-2 text-sm text-white shadow-pop active:cursor-grabbing">
+            className="pointer-events-auto flex min-h-[44px] max-w-[min(92vw,420px)] cursor-grab items-center gap-3 rounded-xl bg-ink py-2 pl-3 pr-2 text-sm text-white shadow-pop active:cursor-grabbing">
             {t.error ? <X className="h-4 w-4 shrink-0 text-brand" strokeWidth={2.6} /> : <Check className="h-4 w-4 shrink-0 text-white/70" strokeWidth={2.6} />}
             <span className="min-w-0 flex-1 truncate">{t.text}</span>
             {t.undo && (
               <button type="button" onClick={() => { drop(t.id); t.undo?.(); }}
-                className="shrink-0 rounded-lg px-2.5 py-1 text-[13px] font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white">
+                className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-white/80 hover:bg-white/10 hover:text-white">
                 Undo
               </button>
             )}

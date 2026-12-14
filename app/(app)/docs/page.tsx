@@ -25,14 +25,14 @@ export default async function DocsPage() {
             return (
               <Link key={d.id} href={`/docs/${d.id}`} className="card card-link flex flex-col">
                 {(areaId === "all" || (d.projectId && pmap.get(d.projectId))) && (
-                  <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                  <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                     {areaId === "all" ? <AreaTag area={a} /> : null}
                     {d.projectId && pmap.get(d.projectId) && <span dir="auto">{pmap.get(d.projectId)!.name}</span>}
                   </div>
                 )}
-                <h2 className="text-[15px] font-semibold leading-snug tracking-[-0.01em]" dir="auto">{d.title}</h2>
-                {preview && <p className="mt-1.5 line-clamp-3 flex-1 text-sm leading-relaxed text-muted" dir="auto">{preview}</p>}
-                <p className="mt-4 text-[11px] text-neutral-400">Updated {fmtDay(d.updatedAt.slice(0, 10))}</p>
+                <h2 className="text-sm font-semibold leading-snug tracking-[-0.01em]" dir="auto">{d.title}</h2>
+                {preview && <p className="mt-1 line-clamp-3 flex-1 text-sm leading-relaxed text-muted" dir="auto">{preview}</p>}
+                <p className="mt-4 text-xs text-neutral-400">Updated {fmtDay(d.updatedAt.slice(0, 10))}</p>
               </Link>
             );
           })}

@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { BellOff, BellRing, Check, Copy, Smartphone, Trash2 } from "lucide-react";
 import { removeDeviceAction, setNotifyAction, testPushAction } from "@/app/actions";
 import { deviceLabel, pushState, turnOff, turnOn, type PushState } from "@/lib/push-client";
-import { EASE_OUT, snap } from "@/lib/motion";
+import { fade, snap } from "@/lib/motion";
 import { Spinner } from "./client";
 import { toast } from "./toast";
 
@@ -14,9 +14,9 @@ import { toast } from "./toast";
 export function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)}
-      className={`relative flex h-6 w-10 shrink-0 items-center rounded-full px-0.5 transition-colors duration-160 disabled:opacity-40 ${on ? "justify-end bg-ink" : "justify-start bg-neutral-200"}`}>
+      className="flex items-center justify-center"><span className={`relative flex h-6 w-10 shrink-0 items-center rounded-full px-1 disabled:opacity-40 ${on ? "justify-end bg-ink" : "justify-start bg-neutral-200"}`}>
       <motion.span layout transition={snap} className="h-5 w-5 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,.2)]" />
-    </button>
+    </span></button>
   );
 }
 
@@ -24,7 +24,7 @@ export function CopyChip({ text, label }: { text: string; label?: string }) {
   const [ok, setOk] = useState(false);
   return (
     <button type="button" onClick={() => { navigator.clipboard?.writeText(text).then(() => { setOk(true); setTimeout(() => setOk(false), 1400); }); }}
-      className="group inline-flex max-w-full items-center gap-1.5 rounded-md bg-mist px-2 py-1 text-left font-mono text-[12px] text-ink ring-1 ring-inset ring-line transition-colors hover:bg-neutral-200/70"
+      className="group inline-flex max-w-full items-center gap-1 rounded-md bg-mist px-2 py-1 text-left font-mono text-xs text-ink ring-1 ring-inset ring-line hover:bg-neutral-200/70"
       title="Copy">
       <span className="min-w-0 break-all">{label ?? text}</span>
       {ok ? <Check className="h-3.5 w-3.5 shrink-0" /> : <Copy className="h-3.5 w-3.5 shrink-0 text-neutral-400 group-hover:text-ink" />}
@@ -68,12 +68,12 @@ export function PhoneCard({ publicKey, devices }: { publicKey: string; devices: 
   return (
     <section className="card">
       <div className="flex items-start gap-4">
-        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors duration-240 ${state === "on" ? "bg-ink text-white" : "bg-mist text-neutral-500"}`}>
+        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${state === "on" ? "bg-ink text-white" : "bg-mist text-neutral-500"}`}>
           {state === "on" ? <BellRing className="h-5 w-5" /> : state === "denied" ? <BellOff className="h-5 w-5" /> : <Smartphone className="h-5 w-5" />}
         </span>
         <div className="min-w-0 flex-1">
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={state} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18, ease: EASE_OUT }}>
+            <motion.div key={state} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={snap}>
               {state === "loading" && <div className="skeleton h-10 w-full" />}
               {state === "unsupported" && (
                 <>
@@ -111,7 +111,7 @@ export function PhoneCard({ publicKey, devices }: { publicKey: string; devices: 
           </div>
           <AnimatePresence>
             {msg && (
-              <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.2, ease: EASE_OUT }}
+              <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={fade}
                 className={`overflow-hidden pt-3 text-sm font-medium ${msg.ok ? "text-ink" : "text-brand"}`} role="status">{msg.text}</motion.p>
             )}
           </AnimatePresence>
@@ -132,13 +132,13 @@ export function NotifyRow({ title, desc, switchKey, on, timeKey, time, hint }: {
   const done = () => toast("Saved");
   const save = (key: string, value: boolean | string) => start(async () => { const r = await setNotifyAction(key, value); if (r.ok) done(); });
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5 first:pt-0 last:pb-0">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
       <div className="min-w-[200px] flex-1">
         <p className="flex items-center gap-2 text-sm font-medium">
           {title}
         </p>
         <p className="text-xs text-muted">{desc}</p>
-        {hint && <p className="mt-0.5 text-[11px] text-neutral-400">{hint}</p>}
+        {hint && <p className="mt-1 text-xs text-neutral-400">{hint}</p>}
       </div>
       {timeKey && (
         <input type="time" value={t} disabled={!v} aria-label={`${title} time`}
@@ -148,7 +148,7 @@ export function NotifyRow({ title, desc, switchKey, on, timeKey, time, hint }: {
             clearTimeout(timer.current);
             if (/^\d{2}:\d{2}$/.test(x)) timer.current = setTimeout(() => save(timeKey, x), 500);
           }}
-          className="input w-[8.5rem] py-1.5 tabular-nums disabled:opacity-40" />
+          className="input w-[8.5rem] py-1 tabular-nums disabled:opacity-40" />
       )}
       <Switch on={v} label={title} onChange={(x) => { setV(x); save(switchKey, x); }} />
     </div>
@@ -159,7 +159,7 @@ export function NotifyRow({ title, desc, switchKey, on, timeKey, time, hint }: {
 export function DeviceRow({ id, label, added, lastOk }: { id: string; label: string; added: string; lastOk: string }) {
   const [pending, start] = useTransition();
   return (
-    <li className={`flex items-center gap-3 py-2.5 text-sm transition-opacity ${pending ? "opacity-40" : ""}`}>
+    <li className={`flex items-center gap-3 py-2 text-sm transition-opacity ${pending ? "opacity-40" : ""}`}>
       <Smartphone className="h-4 w-4 shrink-0 text-neutral-400" />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{label}</span>
@@ -192,23 +192,23 @@ export function AndroidPreview({ items, now }: { items: PreviewItem[]; now: stri
   return (
     <div className="lg:sticky lg:top-8">
       <p className="label mb-2 px-1">Preview</p>
-      <div className="rounded-[28px] bg-[#EDEDED] p-2.5">
-        <div className="mb-2 flex items-center justify-between px-3 pt-1 text-[11px] font-medium text-neutral-500">
+      <div className="rounded-[28px] bg-[#EDEDED] p-2">
+        <div className="mb-2 flex items-center justify-between px-3 pt-1 text-xs font-medium text-neutral-500">
           <span>Notifications</span><span className="tabular-nums">{now}</span>
         </div>
-        <ul className="space-y-1.5">
+        <ul className="space-y-1">
           {items.map((n, i) => (
             <motion.li key={n.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: n.on ? 1 : 0.4, y: 0 }} transition={{ ...snap, delay: 0.05 + i * 0.05 }}
               className="rounded-[20px] bg-white px-4 py-3">
-              <div className="flex items-center gap-1.5 text-[11px] text-neutral-500">
+              <div className="flex items-center gap-1 text-xs text-neutral-500">
                 <span className="relative flex h-4 w-4 items-center justify-center rounded-full bg-ink text-[8px] font-black text-white">S</span>
                 Sahla Planner <span className="text-neutral-300">·</span> {n.when}{!n.on && <span className="ms-auto text-neutral-400">off</span>}
               </div>
-              <p className="mt-1.5 text-[13.5px] font-semibold leading-snug text-ink" dir="auto">{n.title}</p>
-              <p className="mt-0.5 whitespace-pre-line text-[13px] leading-snug text-neutral-600" dir="auto">{n.body}</p>
+              <p className="mt-1 text-xs font-semibold leading-snug text-ink" dir="auto">{n.title}</p>
+              <p className="mt-1 whitespace-pre-line text-xs leading-snug text-neutral-600" dir="auto">{n.body}</p>
               {n.actions?.length ? (
                 <div className="mt-2 flex gap-4">
-                  {n.actions.map((a) => <span key={a} className="text-[12.5px] font-semibold text-neutral-700">{a}</span>)}
+                  {n.actions.map((a) => <span key={a} className="text-xs font-semibold text-neutral-700">{a}</span>)}
                 </div>
               ) : null}
             </motion.li>

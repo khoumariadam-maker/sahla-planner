@@ -22,10 +22,7 @@ export function ConfirmButton({ message, className, children }: { message: strin
 /** Small spinner that takes the text colour. */
 export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={`animate-spin ${className}`} fill="none" aria-hidden>
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".25" strokeWidth="3" />
-      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-    </svg>
+    <span className={`${className} inline-flex items-center justify-center`} aria-hidden>…</span>
   );
 }
 
@@ -34,7 +31,7 @@ export function SubmitButton({ className = "btn", children }: { className?: stri
   const { pending } = useFormStatus();
   return (
     <button type="submit" className={`${className} relative`} disabled={pending} aria-busy={pending}>
-      <span className={`inline-flex items-center gap-1.5 transition-opacity duration-160 ${pending ? "opacity-0" : "opacity-100"}`}>{children}</span>
+      <span className={`inline-flex items-center gap-1 transition-opacity duration-160 ${pending ? "opacity-0" : "opacity-100"}`}>{children}</span>
       {pending && <span className="absolute inset-0 flex items-center justify-center"><Spinner /></span>}
     </button>
   );

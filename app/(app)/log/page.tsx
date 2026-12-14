@@ -33,18 +33,18 @@ export default async function LogPage() {
           {days.map((d) => (
             <Reveal as="section" key={d} className="relative">
               <span className={`absolute -start-[29px] top-[5px] h-[9px] w-[9px] rounded-full ring-4 ring-[#fafafa] ${d === today() ? "bg-ink" : "bg-neutral-300"}`} />
-              <h2 className="mb-2.5 text-sm font-semibold">{d === today() ? "Today" : fmtDay(d, { weekday: "long", day: "numeric", month: "long" })}</h2>
+              <h2 className="mb-2 text-sm font-semibold">{d === today() ? "Today" : fmtDay(d, { weekday: "long", day: "numeric", month: "long" })}</h2>
               <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-paper">
                 {logs.filter((l) => l.date === d).map((l) => (
-                  <li key={l.id} className="group flex flex-wrap items-start gap-x-3 gap-y-1.5 px-4 py-3 transition-colors duration-160 hover:bg-[#FCFCFC]">
+                  <li key={l.id} className="group flex flex-wrap items-start gap-x-3 gap-y-1 px-4 py-3 hover:bg-[#FCFCFC]">
                     <span className="min-w-0 flex-1 basis-56 whitespace-pre-wrap break-words text-sm leading-relaxed" dir="auto">{l.text}</span>
-                    <span className="ms-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs text-muted">
+                    <span className="ms-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-muted">
                     {areaId === "all" && <span>{amap.get(l.areaId)?.name}</span>}
                     {l.projectId && pmap.get(l.projectId) && <span dir="auto">{pmap.get(l.projectId)!.name}</span>}
                     <span className={l.author === "owner" ? "" : "font-medium text-neutral-700"}>{LABELS[l.author]}</span>
                     <form action={deleteLogAction} className="opacity-0 transition-opacity duration-160 focus-within:opacity-100 group-hover:opacity-100">
                       <input type="hidden" name="id" value={l.id} />
-                      <ConfirmButton message="Delete this entry?" className="rounded-md p-0.5 text-muted hover:bg-mist hover:text-ink"><X className="h-3.5 w-3.5" /></ConfirmButton>
+                      <ConfirmButton message="Delete this entry?" className="rounded-md p-1 text-muted hover:bg-mist hover:text-ink"><X className="h-3.5 w-3.5" /></ConfirmButton>
                     </form>
                     </span>
                   </li>

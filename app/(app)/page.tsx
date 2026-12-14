@@ -46,14 +46,14 @@ export default async function Dashboard() {
       <header className="mb-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            <p className="mb-1 text-[13px] font-medium text-muted">{fmtDay(o.today, { weekday: "long", day: "numeric", month: "long" })}{area ? ` · ${area.name}` : ""}</p>
+            <p className="mb-1 text-xs font-medium text-muted">{fmtDay(o.today, { weekday: "long", day: "numeric", month: "long" })}{area ? ` · ${area.name}` : ""}</p>
             <h1 className="h1">Dashboard</h1>
           </div>
           <Link href="/today" className="btn-ghost group">
-            Plan my day <ArrowRight className="h-4 w-4 transition-transform duration-160 ease-out group-hover:translate-x-0.5" />
+            Plan my day <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
           <span><b className="font-semibold text-ink"><RollingNumber value={o.doneToday} />/{todayTotal}</b> today</span>
           <span className="h-3 w-px bg-line" aria-hidden />
           <span><b className="font-semibold text-ink"><RollingNumber value={o.streak} /></b>-day streak</span>
@@ -76,29 +76,29 @@ export default async function Dashboard() {
       {/* One strip instead of four boxed cards */}
       <div className="cells mb-6 grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-paper sm:grid-cols-4 [&>*:nth-child(3)]:max-sm:border-s-0 [&>*:nth-child(n+3)]:max-sm:border-t [&>*:nth-child(n+3)]:max-sm:border-line">
         {stats.map((s) => (
-          <Link key={s.label} href={s.href} className="group px-5 py-4 transition-colors duration-160 hover:bg-[#FCFCFC]">
+          <Link key={s.label} href={s.href} className="group px-4 py-4 hover:bg-[#FCFCFC]">
             <p className="flex items-center justify-between text-xs font-medium text-muted">
               {s.label}
-              <ArrowRight className="h-3 w-3 -translate-x-1 opacity-0 transition duration-160 ease-out group-hover:translate-x-0 group-hover:opacity-100" />
+              <ArrowRight className="h-3 w-3 -translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100" />
             </p>
-            <p className={`mt-1.5 text-[28px] font-semibold leading-none tracking-[-0.02em] ${s.alert ? "text-brand" : ""}`}><RollingNumber value={s.value} /></p>
+            <p className={`mt-1 text-xl font-semibold leading-none tracking-[-0.02em] ${s.alert ? "text-brand" : ""}`}><RollingNumber value={s.value} /></p>
           </Link>
         ))}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         <Reveal as="section" className="card lg:col-span-3">
           <SectionHeader title="Focus time this week" href="/settings" link="Change target" className="mb-2" />
           <BalanceBar b={o.balance} />
         </Reveal>
 
         <Reveal as="section" className="card lg:col-span-2">
-          <SectionHeader title="Focus" count={focus.length} href="/tasks" link="All tasks" className="mb-1.5" />
+          <SectionHeader title="Focus" count={focus.length} href="/tasks" link="All tasks" className="mb-1" />
           <TaskList tasks={focus} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back="/"
             empty={<Empty>Nothing urgent</Empty>} />
           {o.nextUp.length > 0 && (
             <>
-              <p className="label mb-1 mt-5">Next up</p>
+              <p className="label mb-1 mt-4">Next up</p>
               <TaskList tasks={o.nextUp} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back="/" />
             </>
           )}
@@ -114,7 +114,7 @@ export default async function Dashboard() {
           {habitViews.length ? (
             <div className="grid gap-x-6 sm:grid-cols-2">
               {habitViews.map((h) => (
-                <div key={h.id} className="flex items-center gap-3 border-b border-line py-2.5 last:border-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-0">
+                <div key={h.id} className="flex items-center gap-3 border-b border-line py-2 last:border-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-0">
                   <HabitToggle h={h} size="sm" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium" dir="auto">{h.name}</p>
@@ -131,7 +131,7 @@ export default async function Dashboard() {
         <Reveal as="section" className="card">
           <SectionHeader title="Goals" href="/goals" />
           {o.goals.length ? (
-            <ul className="space-y-3.5">
+            <ul className="space-y-3">
               {o.goals.slice(0, 4).map((g, i) => {
                 const a = areaMap.get(g.goal.areaId);
                 return (
@@ -139,7 +139,7 @@ export default async function Dashboard() {
                     <Link href="/goals" className="group flex items-center gap-3">
                       <Ring percent={g.percent} size={40} stroke={4} delay={i * 80} color={a?.color} />
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium transition-colors group-hover:text-ink" dir="auto">{g.goal.title}</p>
+                        <p className="truncate text-sm font-medium group-hover:text-ink" dir="auto">{g.goal.title}</p>
                         <p className="text-xs text-muted">
                           <span className={g.onTrack ? "" : "font-medium text-muted"}>{g.onTrack ? "On track" : "Behind"}</span> · {g.daysLeft}d left
                         </p>
@@ -174,7 +174,7 @@ export default async function Dashboard() {
                 <li key={l.id} className="relative text-sm">
                   <span className="absolute -start-[20.5px] top-[7px] h-[7px] w-[7px] rounded-full ring-[3px] ring-paper" style={{ background: areaMap.get(l.areaId)?.color ?? "#0A0A0A" }} />
                   <p className="leading-snug" dir="auto">{l.text}</p>
-                  <p className="mt-0.5 text-xs text-muted">{fmtDay(l.date)} · {LABELS[l.author]}</p>
+                  <p className="mt-1 text-xs text-muted">{fmtDay(l.date)} · {LABELS[l.author]}</p>
                 </li>
               ))}
             </ol>
@@ -188,8 +188,8 @@ export default async function Dashboard() {
           {active.length ? (
             <div className="grid gap-x-6 sm:grid-cols-2">
               {active.slice(0, 6).map((p, i) => (
-                <Link key={p.project.id} href={`/projects/${p.project.id}`} className="group -mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 transition-colors duration-160 hover:bg-mist/70">
-                  <Ring percent={p.percent} size={36} stroke={3.5} delay={i * 70} color={areaMap.get(p.project.areaId)?.color} label={<span className="text-[9px] font-semibold">{p.percent}</span>} />
+                <Link key={p.project.id} href={`/projects/${p.project.id}`} className="group -mx-2 flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-mist/70">
+                  <Ring percent={p.percent} size={36} stroke={3.5} delay={i * 70} color={areaMap.get(p.project.areaId)?.color} label={<span className="text-xs font-semibold">{p.percent}</span>} />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium" dir="auto">{p.project.name}</p>
                     <p className="text-xs text-muted">{areaId === "all" ? `${areaMap.get(p.project.areaId)?.name ?? ""} · ` : ""}{p.open} open · {p.done} done</p>
@@ -211,7 +211,7 @@ export default async function Dashboard() {
                 const diff = prev !== undefined ? Math.round((m.latest.value - prev) * 100) / 100 : null;
                 const c = areaMap.get(m.latest.areaId)?.color ?? "#0A0A0A";
                 return (
-                  <li key={m.name} className="grid grid-cols-[1fr_96px] items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <li key={m.name} className="grid grid-cols-[1fr_96px] items-center gap-3 py-2 first:pt-0 last:pb-0">
                     <div className="min-w-0">
                       <p className="truncate text-xs text-muted">{m.name}</p>
                       <p className="flex items-baseline gap-2">

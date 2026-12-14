@@ -44,7 +44,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Record
   return (
     <>
       <PageHeader title="Tasks" sub={`${open.length} open · ${done.length} done`} area={area} />
-      <div className="mb-5">
+      <div className="mb-4">
         <QuickAdd projects={allProjects.map((p) => ({ id: p.id, name: p.name, areaId: p.areaId }))} areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} areaId={areaId} />
       </div>
 
@@ -66,7 +66,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Record
             {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </AutoSelect>
           {filtered && (
-            <Link href={params({ q: undefined, assignee: undefined, project: undefined })} className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-mist hover:text-ink">
+            <Link href={params({ q: undefined, assignee: undefined, project: undefined })} className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-muted hover:bg-mist hover:text-ink">
               <X className="h-3.5 w-3.5" /> Clear
             </Link>
           )}
@@ -74,10 +74,10 @@ export default async function TasksPage({ searchParams }: { searchParams: Record
       </div>
 
       {status !== "done" && (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {groups.filter((g) => g.items.length).map((g) => (
             <Reveal as="section" key={g.title} className="card pb-3">
-              <SectionHeader className="mb-1.5" count={g.items.length} title={<span className={g.red ? "text-brand" : ""}>{g.title}</span>} />
+              <SectionHeader className="mb-1" count={g.items.length} title={<span className={g.red ? "text-brand" : ""}>{g.title}</span>} />
               <TaskList tasks={g.items} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back={here} />
             </Reveal>
           ))}
@@ -86,9 +86,9 @@ export default async function TasksPage({ searchParams }: { searchParams: Record
       )}
 
       {done.length > 0 && (
-        <details className="card group/d mt-5 pb-3" open={status === "done"}>
+        <details className="card group/d mt-4 pb-3" open={status === "done"}>
           <summary className="h2 cursor-pointer select-none rounded-md">
-            <ChevronRight className="h-4 w-4 text-neutral-400 transition-transform duration-160 ease-out group-open/d:rotate-90" />
+            <ChevronRight className="h-4 w-4 text-neutral-400 group-open/d:rotate-90" />
             Done <span className="count">{done.length}</span>
           </summary>
           <div className="mt-2"><TaskList tasks={done.slice(0, 100)} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back={here} /></div>

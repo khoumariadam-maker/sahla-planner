@@ -13,12 +13,12 @@ export function BalanceBar({ b, compact }: { b: Bal; compact?: boolean }) {
     <div>
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="text-sm text-muted">
-          <span className="text-2xl font-semibold tabular-nums tracking-[-0.02em] text-ink">{b.sahlaShare}%</span>
-          <span className="ms-1.5">Sahla</span>
+          <span className="text-xl font-semibold tabular-nums tracking-[-0.02em] text-ink">{b.sahlaShare}%</span>
+          <span className="ms-1">Sahla</span>
           <span className="text-neutral-400"> · target {b.target}%</span>
         </p>
         {b.total > 0 && (
-          <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${b.below ? "text-muted" : "text-ink"}`}>
+          <span className={`inline-flex items-center gap-1 text-xs font-semibold ${b.below ? "text-muted" : "text-ink"}`}>
              {b.below ? `${b.target - b.sahlaShare}% below target` : "On target"}
           </span>
         )}
@@ -33,9 +33,9 @@ export function BalanceBar({ b, compact }: { b: Bal; compact?: boolean }) {
         <span className="pointer-events-none absolute -bottom-1 top-0 w-[2px] -translate-x-1/2 rounded-full bg-ink shadow-[0_0_0_2px_#fff]" style={{ left: `${b.target}%` }} title={`Sahla target ${b.target}%`} />
       </div>
       {!compact && (
-        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs">
+        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs">
           {b.perArea.map((p) => (
-            <span key={p.area.id} className={`flex items-center gap-1.5 ${p.minutes ? "text-neutral-600" : "text-neutral-400"}`}>
+            <span key={p.area.id} className={`flex items-center gap-1 ${p.minutes ? "text-neutral-600" : "text-neutral-400"}`}>
               <span className="h-2 w-2 rounded-sm" style={{ background: tone.get(p.area.id), opacity: p.minutes ? 1 : 0.35 }} /> {p.area.name}
               <span className={`tabular-nums ${p.minutes ? "font-semibold text-ink" : ""}`}>{minutesLabel(p.minutes)}</span>
             </span>

@@ -31,7 +31,7 @@ export default async function MetricsPage() {
         <datalist id="metric-names">{Array.from(new Set([...allNames, ...SUGGESTED])).map((n) => <option key={n} value={n} />)}</datalist>
       </form>
       {names.length ? (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           {names.map((name) => {
             const series = list.filter((m) => m.name === name);
             const total = series.reduce((s, m) => s + m.value, 0);
@@ -42,9 +42,9 @@ export default async function MetricsPage() {
               <Reveal as="section" key={name} className="card">
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium text-muted">{name} {areaId === "all" && <AreaTag area={a} />}</h2>
-                    <div className="mt-0.5 flex items-baseline gap-2">
-                      <span className="text-[28px] font-semibold tabular-nums tracking-[-0.02em]"><RollingNumber value={last.value} /></span>
+                    <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-muted">{name} {areaId === "all" && <AreaTag area={a} />}</h2>
+                    <div className="mt-1 flex items-baseline gap-2">
+                      <span className="text-xl font-semibold tabular-nums tracking-[-0.02em]"><RollingNumber value={last.value} /></span>
                       {diff !== null && diff !== 0 && <span className={`text-xs font-medium tabular-nums ${diff > 0 ? "text-neutral-500" : "text-muted"}`}>{diff > 0 ? "+" : "−"}{Math.abs(Math.round(diff * 100) / 100)}</span>}
                     </div>
                   </div>
@@ -55,16 +55,16 @@ export default async function MetricsPage() {
                 </div>
                 <LineChart points={series.slice(-30)} color={a?.color} />
                 <details className="mt-2">
-                  <summary className="inline-block cursor-pointer rounded text-xs font-medium text-muted transition-colors hover:text-ink">Entries ({series.length})</summary>
+                  <summary className="inline-block cursor-pointer rounded text-xs font-medium text-muted hover:text-ink">Entries ({series.length})</summary>
                   <ul className="mt-2 divide-y divide-line text-sm">
                     {[...series].reverse().slice(0, 60).map((m) => (
-                      <li key={m.id} className="group flex items-center gap-3 py-1.5">
+                      <li key={m.id} className="group flex items-center gap-3 py-1">
                         <span className="w-24 tabular-nums text-muted">{m.date}</span>
                         <span className="w-20 font-semibold tabular-nums">{m.value}</span>
                         <span className="flex-1 truncate text-muted" dir="auto">{m.note}</span>
                         <form action={deleteMetricAction} className="opacity-0 transition-opacity duration-160 focus-within:opacity-100 group-hover:opacity-100">
                           <input type="hidden" name="id" value={m.id} />
-                          <ConfirmButton message="Delete this entry?" className="rounded-md p-0.5 text-muted hover:text-muted"><X className="h-3.5 w-3.5" /></ConfirmButton>
+                          <ConfirmButton message="Delete this entry?" className="rounded-md p-1 text-muted hover:text-muted"><X className="h-3.5 w-3.5" /></ConfirmButton>
                         </form>
                       </li>
                     ))}

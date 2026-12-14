@@ -44,7 +44,7 @@ export default async function NotificationsPage() {
     <>
       <PageHeader title="Notifications" />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0 space-y-5">
+        <div className="min-w-0 space-y-4">
           <PhoneCard publicKey={key} devices={devices.length} />
 
           <Reveal as="section" className="card">
@@ -64,29 +64,29 @@ export default async function NotificationsPage() {
               <span className={`h-2 w-2 rounded-full ${tickActive ? "bg-ink" : "bg-neutral-300"}`} />
               {tickActive ? `On · last check ${ago(s.ntLastTick)}` : s.ntLastTick ? `Stopped · last check ${ago(s.ntLastTick)}` : "Not set up yet"}
             </p>
-            {!tickActive && <p className="mt-1.5 text-sm text-muted">Needed for your own times, task reminders and the timer.</p>}
+            {!tickActive && <p className="mt-1 text-sm text-muted">Needed for your own times, task reminders and the timer.</p>}
             <details className="group/d mt-3">
-              <summary className="cursor-pointer select-none rounded text-xs font-semibold text-muted transition-colors hover:text-ink">Setup</summary>
+              <summary className="cursor-pointer select-none rounded text-xs font-semibold text-muted hover:text-ink">Setup</summary>
               <ol className="mt-3 space-y-3 text-sm">
                 <li className="flex gap-3">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mist text-[11px] font-semibold">1</span>
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mist text-xs font-semibold">1</span>
                   <div className="min-w-0">
                     {cronSet
                       ? <p><b className="font-medium">CRON_SECRET</b> is set in Vercel.</p>
-                      : <><p>In Vercel → Settings → Environment Variables, add <b className="font-medium">CRON_SECRET</b> with this value, then Redeploy:</p><div className="mt-1.5"><SecretMaker /></div></>}
+                      : <><p>In Vercel → Settings → Environment Variables, add <b className="font-medium">CRON_SECRET</b> with this value, then Redeploy:</p><div className="mt-1"><SecretMaker /></div></>}
                   </div>
                 </li>
                 <li className="flex gap-3">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mist text-[11px] font-semibold">2</span>
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mist text-xs font-semibold">2</span>
                   <p className="min-w-0">Make a free account at <a href="https://cron-job.org" target="_blank" rel="noreferrer" className="font-medium text-ink underline decoration-neutral-300 underline-offset-2">cron-job.org</a> → <b className="font-medium">Create cronjob</b>.</p>
                 </li>
                 <li className="flex gap-3">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mist text-[11px] font-semibold">3</span>
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mist text-xs font-semibold">3</span>
                   <div className="min-w-0">URL: <CopyChip text={tickUrl} /> · Schedule: <b className="font-medium">every 1 minute</b>.</div>
                 </li>
                 <li className="flex gap-3">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mist text-[11px] font-semibold">4</span>
-                  <div className="min-w-0">Advanced → Headers → add <CopyChip text="Authorization" /> with the value <code className="rounded bg-mist px-1 font-mono text-[12px]">Bearer </code> followed by your CRON_SECRET. Save.</div>
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mist text-xs font-semibold">4</span>
+                  <div className="min-w-0">Advanced → Headers → add <CopyChip text="Authorization" /> with the value <code className="rounded bg-mist px-1 font-mono text-xs">Bearer </code> followed by your CRON_SECRET. Save.</div>
                 </li>
               </ol>
             </details>

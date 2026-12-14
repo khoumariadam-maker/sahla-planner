@@ -6,13 +6,13 @@ import type { Lookup } from "./task-list";
 
 export function PageHeader({ title, sub, children, area }: { title: string; sub?: React.ReactNode; children?: React.ReactNode; area?: Area | null }) {
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        {sub && <p className="mb-1 text-[13px] font-medium text-muted">{sub}</p>}
+        {sub && <p className="mb-1 text-xs font-medium text-muted">{sub}</p>}
         <h1 className="h1 flex flex-wrap items-center gap-x-3 gap-y-1" dir="auto">
           {title}
           {area && (
-            <span className="rounded-full border border-line bg-paper px-2.5 py-1 text-xs font-medium tracking-normal text-neutral-600">{area.name}</span>
+            <span className="rounded-full border border-line bg-paper px-2 py-1 text-xs font-medium tracking-normal text-neutral-600">{area.name}</span>
           )}
         </h1>
       </div>
@@ -67,7 +67,7 @@ export function Ring({ percent, size = 56, stroke = 6, delay = 0, label, color, 
             strokeDasharray={c} strokeDashoffset={off} className="ring-arc" style={{ ["--c" as string]: c, ["--d" as string]: `${delay}ms` } as React.CSSProperties} />
         )}
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-[11px] font-semibold tabular-nums">{label ?? `${p}%`}</span>
+      <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold tabular-nums">{label ?? `${p}%`}</span>
     </div>
   );
 }
@@ -86,7 +86,7 @@ export function DonutChart({ parts, total, center, caption, size = 132 }: { part
   const stroke = 14, r = (size - stroke) / 2, c = 2 * Math.PI * r;
   let acc = 0;
   return (
-    <div className="flex flex-wrap items-center gap-5">
+    <div className="flex flex-wrap items-center gap-4">
       <div className="relative" style={{ width: size, height: size }}>
         <svg width={size} height={size} className="-rotate-90">
           <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#F3F3F3" strokeWidth={stroke} />
@@ -103,10 +103,10 @@ export function DonutChart({ parts, total, center, caption, size = 132 }: { part
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="text-xl font-bold tabular-nums">{center}</span>
-          <span className="text-[10px] font-medium text-muted">{caption}</span>
+          <span className="text-xs font-medium text-muted">{caption}</span>
         </div>
       </div>
-      <ul className="space-y-1.5 text-sm">
+      <ul className="space-y-1 text-sm">
         {parts.map((s) => (
           <li key={s.label} className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full" style={{ background: s.color }} />
@@ -125,24 +125,24 @@ export function ActivityBars({ data }: { data: { date: string; done: number; cre
   const t = today();
   return (
     <div>
-      <div className="flex h-28 items-end gap-1.5">
+      <div className="flex h-28 items-end gap-1">
         {data.map((d, i) => (
           <div key={d.date} className="group relative flex h-full flex-1 items-end justify-center gap-[2px]">
-            <div className="bar-grow w-1/2 rounded-t-[3px] bg-neutral-200 transition-colors duration-160 group-hover:bg-neutral-300" style={{ height: `${Math.max(d.created ? 4 : 0, (d.created / max) * 100)}%`, ["--i" as string]: i } as React.CSSProperties} />
+            <div className="bar-grow w-1/2 rounded-t-[3px] bg-neutral-200 group-hover:bg-neutral-300" style={{ height: `${Math.max(d.created ? 4 : 0, (d.created / max) * 100)}%`, ["--i" as string]: i } as React.CSSProperties} />
             <div className={`bar-grow w-1/2 rounded-t-[3px] bg-ink`} style={{ height: `${Math.max(d.done ? 4 : 0, (d.done / max) * 100)}%`, ["--i" as string]: i } as React.CSSProperties} />
             {/* tooltip anchored inwards on the edges, so it never sticks out of the page */}
-            <span className={`pointer-events-none absolute -top-8 z-10 translate-y-1 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-lift transition duration-160 ease-out group-hover:translate-y-0 group-hover:opacity-100 ${i < 3 ? "left-0" : i > data.length - 4 ? "right-0" : "left-1/2 -translate-x-1/2"}`}>
+            <span className={`pointer-events-none absolute -top-8 z-10 translate-y-1 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-xs font-medium text-white opacity-0 shadow-lift group-hover:translate-y-0 group-hover:opacity-100 ${i < 3 ? "left-0" : i > data.length - 4 ? "right-0" : "left-1/2 -translate-x-1/2"}`}>
               {d.date.slice(5)} · {d.done} done · {d.created} new
             </span>
             <span className="absolute inset-x-0 bottom-0 h-px bg-line" />
           </div>
         ))}
       </div>
-      <div className="mt-2 flex justify-between text-[11px] text-muted">
+      <div className="mt-2 flex justify-between text-xs text-muted">
         <span className="tabular-nums">{data[0]?.date.slice(5)}</span>
         <span className="flex items-center gap-3">
-          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-ink" />done</span>
-          <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-neutral-200" />added</span>
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-ink" />done</span>
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-neutral-200" />added</span>
         </span>
         <span>today</span>
       </div>

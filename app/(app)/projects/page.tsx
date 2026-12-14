@@ -18,7 +18,7 @@ export default async function ProjectsPage() {
   return (
     <>
       <PageHeader title="Projects" sub={`${perProject.filter((p) => p.project.status === "active").length} active`} area={area} />
-      <form action={saveProjectAction} className="card mb-7 grid gap-2 p-3 sm:grid-cols-[1fr_2fr_auto_auto]">
+      <form action={saveProjectAction} className="card mb-6 grid gap-2 p-3 sm:grid-cols-[1fr_2fr_auto_auto]">
         <input name="name" required placeholder="Project name" className="input" dir="auto" />
         <input name="description" placeholder="Description" className="input" dir="auto" />
         <AreaSelect areas={areas} defaultValue={areaId} className="input sm:w-40" />
@@ -46,7 +46,7 @@ export default async function ProjectsPage() {
                           <Ring percent={percent} size={48} stroke={4.5} delay={100 + k * 50} color={g.area.color} />
                           <div className="min-w-0 flex-1">
                             <div className="flex items-start justify-between gap-2">
-                              <h3 className="truncate text-[15px] font-semibold leading-tight tracking-[-0.01em]" dir="auto">{p.name}</h3>
+                              <h3 className="truncate text-sm font-semibold leading-tight tracking-[-0.01em]" dir="auto">{p.name}</h3>
                               {p.status !== "active" && <span className="shrink-0 text-xs font-medium text-muted">{LABELS[p.status]}</span>}
                             </div>
                             {p.description && <p className="mt-1 line-clamp-2 text-sm text-muted" dir="auto">{p.description}</p>}

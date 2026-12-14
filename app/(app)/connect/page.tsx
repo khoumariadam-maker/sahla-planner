@@ -15,7 +15,7 @@ export default async function ConnectPage() {
   return (
     <>
       <PageHeader title="Connect Claude" />
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <section className="card min-w-0">
           <h2 className="h2 mb-3">Status</h2>
           <dl className="divide-y divide-line text-sm">

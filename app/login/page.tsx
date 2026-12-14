@@ -11,12 +11,12 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-[#FAFAFA] px-4">
       <form action={action} className="w-full max-w-[360px] animate-fade-up space-y-6">
         <div className="flex flex-col items-center text-center">
-          <span className="relative inline-flex h-12 w-12 items-center justify-center rounded-[14px] bg-ink text-2xl font-black text-white">
+          <span className="relative inline-flex h-12 w-12 items-center justify-center rounded-[14px] bg-ink text-xl font-black text-white">
             S
           </span>
-          <h1 className="mt-4 text-2xl font-black tracking-[-0.03em]">Sahla Planner</h1>
+          <h1 className="mt-4 text-xl font-black tracking-[-0.03em]">Sahla Planner</h1>
         </div>
-        <div className="space-y-3 rounded-2xl border border-line bg-paper p-5 shadow-soft">
+        <div className="space-y-3 rounded-2xl border border-line bg-paper p-4 shadow-soft">
           <div>
             <label className="label" htmlFor="password">Password</label>
             <div className="relative">
@@ -25,7 +25,7 @@ export default function LoginPage() {
             </div>
           </div>
           {state?.error && <p className="animate-fade-in text-sm font-medium text-brand" role="alert">{state.error}</p>}
-          <SubmitButton className="btn w-full py-2.5">Log in</SubmitButton>
+          <SubmitButton className="btn w-full py-2">Log in</SubmitButton>
         </div>
       </form>
     </main>

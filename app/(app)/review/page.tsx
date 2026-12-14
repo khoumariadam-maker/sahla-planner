@@ -21,14 +21,14 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
   return (
     <>
       <PageHeader title="Weekly review">
-        <div className="flex items-center gap-0.5 rounded-lg bg-black/[.045] p-0.5">
-          <Link href={`/review?week=${addDays(start, -7)}`} className="rounded-md p-1.5 text-muted transition-colors hover:bg-paper hover:text-ink" aria-label="Previous week"><ChevronLeft className="h-4 w-4" /></Link>
+        <div className="flex items-center gap-1 rounded-lg bg-black/[.045] p-1">
+          <Link href={`/review?week=${addDays(start, -7)}`} className="rounded-md p-1 text-muted hover:bg-paper hover:text-ink" aria-label="Previous week"><ChevronLeft className="h-4 w-4" /></Link>
           <span className="px-2 text-xs font-semibold tabular-nums">{range}</span>
-          <Link href={`/review?week=${addDays(start, 7)}`} className={`rounded-md p-1.5 text-muted transition-colors hover:bg-paper hover:text-ink ${start >= current ? "pointer-events-none opacity-30" : ""}`} aria-label="Next week"><ChevronRight className="h-4 w-4" /></Link>
+          <Link href={`/review?week=${addDays(start, 7)}`} className={`rounded-md p-1 text-muted hover:bg-paper hover:text-ink ${start >= current ? "pointer-events-none opacity-30" : ""}`} aria-label="Next week"><ChevronRight className="h-4 w-4" /></Link>
         </div>
       </PageHeader>
 
-      <div className="mb-6 grid gap-5 lg:grid-cols-3">
+      <div className="mb-6 grid gap-4 lg:grid-cols-3">
         <Reveal as="section" className="card lg:col-span-2">
           <SectionHeader title="Done & focus by area" className="mb-4" />
           <div className="space-y-3">
@@ -47,11 +47,11 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
         </Reveal>
         <Reveal as="section" className="card flex flex-col items-center justify-center gap-4">
           <div className="flex gap-6">
-            <div className="text-center"><Ring percent={n.habitRate} size={64} stroke={5} /><p className="mt-1.5 text-xs text-muted">Habits</p></div>
-            <div className="text-center"><Ring percent={sahlaShare} size={64} stroke={5} /><p className="mt-1.5 text-xs text-muted">Sahla time</p></div>
+            <div className="text-center"><Ring percent={n.habitRate} size={64} stroke={5} /><p className="mt-1 text-xs text-muted">Habits</p></div>
+            <div className="text-center"><Ring percent={sahlaShare} size={64} stroke={5} /><p className="mt-1 text-xs text-muted">Sahla time</p></div>
           </div>
           <p className="text-center text-sm text-muted"><b className="font-semibold tabular-nums text-ink">{n.done.length}</b> tasks done · <b className="font-semibold tabular-nums text-ink">{minutesLabel(n.totalMinutes)}</b> focus</p>
-          <p className={`inline-flex items-center gap-1.5 text-xs font-semibold ${sahlaShare >= s.sahlaTarget ? "text-ink" : "text-muted"}`}>Sahla target {s.sahlaTarget}%</p>
+          <p className={`inline-flex items-center gap-1 text-xs font-semibold ${sahlaShare >= s.sahlaTarget ? "text-ink" : "text-muted"}`}>Sahla target {s.sahlaTarget}%</p>
         </Reveal>
         {(n.sahlaMetrics.length > 0 || n.goals.length > 0) && (
           <Reveal as="section" className="card lg:col-span-3">
@@ -59,7 +59,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
               <div>
                 <h2 className="h2 mb-3">Sahla numbers this week</h2>
                 {n.sahlaMetrics.length ? (
-                  <ul className="space-y-1.5 text-sm">{n.sahlaMetrics.map((m) => <li key={m.name} className="flex justify-between"><span className="text-neutral-600">{m.name}</span><b className="tabular-nums">{m.sum}</b></li>)}</ul>
+                  <ul className="space-y-1 text-sm">{n.sahlaMetrics.map((m) => <li key={m.name} className="flex justify-between"><span className="text-neutral-600">{m.name}</span><b className="tabular-nums">{m.sum}</b></li>)}</ul>
                 ) : <p className="text-sm text-muted">None this week</p>}
               </div>
               <div>
@@ -68,7 +68,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
                   {n.goals.map((g) => (
                     <li key={g.goal.id} className="text-sm">
                       <div className="flex justify-between gap-3"><span className="truncate" dir="auto">{g.goal.title}</span><b className={`font-semibold tabular-nums ${g.onTrack ? "" : "text-muted"}`}>{g.percent}%</b></div>
-                      <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-black/[.06]"><div className="h-full origin-left animate-grow-x rounded-full bg-ink" style={{ width: `${g.percent}%` }} /></div>
+                      <div className="mt-1 h-1 overflow-hidden rounded-full bg-black/[.06]"><div className="h-full origin-left animate-grow-x rounded-full bg-ink" style={{ width: `${g.percent}%` }} /></div>
                     </li>
                   ))}
                   {!n.goals.length && <li className="text-sm text-muted">No goals</li>}
@@ -94,8 +94,8 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
               return (
                 <div key={a.id} className="rounded-xl bg-[#FAFAFA] p-3 ring-1 ring-inset ring-line">
                   <p className="mb-2 text-sm font-semibold">{a.name}</p>
-                  <div className="space-y-1.5">
-                    {[1, 2, 3].map((i) => <input key={i} name={`top_${a.id}_${i}`} placeholder={`${i}.`} className="input py-1.5" dir="auto" />)}
+                  <div className="space-y-1">
+                    {[1, 2, 3].map((i) => <input key={i} name={`top_${a.id}_${i}`} placeholder={`${i}.`} className="input py-1" dir="auto" />)}
                   </div>
                 </div>
               );
@@ -114,7 +114,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
           <h2 className="h2 mb-2">Past reviews</h2>
           <ul className="divide-y divide-line">
             {past.map((d) => (
-              <li key={d.id}><Link href={`/docs/${d.id}`} className="-mx-2 flex justify-between rounded-lg px-2 py-2 text-sm transition-colors hover:bg-mist/70"><span>{d.title}</span><span className="text-xs text-muted">{fmtDay(d.updatedAt.slice(0, 10))}</span></Link></li>
+              <li key={d.id}><Link href={`/docs/${d.id}`} className="-mx-2 flex justify-between rounded-lg px-2 py-2 text-sm hover:bg-mist/70"><span>{d.title}</span><span className="text-xs text-muted">{fmtDay(d.updatedAt.slice(0, 10))}</span></Link></li>
             ))}
           </ul>
         </Reveal>

@@ -17,8 +17,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: { a
     <>
       <PageHeader title="Settings" />
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        <form action={saveSettingsAction} className="card space-y-5">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <form action={saveSettingsAction} className="card space-y-4">
           <h2 className="h2">Planner</h2>
           <div>
             <label className="label" htmlFor="name">Name</label>
@@ -70,8 +70,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: { a
             })}
           </ul>
 
-          <form action={saveAreaAction} className="mt-5 animate-scale-in space-y-3 rounded-xl bg-[#FAFAFA] p-4 ring-1 ring-inset ring-line" key={editing?.id ?? "new"}>
-            <h3 className="flex items-center gap-1.5 text-sm font-semibold">{editing ? `Edit “${editing.name}”` : <><Plus className="h-4 w-4" /> New area</>}</h3>
+          <form action={saveAreaAction} className="mt-4 animate-scale-in space-y-3 rounded-xl bg-[#FAFAFA] p-4 ring-1 ring-inset ring-line" key={editing?.id ?? "new"}>
+            <h3 className="flex items-center gap-1 text-sm font-semibold">{editing ? `Edit “${editing.name}”` : <><Plus className="h-4 w-4" /> New area</>}</h3>
             {editing && <input type="hidden" name="id" value={editing.id} />}
             {editing && <input type="hidden" name="hidden" value={editing.hidden ? "1" : "0"} />}
             <input name="name" required defaultValue={editing?.name} placeholder="Area name" className="input" />

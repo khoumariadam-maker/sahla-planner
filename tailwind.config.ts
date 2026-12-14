@@ -1,7 +1,6 @@
 import type { Config } from "tailwindcss";
 
-/* One motion language for the whole app: a quick "ease-out-quint" curve and short durations. */
-const EASE = "cubic-bezier(.22,1,.36,1)";
+const EASE = "var(--ease)";
 
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
@@ -31,7 +30,6 @@ const config: Config = {
         "scale-in": { from: { opacity: "0", transform: "scale(.97)" }, to: { opacity: "1", transform: "none" } },
         "grow-x": { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
         shimmer: { from: { backgroundPosition: "-400px 0" }, to: { backgroundPosition: "400px 0" } },
-        breathe: { "0%,100%": { opacity: "1" }, "50%": { opacity: ".5" } },
       },
       animation: {
         "fade-up": `fade-up .32s ${EASE} both`,
@@ -39,7 +37,6 @@ const config: Config = {
         "scale-in": `scale-in .2s ${EASE} both`,
         "grow-x": `grow-x .8s ${EASE} both`,
         shimmer: "shimmer 1.4s linear infinite",
-        breathe: "breathe 1.8s ease-in-out infinite",
       },
     },
   },

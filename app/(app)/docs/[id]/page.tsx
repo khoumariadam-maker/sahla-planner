@@ -18,8 +18,8 @@ export default async function DocPage({ params, searchParams }: { params: { id: 
   return (
     <>
       <div className="mb-4 flex items-center justify-between">
-        <Link href={project ? `/projects/${project.id}` : "/docs"} className="group inline-flex items-center gap-1 text-[13px] font-medium text-muted transition-colors hover:text-ink">
-          <ArrowLeft className="h-4 w-4 transition-transform duration-160 group-hover:-translate-x-0.5" /> {project ? project.name : "Plans & notes"}
+        <Link href={project ? `/projects/${project.id}` : "/docs"} className="group inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-ink">
+          <ArrowLeft className="h-4 w-4" /> {project ? project.name : "Plans & notes"}
         </Link>
         <div className="flex gap-2">
           {searchParams.edit ? <Link href={`/docs/${doc.id}`} className="btn-ghost">View</Link> : <Link href={`/docs/${doc.id}?edit=1`} className="btn"><Pencil className="h-4 w-4" /> Edit</Link>}
@@ -32,7 +32,7 @@ export default async function DocPage({ params, searchParams }: { params: { id: 
       {searchParams.edit ? (
         <DocEditor doc={doc} projects={projects.map((p) => ({ id: p.id, name: p.name }))} areas={areas.map((a) => ({ id: a.id, name: a.name }))} />
       ) : (
-        <article className="card p-6 sm:p-10">
+        <article className="card p-6 sm:p-8">
           <div className="mb-2"><AreaTag area={area} /></div>
           <h1 className="h1 mb-1" dir="auto">{doc.title}</h1>
           <p className="mb-6 text-xs text-muted">Updated {doc.updatedAt.slice(0, 16).replace("T", " ")} · ID <code>{doc.id}</code></p>

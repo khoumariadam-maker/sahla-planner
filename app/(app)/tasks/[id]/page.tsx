@@ -18,11 +18,11 @@ export default async function TaskPage({ params, searchParams }: { params: { id:
 
   return (
     <>
-      <Link href={back} className="group mb-4 inline-flex items-center gap-1 text-[13px] font-medium text-muted transition-colors hover:text-ink">
-        <ArrowLeft className="h-4 w-4 transition-transform duration-160 group-hover:-translate-x-0.5" /> Back
+      <Link href={back} className="group mb-4 inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-ink">
+        <ArrowLeft className="h-4 w-4" /> Back
       </Link>
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <form action={saveTaskAction} className="card space-y-5">
+        <form action={saveTaskAction} className="card space-y-4">
           <input type="hidden" name="id" value={task.id} />
           <input type="hidden" name="redirect" value={back} />
           <input name="title" defaultValue={task.title} required className="input border-0 px-0 text-xl font-semibold tracking-[-0.01em] shadow-none focus:shadow-none" dir="auto" aria-label="Task" />
@@ -74,12 +74,12 @@ export default async function TaskPage({ params, searchParams }: { params: { id:
                 {WEEKDAYS.map((d, i) => (
                   <label key={d} className="cursor-pointer">
                     <input type="checkbox" name="repeatDays" value={i} defaultChecked={task.repeat?.days?.includes(i)} className="peer sr-only" />
-                    <span className="flex h-8 w-9 items-center justify-center rounded-lg bg-mist text-[11px] font-semibold text-muted transition-colors duration-160 peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-ink">{d}</span>
+                    <span className="flex h-8 w-9 items-center justify-center rounded-lg bg-mist text-xs font-semibold text-muted peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-ink">{d}</span>
                   </label>
                 ))}
               </div>
             </div>
-            {task.repeat && <p className="mt-2 text-[11px] text-muted">{repeatLabel(task.repeat)}</p>}
+            {task.repeat && <p className="mt-2 text-xs text-muted">{repeatLabel(task.repeat)}</p>}
           </fieldset>
           <div>
             <label className="label" htmlFor="notes">Notes (markdown)</label>

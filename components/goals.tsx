@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { animate, motion, useInView } from "framer-motion";
+import { animate, motion, useInView, useReducedMotion } from "framer-motion";
 import { Minus, Plus } from "lucide-react";
 import { bumpGoalAction } from "@/app/actions";
 import { EASE_OUT, settle, snap } from "@/lib/motion";
@@ -29,15 +29,16 @@ export function SpringRing({ percent, color = "#0A0A0A", size = 84, stroke = 9, 
 /** Number that animates between values. */
 export function AnimatedNumber({ value, suffix = "" }: { value: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const prev = useRef(0);
+  const prev = useRef(value);
+  const reduce = useReducedMotion();
   useEffect(() => {
+    if (reduce || prev.current === value) { prev.current = value; return; }
     const c = animate(prev.current, value, {
-      duration: 0.7, ease: EASE_OUT,
-      onUpdate: (v) => { if (ref.current) ref.current.textContent = `${Math.round(v * 10) / 10}${suffix}`; },
+      ...settle,
+      onUpdate: (v) => { prev.current = v; if (ref.current) ref.current.textContent = `${Math.round(v * 10) / 10}${suffix}`; },
     });
-    prev.current = value;
     return () => c.stop();
-  }, [value, suffix]);
+  }, [value, suffix, reduce]);
   return <span ref={ref} className="tabular-nums">{value}{suffix}</span>;
 }
 
@@ -64,10 +65,10 @@ export function GoalStepper({ id, value, target, unit, step = 1 }: { id: string;
     start(() => bumpGoalAction(id, d));
   };
   return (
-    <div className="flex items-center gap-1.5">
-      <motion.button whileTap={{ scale: 0.88 }} transition={snap} type="button" onClick={() => bump(-step)} className="flex h-7 w-7 items-center justify-center rounded-lg border border-line text-neutral-600 transition-colors hover:bg-mist hover:text-ink" aria-label="Decrease"><Minus className="h-3.5 w-3.5" /></motion.button>
+    <div className="flex items-center gap-1">
+      <motion.button transition={snap} type="button" onClick={() => bump(-step)} className="flex h-7 w-7 items-center justify-center rounded-lg border border-line text-neutral-600 hover:bg-mist hover:text-ink" aria-label="Decrease"><Minus className="h-3.5 w-3.5" /></motion.button>
       <span className="min-w-[64px] text-center text-sm font-semibold"><AnimatedNumber value={v} /> <span className="font-normal text-muted">/ {target}{unit ? ` ${unit}` : ""}</span></span>
-      <motion.button whileTap={{ scale: 0.88 }} transition={snap} type="button" onClick={() => bump(step)} className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink text-white transition-colors hover:bg-neutral-800" aria-label="Increase"><Plus className="h-3.5 w-3.5" /></motion.button>
+      <motion.button transition={snap} type="button" onClick={() => bump(step)} className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink text-white hover:bg-neutral-800" aria-label="Increase"><Plus className="h-3.5 w-3.5" /></motion.button>
     </div>
   );
 }

@@ -35,7 +35,7 @@ export default async function TodayPage() {
   return (
     <>
       <PageHeader title="Today" sub={fmtDay(v.today, { weekday: "long", day: "numeric", month: "long" })} area={area}>
-        <div className="flex items-center gap-4 text-[13px] text-muted">
+        <div className="flex items-center gap-4 text-xs text-muted">
           <span><b className="font-semibold tabular-nums text-ink">{v.doneToday.length}</b> of {total} done</span>
           <span className="h-3 w-px bg-line" />
           <span><b className="font-semibold tabular-nums text-ink">{minutesLabel(todayMinutes)}</b> focus</span>
@@ -44,15 +44,15 @@ export default async function TodayPage() {
 
       <ProgressLine percent={pct} className="mb-6" />
 
-      <div className="mb-7">
+      <div className="mb-6">
         <QuickAdd projects={projects.map((p) => ({ id: p.id, name: p.name, areaId: p.areaId }))} areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} areaId={areaId} defaultDue="today" autoFocus />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-3">
-        <div className="space-y-5 lg:col-span-2">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="space-y-4 lg:col-span-2">
           {groups.length ? groups.map((g) => (
             <Reveal as="section" key={g.area.id} className="card pb-3">
-              <SectionHeader className="mb-1.5" count={g.tasks.length}
+              <SectionHeader className="mb-1" count={g.tasks.length}
                 title={g.area.name} />
               <TaskList tasks={g.tasks} projects={lk.projects} areas={lk.areas} showArea={false} back="/today" />
             </Reveal>
@@ -64,7 +64,7 @@ export default async function TodayPage() {
 
           {v.upcoming.length > 0 && (
             <Reveal as="section" className="card pb-3">
-              <SectionHeader title="Next 3 days" count={v.upcoming.length} className="mb-1.5" />
+              <SectionHeader title="Next 3 days" count={v.upcoming.length} className="mb-1" />
               <TaskList tasks={v.upcoming} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back="/today" />
             </Reveal>
           )}
@@ -72,7 +72,7 @@ export default async function TodayPage() {
           {v.doneToday.length > 0 && (
             <details className="card group/d pb-3">
               <summary className="h2 cursor-pointer select-none rounded-md">
-                <ChevronRight className="h-4 w-4 text-neutral-400 transition-transform duration-160 ease-out group-open/d:rotate-90" />
+                <ChevronRight className="h-4 w-4 text-neutral-400 group-open/d:rotate-90" />
                 Done today <span className="count">{v.doneToday.length}</span>
               </summary>
               <div className="mt-2"><TaskList tasks={v.doneToday} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back="/today" /></div>
@@ -80,13 +80,13 @@ export default async function TodayPage() {
           )}
         </div>
 
-        <div className="space-y-5">
+        <div className="space-y-4">
           <Reveal as="section" className="card">
             <SectionHeader title="Habits" href="/habits" />
             {habits.length ? (
               <div className="divide-y divide-line">
                 {habits.map((h) => (
-                  <div key={h.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <div key={h.id} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
                     <HabitToggle h={h} size="sm" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium" dir="auto">{h.name}</p>

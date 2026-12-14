@@ -39,9 +39,9 @@ export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task
               onDragOver={(e) => { e.preventDefault(); setOver(s); }}
               onDragLeave={() => setOver((o) => (o === s ? null : o))}
               onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); if (id) move(id, s); setOver(null); setDrag(null); }}
-              className={`min-h-[170px] rounded-2xl p-2.5 ring-1 ring-inset transition-[background-color,box-shadow] duration-160 ${over === s ? "bg-paper ring-2 ring-neutral-300" : "bg-black/[.03] ring-transparent"}`}
+              className={`min-h-[170px] rounded-2xl p-2 ring-1 ring-inset ${over === s ? "bg-paper ring-2 ring-neutral-300" : "bg-black/[.03] ring-transparent"}`}
             >
-              <h2 className="mb-2.5 flex items-center gap-2 px-1.5 pt-1 text-[13px] font-semibold">
+              <h2 className="mb-2 flex items-center gap-2 px-1 pt-1 text-xs font-semibold">
                 {LABELS[s]}<span className="count ms-auto">{col.length}</span>
               </h2>
               <div className="space-y-2">
@@ -55,7 +55,7 @@ export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task
                       animate={{ opacity: drag === t.id ? 0.45 : 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.97 }}
                       transition={smooth}
-                      className="group cursor-grab rounded-xl border border-line bg-paper p-3 shadow-soft transition-colors duration-160 hover:border-neutral-300 active:cursor-grabbing"
+                      className="group cursor-grab rounded-xl border border-line bg-paper p-3 shadow-soft hover:border-neutral-300 active:cursor-grabbing"
                     >
                       <div
                         draggable
@@ -64,12 +64,12 @@ export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task
                       >
                         <div className="flex items-start gap-2">
                           <Check3 checked={t.status === "done"} status={t.status} color={color} size={18} onToggle={() => move(t.id, t.status === "done" ? "todo" : "done")} />
-                          <Link href={`/tasks/${t.id}?back=${encodeURIComponent(back)}`} className={`min-w-0 flex-1 text-sm leading-snug transition-colors hover:text-neutral-600 ${t.status === "done" ? "text-neutral-400 line-through" : ""}`} dir="auto">
+                          <Link href={`/tasks/${t.id}?back=${encodeURIComponent(back)}`} className={`min-w-0 flex-1 text-sm leading-snug hover:text-neutral-600 ${t.status === "done" ? "text-neutral-400 line-through" : ""}`} dir="auto">
                             {t.title}
                           </Link>
-                          <GripVertical className="h-4 w-4 shrink-0 text-neutral-300 opacity-0 transition group-hover:opacity-100" />
+                          <GripVertical className="h-4 w-4 shrink-0 text-neutral-300 opacity-0 group-hover:opacity-100" />
                         </div>
-                        <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 ps-[26px] text-xs text-muted">
+                        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 ps-[26px] text-xs text-muted">
                           <select value={t.status} onChange={(e) => move(t.id, e.target.value as TaskStatus)} aria-label="Status"
                             className="chip cursor-pointer appearance-none border-0 bg-mist py-1 text-neutral-700 md:hidden">
                             {TASK_STATUSES.map((x) => <option key={x} value={x}>{LABELS[x]}</option>)}

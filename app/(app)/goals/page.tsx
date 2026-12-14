@@ -41,7 +41,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
       )}
 
       {active.length ? (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           {active.map((g) => {
             const a = amap.get(g.goal.areaId);
             const color = a?.color ?? "#0A0A0A";
@@ -50,14 +50,14 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
               <Reveal as="article" key={g.goal.id} className="card flex flex-col">
                 <div className="flex items-start gap-4">
                   <SpringRing percent={g.percent} color={color} size={76} stroke={6}>
-                    <span className="text-base font-semibold tracking-[-0.02em]"><AnimatedNumber value={g.percent} suffix="%" /></span>
+                    <span className="text-sm font-semibold tracking-[-0.02em]"><AnimatedNumber value={g.percent} suffix="%" /></span>
                   </SpringRing>
-                  <div className="min-w-0 flex-1 pt-0.5">
+                  <div className="min-w-0 flex-1 pt-1">
                     {areaId === "all" && <div className="mb-1"><AreaTag area={a} /></div>}
-                    <h3 className="text-[15px] font-semibold leading-snug tracking-[-0.01em]" dir="auto">{g.goal.title}</h3>
+                    <h3 className="text-sm font-semibold leading-snug tracking-[-0.01em]" dir="auto">{g.goal.title}</h3>
                     {g.goal.why && <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted" dir="auto">{g.goal.why}</p>}
                     <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-muted">
-                      <span className={`inline-flex items-center gap-1.5 font-medium ${reached ? "text-ink" : "text-muted"}`}>
+                      <span className={`inline-flex items-center gap-1 font-medium ${reached ? "text-ink" : "text-muted"}`}>
                         {reached ? "Reached" : g.onTrack ? "On track" : "Behind pace"}
                       </span>
                       <span className="text-neutral-300">·</span>
@@ -67,9 +67,9 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
                     </p>
                   </div>
                 </div>
-                <div className="mt-5">
+                <div className="mt-4">
                   <PaceBar percent={g.percent} timePercent={g.timePercent} color={color} />
-                  <div className="mt-2 flex justify-between text-[11px] tabular-nums text-neutral-400">
+                  <div className="mt-2 flex justify-between text-xs tabular-nums text-neutral-400">
                     <span>{fmtDay(g.goal.startDate, { day: "numeric", month: "short" })}</span>
                     <span>today {g.timePercent}%</span>
                     <span>{fmtDay(g.goal.endDate, { day: "numeric", month: "short" })}</span>
@@ -100,7 +100,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
       {closed.length > 0 && (
         <details className="card group/d mt-6">
           <summary className="h2 cursor-pointer select-none rounded-md">
-            <ChevronRight className="h-4 w-4 text-neutral-400 transition-transform duration-160 ease-out group-open/d:rotate-90" />
+            <ChevronRight className="h-4 w-4 text-neutral-400 group-open/d:rotate-90" />
             Achieved & dropped <span className="count">{closed.length}</span>
           </summary>
           <ul className="mt-2 divide-y divide-line">

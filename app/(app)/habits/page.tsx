@@ -38,12 +38,12 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
 
       {views.length > 0 && (
         <Reveal as="section" className="card mb-6 flex flex-wrap items-center gap-x-6 gap-y-4">
-          <Ring percent={pct} size={64} stroke={5} color={area?.color ?? "#0A0A0A"} label={<span className="text-[13px] font-semibold">{doneToday}/{dueToday.length}</span>} />
+          <Ring percent={pct} size={64} stroke={5} color={area?.color ?? "#0A0A0A"} label={<span className="text-xs font-semibold">{doneToday}/{dueToday.length}</span>} />
           <div className="min-w-[180px] flex-1">
-            <p className="text-lg font-semibold tracking-[-0.01em]">{pct === 100 ? "All done for today" : `${dueToday.length - doneToday} left for today`}</p>
+            <p className="text-sm font-semibold tracking-[-0.01em]">{pct === 100 ? "All done for today" : `${dueToday.length - doneToday} left for today`}</p>
             <p className="text-sm text-muted">Best streak {Math.max(0, ...views.map((v) => v.best))}</p>
           </div>
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2">
             {views.map((h) => <HabitToggle key={h.id} h={h} />)}
           </div>
         </Reveal>
@@ -53,7 +53,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
         <form action={saveHabitAction} className="card mb-6 animate-scale-in space-y-4">
           {editing && <input type="hidden" name="id" value={editing.id} />}
           <h2 className="h2">{editing ? "Edit habit" : "New habit"}</h2>
-          <input name="name" required defaultValue={editing?.name} placeholder="Habit name" className="input text-base font-medium" dir="auto" />
+          <input name="name" required defaultValue={editing?.name} placeholder="Habit name" className="input text-sm font-medium" dir="auto" />
           <div className="grid gap-2 sm:grid-cols-3">
             <select name="frequency" defaultValue={editing?.frequency ?? "daily"} className="input">
               <option value="daily">Every day</option>
@@ -74,13 +74,13 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
       )}
 
       {views.length ? (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           {views.map((h, i) => (
             <Reveal as="section" key={h.id} className="card">
-              <div className="flex items-start gap-3.5">
+              <div className="flex items-start gap-3">
                 <HabitToggle h={h} />
-                <div className="min-w-0 flex-1 pt-0.5">
-                  <h3 className="truncate text-[15px] font-semibold tracking-[-0.01em]" dir="auto">{h.name}</h3>
+                <div className="min-w-0 flex-1 pt-1">
+                  <h3 className="truncate text-sm font-semibold tracking-[-0.01em]" dir="auto">{h.name}</h3>
                   <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                     {areaId === "all" && <AreaTag area={amap.get(stats[i].habit.areaId)} />}
                     <StreakBadge n={h.streak} unit={h.frequency === "daily" ? "day" : "week"} />
@@ -96,14 +96,14 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
                   </form>
                 </div>
               </div>
-              <div className="mt-5">
-                <div className="mb-1.5 flex justify-between text-xs">
+              <div className="mt-4">
+                <div className="mb-1 flex justify-between text-xs">
                   <span className="text-muted">This week</span>
                   <span className="font-semibold tabular-nums">{h.weekCount}<span className="font-normal text-neutral-400">/{h.weekTarget}</span></span>
                 </div>
                 <ProgressLine percent={Math.min(100, (h.weekCount / h.weekTarget) * 100)} color={h.color} />
               </div>
-              <div className="mt-5 grid gap-5 sm:grid-cols-[auto_1fr]">
+              <div className="mt-4 grid gap-4 sm:grid-cols-[auto_1fr]">
                 <div>
                   <p className="label">Last 7 days</p>
                   <WeekDots h={h} />
@@ -123,7 +123,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
       {archived.length > 0 && (
         <details className="card group/d mt-6">
           <summary className="h2 cursor-pointer select-none rounded-md">
-            <ChevronRight className="h-4 w-4 text-neutral-400 transition-transform duration-160 ease-out group-open/d:rotate-90" />
+            <ChevronRight className="h-4 w-4 text-neutral-400 group-open/d:rotate-90" />
             Archived <span className="count">{archived.length}</span>
           </summary>
           <ul className="mt-2 divide-y divide-line">

@@ -8,7 +8,7 @@ import { moveAreaAction, saveGoalAction } from "@/app/actions";
 import { SubmitButton } from "./client";
 import { AREA_ICONS } from "@/lib/area-style";
 import type { Goal } from "@/lib/types";
-import { EASE_OUT, settle, snap } from "@/lib/motion";
+import { snap, settle } from "@/lib/motion";
 
 type Opt = { id: string; name: string };
 
@@ -27,17 +27,17 @@ export function GoalForm({ goal, areas, areaId, projects, metricNames, quarter, 
       {goal && <input type="hidden" name="id" value={goal.id} />}
       <input type="hidden" name="redirect" value={redirect} />
       <input type="hidden" name="kind" value={kind} />
-      <input name="title" required defaultValue={goal?.title} placeholder="Goal" className="input text-base font-medium" dir="auto" />
-      <div className="relative grid grid-cols-3 gap-0.5 rounded-lg bg-black/[.045] p-0.5">
+      <input name="title" required defaultValue={goal?.title} placeholder="Goal" className="input text-sm font-medium" dir="auto" />
+      <div className="relative grid grid-cols-3 gap-1 rounded-lg bg-black/[.045] p-1">
         {kinds.map((x) => (
-          <button key={x.k} type="button" onClick={() => setKind(x.k)} className="relative z-10 flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-semibold">
+          <button key={x.k} type="button" onClick={() => setKind(x.k)} className="relative z-10 flex items-center justify-center gap-1 rounded-md px-2 py-1 text-xs font-semibold">
             {kind === x.k && <motion.span layoutId="goal-kind" className="absolute inset-0 -z-10 rounded-md bg-paper shadow-[0_1px_2px_rgba(10,10,10,.08)]" transition={snap} />}
             <x.icon className="h-3.5 w-3.5" /> <span className={kind === x.k ? "text-ink" : "text-muted"}>{x.label}</span>
           </button>
         ))}
       </div>
       <AnimatePresence mode="wait">
-        <motion.div key={kind} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.16, ease: EASE_OUT }} className="grid gap-2 sm:grid-cols-3">
+        <motion.div key={kind} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={snap} className="grid gap-2 sm:grid-cols-3">
           <p className="text-xs text-muted sm:col-span-3">{kinds.find((x) => x.k === kind)!.hint}</p>
           {kind === "metric" && (
             <>
@@ -84,14 +84,13 @@ export function SahlaTarget({ value }: { value: number }) {
     <div>
       <div className="mb-2 flex items-baseline justify-between">
         <label className="label" htmlFor="sahlaTarget">Sahla share of weekly focus time</label>
-        <span className="text-2xl font-semibold tabular-nums tracking-[-0.02em]">{v}%</span>
+        <span className="text-xl font-semibold tabular-nums tracking-[-0.02em]">{v}%</span>
       </div>
       <input id="sahlaTarget" name="sahlaTarget" type="range" min={0} max={100} step={5} value={v} onChange={(e) => setV(Number(e.target.value))} className="w-full accent-[#0A0A0A]" />
-      <div className="mt-2 flex h-2 gap-[3px] overflow-hidden rounded-full">
-        <motion.div className="h-full rounded-s-full bg-ink" initial={false} animate={{ width: `${v}%` }} transition={settle} />
-        <motion.div className="h-full flex-1 rounded-e-full bg-neutral-200" />
+      <div className="mt-2 bg-neutral-200 flex h-2 gap-[3px] overflow-hidden rounded-full">
+        <motion.div className="h-full w-full origin-left bg-ink" initial={false} animate={{ scaleX: v / 100 }} transition={settle} />
       </div>
-      <p className="mt-1 flex justify-between text-[11px] text-muted"><span>Sahla</span><span>Everything else</span></p>
+      <p className="mt-1 flex justify-between text-xs text-muted"><span>Sahla</span><span>Everything else</span></p>
     </div>
   );
 }
@@ -103,8 +102,8 @@ export function AreaMove({ id, first, last }: { id: string; first: boolean; last
   const go = (d: -1 | 1) => start(async () => { await moveAreaAction(id, d); router.refresh(); });
   return (
     <div className={`flex flex-col ${pending ? "opacity-50" : ""}`}>
-      <motion.button whileTap={{ scale: 0.85 }} transition={snap} type="button" disabled={first} onClick={() => go(-1)} className="rounded p-0.5 text-muted hover:text-ink disabled:opacity-20" aria-label="Move up"><ArrowUp className="h-3.5 w-3.5" /></motion.button>
-      <motion.button whileTap={{ scale: 0.85 }} transition={snap} type="button" disabled={last} onClick={() => go(1)} className="rounded p-0.5 text-muted hover:text-ink disabled:opacity-20" aria-label="Move down"><ArrowDown className="h-3.5 w-3.5" /></motion.button>
+      <motion.button transition={snap} type="button" disabled={first} onClick={() => go(-1)} className="rounded p-1 text-muted hover:text-ink disabled:opacity-20" aria-label="Move up"><ArrowUp className="h-3.5 w-3.5" /></motion.button>
+      <motion.button transition={snap} type="button" disabled={last} onClick={() => go(1)} className="rounded p-1 text-muted hover:text-ink disabled:opacity-20" aria-label="Move down"><ArrowDown className="h-3.5 w-3.5" /></motion.button>
     </div>
   );
 }
@@ -116,7 +115,7 @@ export function IconPicker({ name = "icon", value }: { name?: string; value?: st
       {Object.entries(AREA_ICONS).map(([k, Icon]) => (
         <label key={k} className="cursor-pointer" title={k}>
           <input type="radio" name={name} value={k} checked={v === k} onChange={() => setV(k)} className="sr-only" />
-          <motion.span whileTap={{ scale: 0.88 }} transition={snap} className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-160 ${v === k ? "bg-ink text-white" : "bg-mist text-neutral-500 hover:text-ink"}`}>
+          <motion.span transition={snap} className={`flex h-8 w-8 items-center justify-center rounded-lg ${v === k ? "bg-ink text-white" : "bg-mist text-neutral-500 hover:text-ink"}`}>
             <Icon className="h-4 w-4" />
           </motion.span>
         </label>
