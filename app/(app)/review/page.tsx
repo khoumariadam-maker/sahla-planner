@@ -51,7 +51,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
             <div className="text-center"><Ring percent={sahlaShare} size={64} stroke={5} /><p className="mt-1.5 text-xs text-muted">Sahla time</p></div>
           </div>
           <p className="text-center text-sm text-muted"><b className="font-semibold tabular-nums text-ink">{n.done.length}</b> tasks done · <b className="font-semibold tabular-nums text-ink">{minutesLabel(n.totalMinutes)}</b> focus</p>
-          <p className={`inline-flex items-center gap-1.5 text-xs font-semibold ${sahlaShare >= s.sahlaTarget ? "text-ink" : "text-brand"}`}><span className={`h-1.5 w-1.5 rounded-full ${sahlaShare >= s.sahlaTarget ? "bg-ink" : "bg-brand"}`} />Sahla target {s.sahlaTarget}%</p>
+          <p className={`inline-flex items-center gap-1.5 text-xs font-semibold ${sahlaShare >= s.sahlaTarget ? "text-ink" : "text-muted"}`}>Sahla target {s.sahlaTarget}%</p>
         </Reveal>
         {(n.sahlaMetrics.length > 0 || n.goals.length > 0) && (
           <Reveal as="section" className="card lg:col-span-3">
@@ -67,7 +67,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
                 <ul className="space-y-2">
                   {n.goals.map((g) => (
                     <li key={g.goal.id} className="text-sm">
-                      <div className="flex justify-between gap-3"><span className="truncate" dir="auto">{g.goal.title}</span><b className={`font-semibold tabular-nums ${g.onTrack ? "" : "text-brand"}`}>{g.percent}%</b></div>
+                      <div className="flex justify-between gap-3"><span className="truncate" dir="auto">{g.goal.title}</span><b className={`font-semibold tabular-nums ${g.onTrack ? "" : "text-muted"}`}>{g.percent}%</b></div>
                       <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-black/[.06]"><div className="h-full origin-left animate-grow-x rounded-full bg-ink" style={{ width: `${g.percent}%` }} /></div>
                     </li>
                   ))}

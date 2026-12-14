@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowDown, ArrowUp, ChartLine, ClipboardList, Hand } from "lucide-react";
 import { moveAreaAction, saveGoalAction } from "@/app/actions";
 import { SubmitButton } from "./client";
-import { AREA_COLORS, AREA_ICONS } from "@/lib/area-style";
+import { AREA_ICONS } from "@/lib/area-style";
 import type { Goal } from "@/lib/types";
 import { EASE_OUT, settle, snap } from "@/lib/motion";
 
@@ -109,20 +109,6 @@ export function AreaMove({ id, first, last }: { id: string; first: boolean; last
   );
 }
 
-/** Colour swatches + icon picker for an area or habit (radio inputs, animated selection). */
-export function Swatches({ name = "color", value }: { name?: string; value?: string }) {
-  const [v, setV] = useState(value ?? AREA_COLORS[0]);
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {AREA_COLORS.map((c) => (
-        <label key={c} className="relative cursor-pointer">
-          <input type="radio" name={name} value={c} checked={v === c} onChange={() => setV(c)} className="sr-only" />
-          <motion.span whileTap={{ scale: 0.88 }} initial={false} animate={{ boxShadow: v === c ? `0 0 0 2px #fff, 0 0 0 4px ${c}` : `0 0 0 0px #fff, 0 0 0 0px ${c}` }} transition={snap} className="block h-6 w-6 rounded-full" style={{ background: c }} />
-        </label>
-      ))}
-    </div>
-  );
-}
 export function IconPicker({ name = "icon", value }: { name?: string; value?: string }) {
   const [v, setV] = useState(value ?? "target");
   return (

@@ -25,7 +25,7 @@ export default async function DocPage({ params, searchParams }: { params: { id: 
           {searchParams.edit ? <Link href={`/docs/${doc.id}`} className="btn-ghost">View</Link> : <Link href={`/docs/${doc.id}?edit=1`} className="btn"><Pencil className="h-4 w-4" /> Edit</Link>}
           <form action={deleteDocAction}>
             <input type="hidden" name="id" value={doc.id} />
-            <ConfirmButton message="Delete this document?" className="btn-ghost hover:text-brand"><Trash2 className="h-4 w-4" /></ConfirmButton>
+            <ConfirmButton message="Delete this document?" className="btn-ghost hover:text-ink"><Trash2 className="h-4 w-4" /></ConfirmButton>
           </form>
         </div>
       </div>

@@ -45,7 +45,7 @@ export default async function MetricsPage() {
                     <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium text-muted">{name} {areaId === "all" && <AreaTag area={a} />}</h2>
                     <div className="mt-0.5 flex items-baseline gap-2">
                       <span className="text-[28px] font-semibold tabular-nums tracking-[-0.02em]"><RollingNumber value={last.value} /></span>
-                      {diff !== null && diff !== 0 && <span className={`text-xs font-medium tabular-nums ${diff > 0 ? "text-neutral-500" : "text-brand"}`}>{diff > 0 ? "+" : "−"}{Math.abs(Math.round(diff * 100) / 100)}</span>}
+                      {diff !== null && diff !== 0 && <span className={`text-xs font-medium tabular-nums ${diff > 0 ? "text-neutral-500" : "text-muted"}`}>{diff > 0 ? "+" : "−"}{Math.abs(Math.round(diff * 100) / 100)}</span>}
                     </div>
                   </div>
                   <div className="text-right text-xs text-muted">
@@ -64,7 +64,7 @@ export default async function MetricsPage() {
                         <span className="flex-1 truncate text-muted" dir="auto">{m.note}</span>
                         <form action={deleteMetricAction} className="opacity-0 transition-opacity duration-160 focus-within:opacity-100 group-hover:opacity-100">
                           <input type="hidden" name="id" value={m.id} />
-                          <ConfirmButton message="Delete this entry?" className="rounded-md p-0.5 text-muted hover:text-brand"><X className="h-3.5 w-3.5" /></ConfirmButton>
+                          <ConfirmButton message="Delete this entry?" className="rounded-md p-0.5 text-muted hover:text-muted"><X className="h-3.5 w-3.5" /></ConfirmButton>
                         </form>
                       </li>
                     ))}

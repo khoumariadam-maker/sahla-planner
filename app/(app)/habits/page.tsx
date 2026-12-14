@@ -28,7 +28,6 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
   const dueToday = views.filter((h) => h.frequency === "daily" || h.weekCount < h.weekTarget || h.dates.includes(t));
   const doneToday = dueToday.filter((h) => h.dates.includes(t)).length;
   const pct = dueToday.length ? Math.round((doneToday / dueToday.length) * 100) : 0;
-  const manualIds = views.filter((h) => h.kind === "manual").map((h) => h.id);
   const showForm = !!editing || !!searchParams.new || views.length === 0;
 
   return (
@@ -45,7 +44,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
             <p className="text-sm text-muted">Best streak {Math.max(0, ...views.map((v) => v.best))}</p>
           </div>
           <div className="flex flex-wrap gap-2.5">
-            {views.map((h) => <HabitToggle key={h.id} h={h} allIds={manualIds} />)}
+            {views.map((h) => <HabitToggle key={h.id} h={h} />)}
           </div>
         </Reveal>
       )}
@@ -79,7 +78,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
           {views.map((h, i) => (
             <Reveal as="section" key={h.id} className="card">
               <div className="flex items-start gap-3.5">
-                <HabitToggle h={h} allIds={manualIds} />
+                <HabitToggle h={h} />
                 <div className="min-w-0 flex-1 pt-0.5">
                   <h3 className="truncate text-[15px] font-semibold tracking-[-0.01em]" dir="auto">{h.name}</h3>
                   <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
@@ -137,7 +136,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
                 </form>
                 <form action={deleteHabitAction}>
                   <input type="hidden" name="id" value={h.id} />
-                  <ConfirmButton message="Delete this habit and its history?" className="icon-btn hover:text-brand"><Trash2 className="h-4 w-4" /></ConfirmButton>
+                  <ConfirmButton message="Delete this habit and its history?" className="icon-btn hover:text-ink"><Trash2 className="h-4 w-4" /></ConfirmButton>
                 </form>
               </li>
             ))}

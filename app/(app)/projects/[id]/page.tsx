@@ -60,7 +60,7 @@ export default async function ProjectPage({ params, searchParams }: { params: { 
             <Link href={`${here}?edit=1`} className="btn-ghost"><Pencil className="h-4 w-4" /> Edit</Link>
             <form action={deleteProjectAction}>
               <input type="hidden" name="id" value={project.id} />
-              <ConfirmButton message="Delete this project? Its tasks and docs are kept (without project)." className="btn-ghost hover:text-brand"><Trash2 className="h-4 w-4" /></ConfirmButton>
+              <ConfirmButton message="Delete this project? Its tasks and docs are kept (without project)." className="btn-ghost hover:text-muted"><Trash2 className="h-4 w-4" /></ConfirmButton>
             </form>
           </div>
         </div>
@@ -102,7 +102,7 @@ export default async function ProjectPage({ params, searchParams }: { params: { 
             <ol className="relative space-y-3 border-s border-line ps-4">
               {logs.map((l) => (
                 <li key={l.id} className="relative text-sm">
-                  <span className="absolute -start-[20.5px] top-[7px] h-[7px] w-[7px] rounded-full ring-[3px] ring-paper" style={{ background: l.author === "owner" ? area?.color ?? "#0A0A0A" : "#E10600" }} />
+                  <span className="absolute -start-[20.5px] top-[7px] h-[7px] w-[7px] rounded-full ring-[3px] ring-paper" style={{ background: l.author === "owner" ? area?.color ?? "#0A0A0A" : "#0A0A0A" }} />
                   <p dir="auto">{l.text}</p>
                   <p className="mt-0.5 text-xs text-muted">{fmtDay(l.date)} · {LABELS[l.author]}</p>
                 </li>

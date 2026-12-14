@@ -54,7 +54,7 @@ export default async function TodayPage() {
             <Reveal as="section" key={g.area.id} className="card pb-3">
               <SectionHeader className="mb-1.5" count={g.tasks.length}
                 title={g.area.name} />
-              <TaskList tasks={g.tasks} projects={lk.projects} areas={lk.areas} showArea={false} back="/today" celebrateWhenEmpty />
+              <TaskList tasks={g.tasks} projects={lk.projects} areas={lk.areas} showArea={false} back="/today" />
             </Reveal>
           )) : (
             <div className="card">
@@ -87,7 +87,7 @@ export default async function TodayPage() {
               <div className="divide-y divide-line">
                 {habits.map((h) => (
                   <div key={h.id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-                    <HabitToggle h={h} allIds={habits.filter((x) => x.kind === "manual").map((x) => x.id)} size="sm" />
+                    <HabitToggle h={h} size="sm" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium" dir="auto">{h.name}</p>
                       <p className="text-xs text-muted">{h.frequency === "weekly" ? `${h.weekCount} of ${h.target} this week` : h.areaName}</p>

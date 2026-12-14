@@ -14,7 +14,7 @@ import { NewTaskButton, NewTaskSheet } from "@/components/new-task";
 function Logo({ size = 32 }: { size?: number }) {
   return (
     <span className="relative inline-flex shrink-0 items-center justify-center rounded-[10px] bg-ink font-black text-white" style={{ width: size, height: size, fontSize: size * 0.5 }}>
-      S<span className="absolute rounded-full bg-brand" style={{ right: size * 0.16, top: size * 0.16, width: size * 0.15, height: size * 0.15 }} />
+      S
     </span>
   );
 }
@@ -54,7 +54,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </div>
         </aside>
 
-        <header className="sticky top-0 z-30 border-b border-line bg-paper/85 px-4 pb-2 pt-2.5 backdrop-blur-md lg:hidden">
+        <header className="sticky top-0 z-30 border-b border-line bg-paper px-4 pb-2 pt-2.5 lg:hidden">
           <div className="mb-2 flex items-center gap-3">
             <Link href="/" aria-label="Dashboard"><Logo size={30} /></Link>
             <PaletteButton className="flex-1" compact />

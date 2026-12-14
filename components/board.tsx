@@ -8,10 +8,8 @@ import { moveTaskAction } from "@/app/actions";
 import { Check3 } from "./task-list";
 import { relDay, today } from "@/lib/dates";
 import { LABELS, TASK_STATUSES, type Task, type TaskStatus } from "@/lib/types";
-import { celebrate } from "./confetti";
 import { smooth, snap } from "@/lib/motion";
 
-const COL_DOT: Record<TaskStatus, string> = { todo: "#D4D4D4", doing: "#0A0A0A", blocked: "#E10600", done: "#A3A3A3" };
 
 /** Kanban board: drag & drop (desktop), status menu (phone). Cards fly to their new column (shared layout). */
 export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task[]; back: string; color?: string }) {
@@ -24,7 +22,6 @@ export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task
   const move = (id: string, status: TaskStatus) => {
     const t = tasks.find((x) => x.id === id);
     if (!t || t.status === status) return;
-    if (status === "done") celebrate({ count: 60 });
     setTasks((ts) => ts.map((x) => (x.id === id ? { ...x, status } : x)));
     start(() => moveTaskAction(id, status));
   };
@@ -45,8 +42,7 @@ export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task
               className={`min-h-[170px] rounded-2xl p-2.5 ring-1 ring-inset transition-[background-color,box-shadow] duration-160 ${over === s ? "bg-paper ring-2 ring-neutral-300" : "bg-black/[.03] ring-transparent"}`}
             >
               <h2 className="mb-2.5 flex items-center gap-2 px-1.5 pt-1 text-[13px] font-semibold">
-                <span className="h-2 w-2 rounded-full" style={{ background: s === "doing" ? color : COL_DOT[s] }} /> {LABELS[s]}
-                <span className="count ms-auto">{col.length}</span>
+                {LABELS[s]}<span className="count ms-auto">{col.length}</span>
               </h2>
               <div className="space-y-2">
                 <AnimatePresence mode="popLayout">
@@ -80,7 +76,6 @@ export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task
                           </select>
                           {t.repeat && <Repeat className="h-3.5 w-3.5 text-neutral-400" />}
                           {t.assignee !== "owner" && <span>{LABELS[t.assignee]}</span>}
-                          {t.priority === "high" && <span className="inline-flex items-center gap-1 font-medium text-brand"><span className="h-1.5 w-1.5 rounded-full bg-brand" />High</span>}
                           {t.due && (
                             <span className={`tabular-nums ${t.status !== "done" && t.due < t0 ? "font-semibold text-brand" : t.due === t0 ? "font-semibold text-ink" : ""}`}>{relDay(t.due)}</span>
                           )}

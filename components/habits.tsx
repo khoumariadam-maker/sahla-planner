@@ -7,7 +7,6 @@ import { toggleCheckAction } from "@/app/actions";
 import { AREA_ICONS } from "@/lib/area-style";
 import { addDays, today } from "@/lib/dates";
 import { EASE_OUT, settle, snap } from "@/lib/motion";
-import { celebrate } from "./confetti";
 import { toast } from "./toast";
 
 export type HabitView = {
@@ -17,14 +16,12 @@ export type HabitView = {
 
 /**
  * Round toggle to check a habit for today. Weekly habits wear a ring that fills with the week's progress.
- * Confetti only when this check completes every habit of the day.
  */
-export function HabitToggle({ h, allIds, size = "md" }: { h: HabitView; allIds?: string[]; size?: "sm" | "md" }) {
+export function HabitToggle({ h, size = "md" }: { h: HabitView; size?: "sm" | "md" }) {
   const t = today();
   const initial = h.dates.includes(t);
   const [on, setOn] = useState(initial);
   const [, start] = useTransition();
-  const [pulse, setPulse] = useState(0);
   useEffect(() => setOn(h.dates.includes(t)), [h.dates, t]);
   // the default "target" icon reads as circles-in-a-circle, so habits without a chosen icon show a tick
   const Icon = h.icon && h.icon !== "target" ? AREA_ICONS[h.icon] ?? Check : Check;
@@ -43,17 +40,10 @@ export function HabitToggle({ h, allIds, size = "md" }: { h: HabitView; allIds?:
       title={auto ? "Checked automatically when a Sahla task is done today" : weekly ? `${count}/${h.weekTarget} this week` : undefined}
       whileTap={auto ? undefined : { scale: 0.9 }}
       transition={snap}
-      onClick={(e) => {
+      onClick={() => {
         if (auto) return;
         const next = !on;
         setOn(next);
-        if (next) {
-          setPulse((p) => p + 1);
-          const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-          const others = (allIds ?? []).filter((id) => id !== h.id);
-          const allDone = others.every((id) => document.querySelector(`[data-habit="${id}"][aria-pressed="true"]`));
-          if (allIds && allIds.length > 1 && allDone) celebrate({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
-        }
         start(async () => {
           const res = await toggleCheckAction(h.id);
           if (!res.ok) { setOn(!next); toast(res.error ?? "Could not save", { error: true }); }
@@ -73,12 +63,6 @@ export function HabitToggle({ h, allIds, size = "md" }: { h: HabitView; allIds?:
             initial={false} animate={{ pathLength: progress, opacity: progress > 0 ? 1 : 0 }} transition={settle} />
         )}
       </svg>
-      <AnimatePresence>
-        {pulse > 0 && on && (
-          <motion.span key={pulse} className="pointer-events-none absolute inset-0 rounded-full border-2" style={{ borderColor: h.color }}
-            initial={{ opacity: 0.4, scale: 1 }} animate={{ opacity: 0, scale: 1.5 }} exit={{ opacity: 0 }} transition={{ duration: 0.55, ease: EASE_OUT }} />
-        )}
-      </AnimatePresence>
       <motion.span className="relative" initial={false} animate={{ scale: on ? [0.82, 1] : 1 }} transition={snap}>
         <Icon className={size === "sm" ? "h-4 w-4" : "h-[18px] w-[18px]"} style={{ color: on ? "#fff" : Icon === Check ? "#C4C4C4" : "#8A8A8A", transition: "color .2s" }} strokeWidth={Icon === Check ? 2.6 : 2.2} />
       </motion.span>

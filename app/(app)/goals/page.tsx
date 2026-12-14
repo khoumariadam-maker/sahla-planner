@@ -6,7 +6,7 @@ import { goalsWithProgress, listProjects, metricNames } from "@/lib/data";
 import { fmtDay, quarterOf } from "@/lib/dates";
 import { AreaTag, Empty, PageHeader } from "@/components/ui";
 import { ConfirmButton } from "@/components/client";
-import { AnimatedNumber, CelebrateOnce, GoalStepper, PaceBar, SpringRing } from "@/components/goals";
+import { AnimatedNumber, GoalStepper, PaceBar, SpringRing } from "@/components/goals";
 import { GoalForm } from "@/components/forms-client";
 import { deleteGoalAction, setGoalStatusAction } from "@/app/actions";
 import { LABELS } from "@/lib/types";
@@ -48,7 +48,6 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
             const reached = g.percent >= 100;
             return (
               <Reveal as="article" key={g.goal.id} className="card flex flex-col">
-                <CelebrateOnce id={g.goal.id} when={reached} />
                 <div className="flex items-start gap-4">
                   <SpringRing percent={g.percent} color={color} size={76} stroke={6}>
                     <span className="text-base font-semibold tracking-[-0.02em]"><AnimatedNumber value={g.percent} suffix="%" /></span>
@@ -58,8 +57,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
                     <h3 className="text-[15px] font-semibold leading-snug tracking-[-0.01em]" dir="auto">{g.goal.title}</h3>
                     {g.goal.why && <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted" dir="auto">{g.goal.why}</p>}
                     <p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-muted">
-                      <span className={`inline-flex items-center gap-1.5 font-medium ${reached ? "text-ink" : g.onTrack ? "text-ink" : "text-brand"}`}>
-                        <span className={`h-1.5 w-1.5 rounded-full ${reached || g.onTrack ? "bg-ink" : "bg-brand"}`} />
+                      <span className={`inline-flex items-center gap-1.5 font-medium ${reached ? "text-ink" : "text-muted"}`}>
                         {reached ? "Reached" : g.onTrack ? "On track" : "Behind pace"}
                       </span>
                       <span className="text-neutral-300">·</span>
@@ -88,7 +86,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
                     <form action={setGoalStatusAction}><input type="hidden" name="id" value={g.goal.id} /><input type="hidden" name="status" value="achieved" />
                       <button className="icon-btn" aria-label="Mark achieved" title="Mark achieved"><CheckCircle2 className="h-4 w-4" /></button></form>
                     <form action={setGoalStatusAction}><input type="hidden" name="id" value={g.goal.id} /><input type="hidden" name="status" value="dropped" />
-                      <button className="icon-btn hover:text-brand" aria-label="Drop" title="Drop this goal"><XCircle className="h-4 w-4" /></button></form>
+                      <button className="icon-btn hover:text-ink" aria-label="Drop" title="Drop this goal"><XCircle className="h-4 w-4" /></button></form>
                   </div>
                 </div>
               </Reveal>
@@ -114,7 +112,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
                 <form action={setGoalStatusAction}><input type="hidden" name="id" value={g.goal.id} /><input type="hidden" name="status" value="active" />
                   <button className="icon-btn" aria-label="Reactivate" title="Reactivate"><RotateCcw className="h-4 w-4" /></button></form>
                 <form action={deleteGoalAction}><input type="hidden" name="id" value={g.goal.id} />
-                  <ConfirmButton message="Delete this goal?" className="icon-btn hover:text-brand"><Trash2 className="h-4 w-4" /></ConfirmButton></form>
+                  <ConfirmButton message="Delete this goal?" className="icon-btn hover:text-ink"><Trash2 className="h-4 w-4" /></ConfirmButton></form>
               </li>
             ))}
           </ul>

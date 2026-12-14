@@ -18,8 +18,8 @@ export function BalanceBar({ b, compact }: { b: Bal; compact?: boolean }) {
           <span className="text-neutral-400"> · target {b.target}%</span>
         </p>
         {b.total > 0 && (
-          <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${b.below ? "text-brand" : "text-ink"}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${b.below ? "bg-brand" : "bg-ink"}`} /> {b.below ? `${b.target - b.sahlaShare}% below target` : "On target"}
+          <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${b.below ? "text-muted" : "text-ink"}`}>
+             {b.below ? `${b.target - b.sahlaShare}% below target` : "On target"}
           </span>
         )}
       </div>

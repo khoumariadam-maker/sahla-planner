@@ -4,7 +4,6 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { cancelTimerAction, saveSessionAction, scheduleTimerAction } from "@/app/actions";
 import { showLocal } from "@/lib/push-client";
 import { timerText } from "@/lib/notify-text";
-import { celebrate } from "./confetti";
 
 export type Mode = "focus" | "break";
 export type TimerState = {
@@ -98,7 +97,6 @@ export function TimerProvider({ children, focusMinutes, breakMinutes, defaultAre
           showLocal(t.title, t.body, "/today", "timer").catch(() => {});
         }
         if (s.mode === "focus") {
-          celebrate({ count: 90 });
           save(Math.round(s.total / 60), done);
         }
       } else tick((n) => n + 1);

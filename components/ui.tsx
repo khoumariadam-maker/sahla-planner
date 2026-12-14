@@ -4,11 +4,6 @@ import { LABELS, type Area, type Project } from "@/lib/types";
 import { relDay, today } from "@/lib/dates";
 import type { Lookup } from "./task-list";
 
-/** Small colour dot that stands for an area everywhere (no big colour fills). */
-export function AreaDot({ color, size = 8, className = "" }: { color?: string; size?: number; className?: string }) {
-  return <span aria-hidden className={`inline-block shrink-0 rounded-full ${className}`} style={{ width: size, height: size, background: color ?? "#0A0A0A" }} />;
-}
-
 export function PageHeader({ title, sub, children, area }: { title: string; sub?: React.ReactNode; children?: React.ReactNode; area?: Area | null }) {
   return (
     <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
@@ -181,19 +176,10 @@ export function LineChart({ points, height = 140, color = "#0A0A0A" }: { points:
   const x = (i: number) => (points.length === 1 ? w / 2 : pad + (i * (w - 2 * pad)) / (points.length - 1));
   const y = (v: number) => h - pad - ((v - min) / (max - min)) * (h - 2 * pad);
   const d = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(" ");
-  const area = `${d} L${x(points.length - 1).toFixed(1)},${h - pad} L${x(0).toFixed(1)},${h - pad} Z`;
-  const id = `g${Math.abs(points.reduce((a, p) => a + p.value * 31 + p.date.length, 7)) % 100000}${height}`;
   const last = points.length - 1;
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-auto w-full overflow-visible" role="img" aria-label="chart">
-      <defs>
-        <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity=".10" />
-          <stop offset="100%" stopColor={color} stopOpacity="0" />
-        </linearGradient>
-      </defs>
       <line x1={pad} x2={w - pad} y1={h - pad} y2={h - pad} stroke="#EDEDED" />
-      <path d={area} fill={`url(#${id})`} className="animate-fade-in" />
       <path d={d} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" pathLength={1}
         strokeDasharray="1" className="ring-arc" style={{ ["--c" as string]: 1 } as React.CSSProperties} strokeDashoffset={0} vectorEffect="non-scaling-stroke" />
       {points.map((p, i) => (

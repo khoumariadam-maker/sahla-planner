@@ -21,7 +21,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: { a
         <form action={saveSettingsAction} className="card space-y-5">
           <h2 className="h2">Planner</h2>
           <div>
-            <label className="label" htmlFor="name">Your first name (for the greeting)</label>
+            <label className="label" htmlFor="name">Name</label>
             <input id="name" name="name" defaultValue={s.name} className="input" placeholder="e.g. Adam" />
           </div>
           <SahlaTarget value={s.sahlaTarget} />

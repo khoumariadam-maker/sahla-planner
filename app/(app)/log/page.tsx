@@ -44,7 +44,7 @@ export default async function LogPage() {
                     <span className={l.author === "owner" ? "" : "font-medium text-neutral-700"}>{LABELS[l.author]}</span>
                     <form action={deleteLogAction} className="opacity-0 transition-opacity duration-160 focus-within:opacity-100 group-hover:opacity-100">
                       <input type="hidden" name="id" value={l.id} />
-                      <ConfirmButton message="Delete this entry?" className="rounded-md p-0.5 text-muted hover:bg-mist hover:text-brand"><X className="h-3.5 w-3.5" /></ConfirmButton>
+                      <ConfirmButton message="Delete this entry?" className="rounded-md p-0.5 text-muted hover:bg-mist hover:text-ink"><X className="h-3.5 w-3.5" /></ConfirmButton>
                     </form>
                     </span>
                   </li>

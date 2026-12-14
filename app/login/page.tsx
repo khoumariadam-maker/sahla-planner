@@ -12,7 +12,7 @@ export default function LoginPage() {
       <form action={action} className="w-full max-w-[360px] animate-fade-up space-y-6">
         <div className="flex flex-col items-center text-center">
           <span className="relative inline-flex h-12 w-12 items-center justify-center rounded-[14px] bg-ink text-2xl font-black text-white">
-            S<span className="absolute right-2 top-2 h-[7px] w-[7px] rounded-full bg-brand" />
+            S
           </span>
           <h1 className="mt-4 text-2xl font-black tracking-[-0.03em]">Sahla Planner</h1>
         </div>

@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { requireAuth } from "@/lib/session";
 import { currentArea } from "@/lib/current-area";
 import { listProjects, listTasks, overview } from "@/lib/data";
-import { fmtDay, hourNow } from "@/lib/dates";
+import { fmtDay } from "@/lib/dates";
 import { LABELS, SAHLA } from "@/lib/types";
 import { ActivityBars, Empty, LineChart, Ring, SectionHeader, lookups } from "@/components/ui";
 import { ProgressLine } from "@/components/progress";
@@ -16,10 +16,6 @@ import { BalanceBar } from "@/components/balance";
 import { addLogAction } from "@/app/actions";
 import { Reveal } from "@/components/reveal";
 
-function greeting() {
-  const h = hourNow();
-  return h < 5 ? "Working late" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-}
 
 export default async function Dashboard() {
   await requireAuth();
@@ -41,7 +37,6 @@ export default async function Dashboard() {
     return { id: h.habit.id, name: h.habit.name, icon: h.habit.icon, color: a?.color ?? "#0A0A0A", areaName: a?.name ?? "", kind: h.habit.kind,
       frequency: h.habit.frequency, target: h.habit.target, dates: Array.from(h.dates), streak: h.streak, best: h.best, weekCount: h.weekCount, weekTarget: h.weekTarget };
   });
-  const manualIds = habitViews.filter((x) => x.kind === "manual").map((x) => x.id);
   const active = o.perProject.filter((p) => p.project.status !== "done");
   // Sahla first: when looking at all areas, Sahla's focus tasks come first
   const focus = areaId === "all" ? [...o.focus.filter((t) => t.areaId === SAHLA), ...o.focus.filter((t) => t.areaId !== SAHLA)] : o.focus;
@@ -52,7 +47,7 @@ export default async function Dashboard() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <p className="mb-1 text-[13px] font-medium text-muted">{fmtDay(o.today, { weekday: "long", day: "numeric", month: "long" })}{area ? ` · ${area.name}` : ""}</p>
-            <h1 className="h1">{greeting()}{o.settings.name ? `, ${o.settings.name}` : ""}</h1>
+            <h1 className="h1">Dashboard</h1>
           </div>
           <Link href="/today" className="btn-ghost group">
             Plan my day <ArrowRight className="h-4 w-4 transition-transform duration-160 ease-out group-hover:translate-x-0.5" />
@@ -99,7 +94,7 @@ export default async function Dashboard() {
 
         <Reveal as="section" className="card lg:col-span-2">
           <SectionHeader title="Focus" count={focus.length} href="/tasks" link="All tasks" className="mb-1.5" />
-          <TaskList tasks={focus} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back="/" celebrateWhenEmpty
+          <TaskList tasks={focus} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back="/"
             empty={<Empty>Nothing urgent</Empty>} />
           {o.nextUp.length > 0 && (
             <>
@@ -120,7 +115,7 @@ export default async function Dashboard() {
             <div className="grid gap-x-6 sm:grid-cols-2">
               {habitViews.map((h) => (
                 <div key={h.id} className="flex items-center gap-3 border-b border-line py-2.5 last:border-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-0">
-                  <HabitToggle h={h} allIds={manualIds} size="sm" />
+                  <HabitToggle h={h} size="sm" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium" dir="auto">{h.name}</p>
                     <p className="text-xs text-muted">{h.frequency === "daily" ? `${h.streak} day streak` : `${h.weekCount} of ${h.target} this week`}</p>
@@ -146,7 +141,7 @@ export default async function Dashboard() {
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium transition-colors group-hover:text-ink" dir="auto">{g.goal.title}</p>
                         <p className="text-xs text-muted">
-                          <span className={g.onTrack ? "" : "font-medium text-brand"}>{g.onTrack ? "On track" : "Behind"}</span> · {g.daysLeft}d left
+                          <span className={g.onTrack ? "" : "font-medium text-muted"}>{g.onTrack ? "On track" : "Behind"}</span> · {g.daysLeft}d left
                         </p>
                       </div>
                     </Link>
@@ -221,7 +216,7 @@ export default async function Dashboard() {
                       <p className="truncate text-xs text-muted">{m.name}</p>
                       <p className="flex items-baseline gap-2">
                         <span className="text-xl font-semibold tabular-nums tracking-[-0.02em]"><RollingNumber value={m.latest.value} /></span>
-                        {diff !== null && diff !== 0 && <span className={`text-xs font-medium tabular-nums ${diff > 0 ? "text-neutral-500" : "text-brand"}`}>{diff > 0 ? "+" : "−"}{Math.abs(diff)}</span>}
+                        {diff !== null && diff !== 0 && <span className={`text-xs font-medium tabular-nums ${diff > 0 ? "text-neutral-500" : "text-muted"}`}>{diff > 0 ? "+" : "−"}{Math.abs(diff)}</span>}
                       </p>
                     </div>
                     <LineChart points={m.series.slice(-14)} height={44} color={c} />

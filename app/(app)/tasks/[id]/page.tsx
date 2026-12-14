@@ -104,7 +104,7 @@ export default async function TaskPage({ params, searchParams }: { params: { id:
           <form action={deleteTaskAction}>
             <input type="hidden" name="id" value={task.id} />
             <input type="hidden" name="redirect" value={back} />
-            <ConfirmButton message="Delete this task?" className="btn-ghost w-full hover:text-brand"><Trash2 className="h-4 w-4" /> Delete task</ConfirmButton>
+            <ConfirmButton message="Delete this task?" className="btn-ghost w-full hover:text-ink"><Trash2 className="h-4 w-4" /> Delete task</ConfirmButton>
           </form>
         </aside>
       </div>

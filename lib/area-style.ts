@@ -1,6 +1,6 @@
 import {
   Activity, BookOpen, Brain, Briefcase, Coffee, Dumbbell, GraduationCap, Heart, HeartPulse, House, Moon, Music, Plane,
-  ShoppingBag, Sparkles, Star, Store, Sun, Target, Trophy, User, Wallet, Zap, type LucideIcon,
+  ShoppingBag, Star, Store, Sun, Target, Trophy, User, Wallet, Zap, type LucideIcon,
 } from "lucide-react";
 
 /** Icons an area or habit can use (keys are stored in the database). */
@@ -8,7 +8,7 @@ export const AREA_ICONS: Record<string, LucideIcon> = {
   store: Store, bag: ShoppingBag, study: GraduationCap, book: BookOpen, brain: Brain, work: Briefcase,
   sport: Dumbbell, health: HeartPulse, heart: Heart, home: House, user: User, wallet: Wallet, moon: Moon,
   sun: Sun, music: Music, travel: Plane, coffee: Coffee, star: Star, zap: Zap, target: Target, trophy: Trophy,
-  activity: Activity, sparkles: Sparkles,
+  activity: Activity,
 };
 
 /** Accent colours for areas (small dots, tints and rings only). A calm, slightly muted set that sits well next to black + Sahla red. */
@@ -35,7 +35,7 @@ export function shade(i: number): string {
 }
 
 export function areaIcon(key: string | undefined): LucideIcon {
-  return (key && AREA_ICONS[key]) || Sparkles;
+  return (key && AREA_ICONS[key]) || Target;
 }
 
 /** rgba tint of a hex colour. */

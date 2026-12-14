@@ -165,7 +165,7 @@ export function DeviceRow({ id, label, added, lastOk }: { id: string; label: str
         <span className="block truncate font-medium">{label}</span>
         <span className="block text-xs text-muted">Added {added}{lastOk ? ` · last delivered ${lastOk}` : ""}</span>
       </span>
-      <button className="icon-btn hover:text-brand" aria-label="Remove this phone" title="Remove" disabled={pending}
+      <button className="icon-btn hover:text-ink" aria-label="Remove this phone" title="Remove" disabled={pending}
         onClick={() => { if (window.confirm("Stop sending notifications to this phone?")) start(() => removeDeviceAction(id)); }}>
         <Trash2 className="h-4 w-4" />
       </button>
@@ -201,7 +201,7 @@ export function AndroidPreview({ items, now }: { items: PreviewItem[]; now: stri
             <motion.li key={n.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: n.on ? 1 : 0.4, y: 0 }} transition={{ ...snap, delay: 0.05 + i * 0.05 }}
               className="rounded-[20px] bg-white px-4 py-3">
               <div className="flex items-center gap-1.5 text-[11px] text-neutral-500">
-                <span className="relative flex h-4 w-4 items-center justify-center rounded-full bg-ink text-[8px] font-black text-white">S<span className="absolute right-[2px] top-[2px] h-[3px] w-[3px] rounded-full bg-brand" /></span>
+                <span className="relative flex h-4 w-4 items-center justify-center rounded-full bg-ink text-[8px] font-black text-white">S</span>
                 Sahla Planner <span className="text-neutral-300">·</span> {n.when}{!n.on && <span className="ms-auto text-neutral-400">off</span>}
               </div>
               <p className="mt-1.5 text-[13.5px] font-semibold leading-snug text-ink" dir="auto">{n.title}</p>

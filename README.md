@@ -10,13 +10,13 @@ Next.js 14 (App Router) · Tailwind · Framer Motion · Upstash Redis (REST, no 
 
 - **Areas:** switch area in the sidebar (or the chips on a phone); every page filters to it. Sahla is always first.
 - **Today:** everything due or in progress today, grouped by area (Sahla on top), habits, focus timer, week balance.
-- **Dashboard:** greeting, day streak, week ring, animated stats, **time balance vs your Sahla target**, Focus + Next up,
+- **Dashboard:** day streak, week ring, animated stats, **time balance vs your Sahla target**, Focus + Next up,
   habits, goals, 14-day activity, status donut, project rings, log timeline, metric trends.
 - **Smart quick-add:** `Revise chapter 3 in:studies !high fri every:mon,thu` · `#project` `in:area` `!high/!med/!low`
   `@me/@claude/@codex/@ag/@dev` `today/tomorrow/mon…sun/+3d/+2w/2026-12-10/10/12` `every:day|week|month|mon,wed,fri`
   `14:30` / `14h30` (phone reminder).
 - **Recurring tasks:** completing one creates the next automatically.
-- **Habits:** daily or X times a week, one-tap check with confetti, streaks, best streak, last-7-days fixer,
+- **Habits:** daily or X times a week, one-tap check, streaks, best streak, last-7-days fixer,
   20-week heatmap. "Sahla minimum" (1 Sahla task done) is checked automatically.
 - **Goals:** per area and period; progress from a metric (sum or latest), a project's tasks, or by hand (+/−),
   with a pace marker (where you should be today) and on-track / behind status.

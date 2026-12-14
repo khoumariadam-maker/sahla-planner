@@ -47,7 +47,6 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
   const [help, setHelp] = useState(false);
   const [active, setActive] = useState(false);
   const [busy, setBusy] = useState(0);
-  const [shake, setShake] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLFormElement>(null);
   const dateInput = useRef<HTMLInputElement>(null);
@@ -72,7 +71,7 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
   const open = variant === "sheet" || active || !!text || panel !== null;
 
   function submit() {
-    if (!parsed.title) { setShake((n) => n + 1); input.current?.focus(); return; }
+    if (!parsed.title) { toast("Enter a title", { error: true }); input.current?.focus(); return; }
     const payload = { title: parsed.title, areaId: areaIdEff, due: eff.due, priority: eff.priority, remindAt: eff.remindAt, projectId: eff.projectId ?? null, assignee: parsed.assignee, repeat: parsed.repeat ?? null };
     const raw = text;
     // optimistic: clear at once, keep area + project for the next one
@@ -102,7 +101,7 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
       onFocus={() => setActive(true)}
       onBlur={(e) => { if (!box.current?.contains(e.relatedTarget as Node)) { setActive(false); setHelp(false); if (!text) setPanel(null); } }}
       onKeyDown={(e) => { if (e.key === "Escape") { if (panel || help) { e.stopPropagation(); setPanel(null); setHelp(false); } } }}>
-      <motion.div key={shake} animate={shake ? { x: [0, -6, 6, -3, 3, 0] } : {}} transition={{ duration: 0.32, ease: EASE_OUT }}
+      <motion.div
         className={big ? "" : `rounded-xl border bg-paper transition-[border-color,box-shadow] duration-160 ease-out ${active ? "border-neutral-400 shadow-[0_0_0_4px_rgba(10,10,10,.05)]" : "border-line shadow-soft hover:border-neutral-300"}`}>
         <div className={`flex items-center gap-2.5 ${big ? "" : "py-1.5 pl-3 pr-1.5"}`}>
           {!big && <Plus className={`h-4 w-4 shrink-0 transition-colors duration-160 ${active ? "text-ink" : "text-neutral-400"}`} strokeWidth={2.2} />}
@@ -127,7 +126,7 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
               <div className={`flex flex-wrap gap-1.5 ${big ? "pt-3" : "border-t border-line px-2 py-2"}`}>
                 <Pick icon={CalendarDays} label={dueShown ? relDay(dueShown) : "Date"} on={!!dueShown} open={panel === "date"} onClick={() => toggle("date")} />
                 <Pick icon={Layers} label={area?.name ?? "Area"} on open={panel === "area"} onClick={() => toggle("area")} />
-                <Pick icon={Flag} label={eff.priority === "medium" ? "Priority" : LABELS[eff.priority]} on={eff.priority !== "medium"} red={eff.priority === "high"} open={panel === "priority"} onClick={() => toggle("priority")} />
+                <Pick icon={Flag} label={eff.priority === "medium" ? "Priority" : LABELS[eff.priority]} on={eff.priority !== "medium"} open={panel === "priority"} onClick={() => toggle("priority")} />
                 <Pick icon={Bell} label={eff.remindAt ?? "Reminder"} on={!!eff.remindAt} open={panel === "time"} onClick={() => toggle("time")} />
                 <Pick icon={Folder} label={project?.name ?? "Project"} on={!!project} open={panel === "project"} onClick={() => toggle("project")} />
               </div>
@@ -157,7 +156,7 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
                       ))}
                       {panel === "priority" && (["high", "medium", "low"] as Priority[]).map((p) => (
                         <Opt key={p} on={eff.priority === p} onClick={() => { choose("priority", p); setPanel(null); }}>
-                          <Flag className={`h-3 w-3 ${p === "high" ? "text-brand" : p === "low" ? "text-neutral-300" : ""}`} /> {LABELS[p]}
+                          <Flag className={`h-3 w-3 ${p === "low" ? "text-neutral-300" : ""}`} /> {LABELS[p]}
                         </Opt>
                       ))}
                       {panel === "time" && (
@@ -209,11 +208,11 @@ export function Composer({ variant = "inline", projects, areas, areaId, projectI
   );
 }
 
-function Pick({ icon: Icon, label, on, open, red, onClick }: { icon: typeof Flag; label: string; on?: boolean; open?: boolean; red?: boolean; onClick: () => void }) {
+function Pick({ icon: Icon, label, on, open, onClick }: { icon: typeof Flag; label: string; on?: boolean; open?: boolean; onClick: () => void }) {
   return (
     <motion.button type="button" whileTap={{ scale: 0.95 }} transition={snap} onClick={onClick} aria-expanded={open}
       className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium transition-colors duration-160 ${
-        open ? "bg-ink text-white" : on ? `bg-mist ${red ? "text-brand" : "text-ink"}` : "text-neutral-500 hover:bg-mist hover:text-ink"}`}>
+        open ? "bg-ink text-white" : on ? "bg-mist text-ink" : "text-neutral-500 hover:bg-mist hover:text-ink"}`}>
       <Icon className="h-3.5 w-3.5" /> <span className="max-w-[9rem] truncate">{label}</span>
     </motion.button>
   );

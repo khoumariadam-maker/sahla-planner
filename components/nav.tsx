@@ -68,7 +68,7 @@ export function AreaSwitcher({ areas, current }: { areas: AreaOpt[]; current: st
             className={`relative flex items-center gap-2.5 rounded-lg px-2.5 py-[6px] text-left text-[13px] transition-colors duration-160 ${on ? "" : "hover:bg-black/[.035]"}`}>
             {on && <Tab id="area-tab" />}
             <span className={`relative flex-1 truncate ${on ? "font-semibold text-ink" : "font-medium text-neutral-600"}`}>{a.name}</span>
-            {on && pending && <span className="relative h-1.5 w-1.5 animate-breathe rounded-full bg-neutral-400" />}
+            {on && pending && <span className="relative h-1.5 w-1.5 rounded-full bg-neutral-400" />}
           </button>
         );
       })}
@@ -141,7 +141,7 @@ export function MobileNav() {
   const moreActive = more.some((n) => isActive(path, n.href));
   return (
     <>
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-paper/90 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-paper px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
         {tabs.map((n) => {
           const on = isActive(path, n.href);
           return (

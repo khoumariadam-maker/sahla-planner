@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { animate, motion, useInView } from "framer-motion";
 import { Minus, Plus } from "lucide-react";
 import { bumpGoalAction } from "@/app/actions";
-import { celebrate } from "./confetti";
 import { EASE_OUT, settle, snap } from "@/lib/motion";
 
 /** Ring that springs to its value when it scrolls into view. */
@@ -54,40 +53,21 @@ export function PaceBar({ percent, timePercent, color }: { percent: number; time
   );
 }
 
-/** − / + buttons for goals updated by hand. Confetti the first time it reaches 100%. */
+/** − / + buttons for goals updated by hand. */
 export function GoalStepper({ id, value, target, unit, step = 1 }: { id: string; value: number; target: number; unit: string; step?: number }) {
   const [v, setV] = useState(value);
   const [, start] = useTransition();
   useEffect(() => setV(value), [value]);
-  const bump = (d: number, e: React.MouseEvent) => {
+  const bump = (d: number) => {
     const nv = Math.max(0, Math.round((v + d) * 100) / 100);
-    if (v < target && nv >= target) {
-      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-      celebrate({ x: r.left, y: r.top });
-    }
     setV(nv);
     start(() => bumpGoalAction(id, d));
   };
   return (
     <div className="flex items-center gap-1.5">
-      <motion.button whileTap={{ scale: 0.88 }} transition={snap} type="button" onClick={(e) => bump(-step, e)} className="flex h-7 w-7 items-center justify-center rounded-lg border border-line text-neutral-600 transition-colors hover:bg-mist hover:text-ink" aria-label="Decrease"><Minus className="h-3.5 w-3.5" /></motion.button>
+      <motion.button whileTap={{ scale: 0.88 }} transition={snap} type="button" onClick={() => bump(-step)} className="flex h-7 w-7 items-center justify-center rounded-lg border border-line text-neutral-600 transition-colors hover:bg-mist hover:text-ink" aria-label="Decrease"><Minus className="h-3.5 w-3.5" /></motion.button>
       <span className="min-w-[64px] text-center text-sm font-semibold"><AnimatedNumber value={v} /> <span className="font-normal text-muted">/ {target}{unit ? ` ${unit}` : ""}</span></span>
-      <motion.button whileTap={{ scale: 0.88 }} transition={snap} type="button" onClick={(e) => bump(step, e)} className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink text-white transition-colors hover:bg-neutral-800" aria-label="Increase"><Plus className="h-3.5 w-3.5" /></motion.button>
+      <motion.button whileTap={{ scale: 0.88 }} transition={snap} type="button" onClick={() => bump(step)} className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink text-white transition-colors hover:bg-neutral-800" aria-label="Increase"><Plus className="h-3.5 w-3.5" /></motion.button>
     </div>
   );
-}
-
-/** Fires confetti once per achieved goal (remembered in this browser). */
-export function CelebrateOnce({ id, when }: { id: string; when: boolean }) {
-  useEffect(() => {
-    if (!when) return;
-    try {
-      const k = "sp_celebrated";
-      const seen: string[] = JSON.parse(localStorage.getItem(k) ?? "[]");
-      if (seen.includes(id)) return;
-      localStorage.setItem(k, JSON.stringify([...seen, id]));
-      setTimeout(() => celebrate(), 400);
-    } catch { /* ignore */ }
-  }, [id, when]);
-  return null;
 }
