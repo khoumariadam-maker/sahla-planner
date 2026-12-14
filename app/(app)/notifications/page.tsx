@@ -7,7 +7,6 @@ import { eveningPayload, habitsPayload, morningPayload, taskPayload } from "@/li
 import { timerText } from "@/lib/notify-text";
 import { PageHeader, SectionHeader } from "@/components/ui";
 import { AndroidPreview, CopyChip, DeviceRow, NotifyRow, PhoneCard, SecretMaker, type PreviewItem } from "@/components/notifications";
-import { Reveal } from "@/components/reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +46,7 @@ export default async function NotificationsPage() {
         <div className="min-w-0 space-y-4">
           <PhoneCard publicKey={key} devices={devices.length} />
 
-          <Reveal as="section" className="card">
+          <section className="card">
             <SectionHeader title="What you get" />
             <div className="divide-y divide-line">
               <NotifyRow title="Morning brief" desc="Tasks, overdue, habits" switchKey="ntMorning" on={s.ntMorning} timeKey="ntMorningAt" time={s.ntMorningAt} />
@@ -56,9 +55,9 @@ export default async function NotificationsPage() {
               <NotifyRow title="Evening check-in" desc="Done, still open, your log" switchKey="ntEvening" on={s.ntEvening} timeKey="ntEveningAt" time={s.ntEveningAt} />
               <NotifyRow title="Habit nudge" desc="Only if some are unticked" switchKey="ntHabits" on={s.ntHabits} timeKey="ntHabitsAt" time={s.ntHabitsAt} />
             </div>
-          </Reveal>
+          </section>
 
-          <Reveal as="section" className="card">
+          <section className="card">
             <SectionHeader title="Exact times" className="mb-2" />
             <p className={`flex items-center gap-2 text-sm font-medium ${tickActive ? "text-ink" : "text-muted"}`}>
               <span className={`h-2 w-2 rounded-full ${tickActive ? "bg-ink" : "bg-neutral-300"}`} />
@@ -90,10 +89,10 @@ export default async function NotificationsPage() {
                 </li>
               </ol>
             </details>
-          </Reveal>
+          </section>
 
           {devices.length > 0 && (
-            <Reveal as="section" className="card">
+            <section className="card">
               <SectionHeader title="Phones" count={devices.length} className="mb-1" />
               <ul className="divide-y divide-line">
                 {devices.map((d) => (
@@ -101,7 +100,7 @@ export default async function NotificationsPage() {
                     lastOk={d.lastOk ? ago(d.lastOk) : ""} />
                 ))}
               </ul>
-            </Reveal>
+            </section>
           )}
         </div>
         <AndroidPreview items={items} now={nowHHMM()} />

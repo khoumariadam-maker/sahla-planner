@@ -7,7 +7,6 @@ import { AreaSelect, Empty, PageHeader, ProjectSelect } from "@/components/ui";
 import { ConfirmButton, SubmitButton } from "@/components/client";
 import { addLogAction, deleteLogAction } from "@/app/actions";
 import { LABELS } from "@/lib/types";
-import { Reveal } from "@/components/reveal";
 
 export default async function LogPage() {
   await requireAuth();
@@ -31,7 +30,7 @@ export default async function LogPage() {
       {days.length ? (
         <div className="relative space-y-8 border-s border-line ps-6">
           {days.map((d) => (
-            <Reveal as="section" key={d} className="relative">
+            <section key={d} className="relative">
               <span className={`absolute -start-[29px] top-[5px] h-[9px] w-[9px] rounded-full ring-4 ring-[#fafafa] ${d === today() ? "bg-ink" : "bg-neutral-300"}`} />
               <h2 className="mb-2 text-sm font-semibold">{d === today() ? "Today" : fmtDay(d, { weekday: "long", day: "numeric", month: "long" })}</h2>
               <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-paper">
@@ -50,7 +49,7 @@ export default async function LogPage() {
                   </li>
                 ))}
               </ul>
-            </Reveal>
+            </section>
           ))}
         </div>
       ) : (

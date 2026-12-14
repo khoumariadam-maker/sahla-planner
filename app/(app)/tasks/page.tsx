@@ -10,7 +10,6 @@ import { SegmentedLinks } from "@/components/segmented";
 import { QuickAdd } from "@/components/quick-add";
 import { TaskList } from "@/components/task-list";
 import { ASSIGNEES, LABELS, TASK_STATUSES, type Task } from "@/lib/types";
-import { Reveal } from "@/components/reveal";
 
 export default async function TasksPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
   await requireAuth();
@@ -76,10 +75,10 @@ export default async function TasksPage({ searchParams }: { searchParams: Record
       {status !== "done" && (
         <div className="space-y-4">
           {groups.filter((g) => g.items.length).map((g) => (
-            <Reveal as="section" key={g.title} className="card pb-3">
+            <section key={g.title} className="card pb-3">
               <SectionHeader className="mb-1" count={g.items.length} title={<span className={g.red ? "text-brand" : ""}>{g.title}</span>} />
               <TaskList tasks={g.items} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back={here} />
-            </Reveal>
+            </section>
           ))}
           {!open.length && <div className="card"><Empty>{filtered ? "No matching tasks" : "No open tasks"}</Empty></div>}
         </div>

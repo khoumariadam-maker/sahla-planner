@@ -14,7 +14,6 @@ import { TaskList } from "@/components/task-list";
 import { HabitToggle, type HabitView } from "@/components/habits";
 import { BalanceBar } from "@/components/balance";
 import { addLogAction } from "@/app/actions";
-import { Reveal } from "@/components/reveal";
 
 
 export default async function Dashboard() {
@@ -87,12 +86,12 @@ export default async function Dashboard() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Reveal as="section" className="card lg:col-span-3">
+        <section className="card lg:col-span-3">
           <SectionHeader title="Focus time this week" href="/settings" link="Change target" className="mb-2" />
           <BalanceBar b={o.balance} />
-        </Reveal>
+        </section>
 
-        <Reveal as="section" className="card lg:col-span-2">
+        <section className="card lg:col-span-2">
           <SectionHeader title="Focus" count={focus.length} href="/tasks" link="All tasks" className="mb-1" />
           <TaskList tasks={focus} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back="/"
             empty={<Empty>Nothing urgent</Empty>} />
@@ -102,14 +101,14 @@ export default async function Dashboard() {
               <TaskList tasks={o.nextUp} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back="/" />
             </>
           )}
-        </Reveal>
+        </section>
 
-        <Reveal as="section" className="card">
+        <section className="card">
           <SectionHeader title="Focus timer" className="mb-4" />
           <FocusTimer areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} tasks={openAll.map((t) => ({ id: t.id, title: t.title, areaId: t.areaId }))} />
-        </Reveal>
+        </section>
 
-        <Reveal as="section" className="card lg:col-span-2">
+        <section className="card lg:col-span-2">
           <SectionHeader title="Habits today" count={`${o.habitsToday.done}/${o.habitsToday.due}`} href="/habits" />
           {habitViews.length ? (
             <div className="grid gap-x-6 sm:grid-cols-2">
@@ -126,9 +125,9 @@ export default async function Dashboard() {
           ) : (
             <Empty><Link href="/habits" className="font-medium text-ink underline decoration-neutral-300 underline-offset-2">Add a habit</Link></Empty>
           )}
-        </Reveal>
+        </section>
 
-        <Reveal as="section" className="card">
+        <section className="card">
           <SectionHeader title="Goals" href="/goals" />
           {o.goals.length ? (
             <ul className="space-y-3">
@@ -152,16 +151,16 @@ export default async function Dashboard() {
           ) : (
             <Empty><Link href="/goals" className="font-medium text-ink underline decoration-neutral-300 underline-offset-2">Set a goal</Link></Empty>
           )}
-        </Reveal>
+        </section>
 
-        <Reveal as="section" className="card lg:col-span-2">
+        <section className="card lg:col-span-2">
           <SectionHeader title="Last 14 days" className="mb-4">
             <span className="text-xs text-muted">{o.activity.reduce((a, d) => a + d.done, 0)} tasks done</span>
           </SectionHeader>
           <ActivityBars data={o.activity} />
-        </Reveal>
+        </section>
 
-        <Reveal as="section" className="card">
+        <section className="card">
           <SectionHeader title="Log" href="/log" />
           <form action={addLogAction} className="mb-4 flex gap-2">
             <input type="hidden" name="redirect" value="/" />
@@ -181,9 +180,9 @@ export default async function Dashboard() {
           ) : (
             <Empty>No entries yet</Empty>
           )}
-        </Reveal>
+        </section>
 
-        <Reveal as="section" className={`card ${o.latestMetrics.length ? "lg:col-span-2" : "lg:col-span-3"}`}>
+        <section className={`card ${o.latestMetrics.length ? "lg:col-span-2" : "lg:col-span-3"}`}>
           <SectionHeader title="Projects" count={active.length} href="/projects" link="Manage" />
           {active.length ? (
             <div className="grid gap-x-6 sm:grid-cols-2">
@@ -200,10 +199,10 @@ export default async function Dashboard() {
           ) : (
             <Empty><Link href="/projects" className="font-medium text-ink underline decoration-neutral-300 underline-offset-2">Create a project</Link></Empty>
           )}
-        </Reveal>
+        </section>
 
         {o.latestMetrics.length > 0 && (
-          <Reveal as="section" className="card">
+          <section className="card">
             <SectionHeader title="Metrics" href="/metrics" link="Add / view" />
             <ul className="divide-y divide-line">
               {o.latestMetrics.slice(0, 3).map((m) => {
@@ -224,7 +223,7 @@ export default async function Dashboard() {
                 );
               })}
             </ul>
-          </Reveal>
+          </section>
         )}
       </div>
     </>

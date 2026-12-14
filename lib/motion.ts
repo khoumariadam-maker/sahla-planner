@@ -10,4 +10,4 @@ export const smooth: Transition = { type: "spring", stiffness: 340, damping: 34,
 /** Progress and numbers settling into place. */
 export const settle = { type: "spring", stiffness: 140, damping: 24, mass: 0.9 } as const satisfies Transition;
 /** Opacity only. */
-export const fade: Transition = { duration: 0.16, ease: EASE_OUT };
+export const fade = { duration: 0.16, ease: EASE_OUT } satisfies Transition;

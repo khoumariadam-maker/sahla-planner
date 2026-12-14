@@ -7,7 +7,6 @@ import { AreaSelect, Empty, PageHeader, Ring } from "@/components/ui";
 import { SubmitButton } from "@/components/client";
 import { saveProjectAction } from "@/app/actions";
 import { LABELS } from "@/lib/types";
-import { Reveal } from "@/components/reveal";
 
 export default async function ProjectsPage() {
   await requireAuth();
@@ -28,7 +27,7 @@ export default async function ProjectsPage() {
         <div className="space-y-8">
           {groups.map((g) => {
             return (
-              <Reveal as="section" key={g.area.id}>
+              <section key={g.area.id}>
                 {areaId === "all" && (
                   <h2 className="h2 mb-3">
                     {g.area.name} <span className="count">{g.items.length}</span>
@@ -62,7 +61,7 @@ export default async function ProjectsPage() {
                     );
                   })}
                 </div>
-              </Reveal>
+              </section>
             );
           })}
         </div>

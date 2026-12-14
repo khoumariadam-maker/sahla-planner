@@ -7,7 +7,6 @@ import { PageHeader, Ring, SectionHeader } from "@/components/ui";
 import { shade } from "@/lib/area-style";
 import { SubmitButton } from "@/components/client";
 import { saveReviewAction } from "@/app/actions";
-import { Reveal } from "@/components/reveal";
 
 export default async function ReviewPage({ searchParams }: { searchParams: { week?: string } }) {
   await requireAuth();
@@ -29,7 +28,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
       </PageHeader>
 
       <div className="mb-6 grid gap-4 lg:grid-cols-3">
-        <Reveal as="section" className="card lg:col-span-2">
+        <section className="card lg:col-span-2">
           <SectionHeader title="Done & focus by area" className="mb-4" />
           <div className="space-y-3">
             {n.byArea.map((a, i) => {
@@ -44,17 +43,17 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
               );
             })}
           </div>
-        </Reveal>
-        <Reveal as="section" className="card flex flex-col items-center justify-center gap-4">
+        </section>
+        <section className="card flex flex-col items-center justify-center gap-4">
           <div className="flex gap-6">
             <div className="text-center"><Ring percent={n.habitRate} size={64} stroke={5} /><p className="mt-1 text-xs text-muted">Habits</p></div>
             <div className="text-center"><Ring percent={sahlaShare} size={64} stroke={5} /><p className="mt-1 text-xs text-muted">Sahla time</p></div>
           </div>
           <p className="text-center text-sm text-muted"><b className="font-semibold tabular-nums text-ink">{n.done.length}</b> tasks done · <b className="font-semibold tabular-nums text-ink">{minutesLabel(n.totalMinutes)}</b> focus</p>
           <p className={`inline-flex items-center gap-1 text-xs font-semibold ${sahlaShare >= s.sahlaTarget ? "text-ink" : "text-muted"}`}>Sahla target {s.sahlaTarget}%</p>
-        </Reveal>
+        </section>
         {(n.sahlaMetrics.length > 0 || n.goals.length > 0) && (
-          <Reveal as="section" className="card lg:col-span-3">
+          <section className="card lg:col-span-3">
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
                 <h2 className="h2 mb-3">Sahla numbers this week</h2>
@@ -75,7 +74,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
                 </ul>
               </div>
             </div>
-          </Reveal>
+          </section>
         )}
       </div>
 
@@ -110,14 +109,14 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
       </form>
 
       {past.length > 0 && (
-        <Reveal as="section" className="card mt-6">
+        <section className="card mt-6">
           <h2 className="h2 mb-2">Past reviews</h2>
           <ul className="divide-y divide-line">
             {past.map((d) => (
               <li key={d.id}><Link href={`/docs/${d.id}`} className="-mx-2 flex justify-between rounded-lg px-2 py-2 text-sm hover:bg-mist/70"><span>{d.title}</span><span className="text-xs text-muted">{fmtDay(d.updatedAt.slice(0, 10))}</span></Link></li>
             ))}
           </ul>
-        </Reveal>
+        </section>
       )}
     </>
   );

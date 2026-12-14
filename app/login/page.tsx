@@ -9,7 +9,7 @@ export default function LoginPage() {
   const [state, action] = useFormState(loginAction, undefined);
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#FAFAFA] px-4">
-      <form action={action} className="w-full max-w-[360px] animate-fade-up space-y-6">
+      <form action={action} className="w-full max-w-[360px] space-y-6">
         <div className="flex flex-col items-center text-center">
           <span className="relative inline-flex h-12 w-12 items-center justify-center rounded-[14px] bg-ink text-xl font-black text-white">
             S
@@ -24,7 +24,7 @@ export default function LoginPage() {
               <input id="password" name="password" type="password" autoComplete="current-password" required autoFocus className="input pl-9" />
             </div>
           </div>
-          {state?.error && <p className="animate-fade-in text-sm font-medium text-brand" role="alert">{state.error}</p>}
+          {state?.error && <p className="text-sm font-medium text-brand" role="alert">{state.error}</p>}
           <SubmitButton className="btn w-full py-2">Log in</SubmitButton>
         </div>
       </form>

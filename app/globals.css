@@ -86,36 +86,24 @@ body {
     @apply inline-flex min-w-[1.3rem] items-center justify-center rounded-[5px] border border-line bg-paper px-1 font-mono text-xs font-medium text-neutral-500 shadow-[0_1px_0_#EAEAEA];
   }
   .skeleton {
-    @apply animate-shimmer rounded-xl bg-[length:800px_100%];
-    background-image: linear-gradient(90deg, #f0f0f0 0px, #f8f8f8 120px, #f0f0f0 240px);
+    @apply rounded-xl bg-neutral-100;
   }
 }
 
-/* Page enter: every navigation (template.tsx) rises in once. CSS only, so it runs before hydration. */
-.page-in {
-  animation: page-in 0.36s var(--ease) both;
+/* Fade the route only. Never interpolate the size of the captured page. */
+:root { view-transition-name: none; }
+main { view-transition-name: planner; }
+::view-transition { pointer-events: none; }
+::view-transition-group(planner) { animation: none; }
+::view-transition-old(planner), ::view-transition-new(planner) {
+  animation-duration: var(--page-time, 160ms);
+  animation-timing-function: var(--ease);
+  object-position: top;
+  object-fit: none;
 }
-@keyframes page-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-
-/* when the skeleton is replaced by the page, the new content fades in (backwards fill: no effect after the end) */
-.page-in > :not(.sk) {
-  animation: fade-in 0.28s var(--ease) backwards;
-}
-@keyframes fade-in {
-  from { opacity: 0; }
-}
-
-/* Gentle staggered entrance for small grids: style={{ "--i": n }} */
-.stagger > * {
-  animation: fade-up 0.4s var(--ease) both;
-  animation-delay: calc(min(var(--i, 0), 8) * 30ms + 40ms);
-}
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
+@keyframes appear { from { opacity: 0; } }
+@supports not (view-transition-name: planner) {
+  .page-in { animation: appear var(--page-time, 160ms) var(--ease); }
 }
 /* ring / donut fill: the arc animates from empty to its own dashoffset */
 .ring-arc {
@@ -133,21 +121,6 @@ body {
 }
 @keyframes grow {
   from { transform: scaleY(0); }
-}
-
-/* Reveal on scroll (components/reveal.tsx): blocks below the fold wait off-screen, then slide in once */
-.reveal[data-reveal="hidden"] {
-  opacity: 0;
-  transform: translateY(16px);
-}
-.reveal[data-reveal="in"] {
-  opacity: 1;
-  transform: none;
-  transition: opacity 0.5s var(--ease), transform 0.65s var(--ease);
-}
-/* their rings, bars and chart lines start when the block arrives, not while it is off screen */
-.reveal[data-reveal="hidden"] :is(.ring-arc, .bar-grow, .animate-grow-x, .animate-fade-in) {
-  animation: none;
 }
 
 /* toasts go to the top while a bottom sheet is open */

@@ -10,7 +10,6 @@ import { Heatmap, HabitToggle, StreakBadge, WeekDots, type HabitView } from "@/c
 import { IconPicker } from "@/components/forms-client";
 import { ProgressLine } from "@/components/progress";
 import { archiveHabitAction, deleteHabitAction, saveHabitAction } from "@/app/actions";
-import { Reveal } from "@/components/reveal";
 
 export default async function HabitsPage({ searchParams }: { searchParams: { edit?: string; new?: string } }) {
   await requireAuth();
@@ -37,7 +36,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
       </PageHeader>
 
       {views.length > 0 && (
-        <Reveal as="section" className="card mb-6 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <section className="card mb-6 flex flex-wrap items-center gap-x-6 gap-y-4">
           <Ring percent={pct} size={64} stroke={5} color={area?.color ?? "#0A0A0A"} label={<span className="text-xs font-semibold">{doneToday}/{dueToday.length}</span>} />
           <div className="min-w-[180px] flex-1">
             <p className="text-sm font-semibold tracking-[-0.01em]">{pct === 100 ? "All done for today" : `${dueToday.length - doneToday} left for today`}</p>
@@ -46,11 +45,11 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
           <div className="flex flex-wrap gap-2">
             {views.map((h) => <HabitToggle key={h.id} h={h} />)}
           </div>
-        </Reveal>
+        </section>
       )}
 
       {showForm && (
-        <form action={saveHabitAction} className="card mb-6 animate-scale-in space-y-4">
+        <form action={saveHabitAction} className="card mb-6 space-y-4">
           {editing && <input type="hidden" name="id" value={editing.id} />}
           <h2 className="h2">{editing ? "Edit habit" : "New habit"}</h2>
           <input name="name" required defaultValue={editing?.name} placeholder="Habit name" className="input text-sm font-medium" dir="auto" />
@@ -76,7 +75,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
       {views.length ? (
         <div className="grid gap-4 lg:grid-cols-2">
           {views.map((h, i) => (
-            <Reveal as="section" key={h.id} className="card">
+            <section key={h.id} className="card">
               <div className="flex items-start gap-3">
                 <HabitToggle h={h} />
                 <div className="min-w-0 flex-1 pt-1">
@@ -113,7 +112,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: { edi
                   <Heatmap h={h} />
                 </div>
               </div>
-            </Reveal>
+            </section>
           ))}
         </div>
       ) : !showForm ? (

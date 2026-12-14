@@ -9,7 +9,7 @@ export function SkeletonHeader({ sub = true, action = false }: { sub?: boolean; 
     <div className="mb-6 flex items-end justify-between gap-3">
       <div className="space-y-2">
         {sub && <Bar w={140} h={12} />}
-        <Bar w={220} h={30} className="rounded-lg" />
+        <Bar w={168} h={25} className="rounded-lg" />
       </div>
       {action && <Bar w={110} h={36} className="rounded-xl" />}
     </div>
@@ -20,7 +20,7 @@ export function SkeletonRows({ n = 4 }: { n?: number }) {
   return (
     <div>
       {Array.from({ length: n }, (_, i) => (
-        <div key={i} className="flex min-h-[40px] items-center gap-3 py-1">
+        <div key={i} className="flex min-h-[52px] lg:min-h-[40px] items-center gap-3 py-1">
           <span className="skeleton h-5 w-5 shrink-0 rounded-full" />
           <Bar w={`${[62, 48, 70, 40, 56, 66][i % 6]}%`} h={11} />
           <Bar w={56} h={10} className="ms-auto hidden sm:block" />
@@ -39,9 +39,9 @@ export function SkeletonCard({ rows = 3, className = "", title = true }: { rows?
   );
 }
 
-const QuickAddBar = () => <span className="skeleton mb-6 block h-[46px] w-full rounded-xl" />;
+const QuickAddBar = () => <span className="skeleton mb-6 block h-[58px] lg:h-[46px] w-full rounded-xl" />;
 
-export function SkeletonPage({ kind = "generic" }: { kind?: "generic" | "dashboard" | "today" | "tasks" | "habits" | "goals" }) {
+export function SkeletonPage({ kind }: { kind: "connect" | "docs" | "log" | "metrics" | "notifications" | "projects" | "review" | "settings" | "tasks/[id]" | "projects/[id]" | "docs/[id]" | "docs/new" | "dashboard" | "today" | "tasks" | "habits" | "goals" }) {
   return (
     <div aria-busy="true" aria-label="Loading" className="sk">
       {kind === "dashboard" && (
@@ -88,10 +88,40 @@ export function SkeletonPage({ kind = "generic" }: { kind?: "generic" | "dashboa
           <div className="grid gap-4 lg:grid-cols-2">{[0, 1, 2, 3].map((i) => <span key={i} className="skeleton block h-[200px] rounded-2xl" />)}</div>
         </>
       )}
-      {kind === "generic" && (
+      {["projects", "docs", "metrics", "log"].includes(kind) && (
         <>
-          <SkeletonHeader />
-          <div className="space-y-4"><SkeletonCard rows={3} /><SkeletonCard rows={4} /></div>
+          <SkeletonHeader sub={kind === "projects" || kind === "docs"} action={kind === "docs"} />
+          {kind !== "docs" && <QuickAddBar />}
+          <div className={`grid gap-4 ${kind === "log" ? "" : kind === "metrics" ? "lg:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
+            {[0, 1, 2].map(i => <div key={i} className="card space-y-4">
+              <Bar w="58%" h={18} /><Bar w="85%" /><Bar w="40%" />
+              {kind === "metrics" && <Bar h={100} />}
+            </div>)}
+          </div>
+        </>
+      )}
+      {["settings", "notifications", "review", "connect"].includes(kind) && (
+        <>
+          <SkeletonHeader sub={false} action={kind === "review"} />
+          <div className={`grid gap-4 ${kind === "notifications" ? "lg:grid-cols-[1fr_340px]" : "lg:grid-cols-2"}`}>
+            {[0, 1].map(i => <div className="card space-y-4" key={i}>
+              <Bar w="35%" h={18} />
+              {Array.from({ length: kind === "connect" ? 3 : 5 }, (_, j) => <Bar key={j} h={36} />)}
+            </div>)}
+          </div>
+        </>
+      )}
+      {kind === "projects/[id]" && (
+        <>
+          <SkeletonHeader action />
+          <QuickAddBar />
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{[0,1,2,3].map(i => <SkeletonCard key={i} />)}</div>
+        </>
+      )}
+      {["docs/new", "docs/[id]", "tasks/[id]"].includes(kind) && (
+        <>
+          <Bar w={110} h={24} className="mb-4" />
+          <div className="card space-y-4"><Bar w="60%" h={32} /><Bar h={44} /><Bar h={380} /></div>
         </>
       )}
     </div>

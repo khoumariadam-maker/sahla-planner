@@ -11,7 +11,6 @@ import { HabitToggle, StreakBadge, type HabitView } from "@/components/habits";
 import { FocusTimer } from "@/components/timer";
 import { BalanceBar } from "@/components/balance";
 import { ProgressLine } from "@/components/progress";
-import { Reveal } from "@/components/reveal";
 
 export default async function TodayPage() {
   await requireAuth();
@@ -45,17 +44,17 @@ export default async function TodayPage() {
       <ProgressLine percent={pct} className="mb-6" />
 
       <div className="mb-6">
-        <QuickAdd projects={projects.map((p) => ({ id: p.id, name: p.name, areaId: p.areaId }))} areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} areaId={areaId} defaultDue="today" autoFocus />
+        <QuickAdd projects={projects.map((p) => ({ id: p.id, name: p.name, areaId: p.areaId }))} areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} areaId={areaId} defaultDue="today" />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           {groups.length ? groups.map((g) => (
-            <Reveal as="section" key={g.area.id} className="card pb-3">
+            <section key={g.area.id} className="card pb-3">
               <SectionHeader className="mb-1" count={g.tasks.length}
                 title={g.area.name} />
               <TaskList tasks={g.tasks} projects={lk.projects} areas={lk.areas} showArea={false} back="/today" />
-            </Reveal>
+            </section>
           )) : (
             <div className="card">
               <Empty>Nothing due today</Empty>
@@ -63,10 +62,10 @@ export default async function TodayPage() {
           )}
 
           {v.upcoming.length > 0 && (
-            <Reveal as="section" className="card pb-3">
+            <section className="card pb-3">
               <SectionHeader title="Next 3 days" count={v.upcoming.length} className="mb-1" />
               <TaskList tasks={v.upcoming} projects={lk.projects} areas={lk.areas} showArea={areaId === "all"} back="/today" />
-            </Reveal>
+            </section>
           )}
 
           {v.doneToday.length > 0 && (
@@ -81,7 +80,7 @@ export default async function TodayPage() {
         </div>
 
         <div className="space-y-4">
-          <Reveal as="section" className="card">
+          <section className="card">
             <SectionHeader title="Habits" href="/habits" />
             {habits.length ? (
               <div className="divide-y divide-line">
@@ -99,15 +98,15 @@ export default async function TodayPage() {
             ) : (
               <Empty><Link href="/habits" className="font-medium text-ink underline decoration-neutral-300 underline-offset-2">Add a habit</Link></Empty>
             )}
-          </Reveal>
-          <Reveal as="section" className="card">
+          </section>
+          <section className="card">
             <SectionHeader title="Focus" className="mb-4" />
             <FocusTimer areas={areas.map((a) => ({ id: a.id, name: a.name, color: a.color }))} tasks={openAll.map((t) => ({ id: t.id, title: t.title, areaId: t.areaId }))} />
-          </Reveal>
-          <Reveal as="section" className="card">
+          </section>
+          <section className="card">
             <SectionHeader title="Week balance" className="mb-2" />
             <BalanceBar b={v.balance} compact />
-          </Reveal>
+          </section>
         </div>
       </div>
     </>

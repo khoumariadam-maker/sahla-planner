@@ -36,8 +36,8 @@ export function GoalForm({ goal, areas, areaId, projects, metricNames, quarter, 
           </button>
         ))}
       </div>
-      <AnimatePresence mode="wait">
-        <motion.div key={kind} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={snap} className="grid gap-2 sm:grid-cols-3">
+      <AnimatePresence mode="popLayout">
+        <motion.div key={kind} layout="position" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={snap} className="grid gap-2 sm:grid-cols-3">
           <p className="text-xs text-muted sm:col-span-3">{kinds.find((x) => x.k === kind)!.hint}</p>
           {kind === "metric" && (
             <>

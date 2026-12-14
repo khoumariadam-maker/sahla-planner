@@ -25,18 +25,12 @@ const config: Config = {
       transitionTimingFunction: { out: EASE },
       transitionDuration: { 160: "160ms", 240: "240ms" },
       keyframes: {
-        "fade-up": { from: { opacity: "0", transform: "translateY(6px)" }, to: { opacity: "1", transform: "none" } },
         "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },
-        "scale-in": { from: { opacity: "0", transform: "scale(.97)" }, to: { opacity: "1", transform: "none" } },
         "grow-x": { from: { transform: "scaleX(0)" }, to: { transform: "scaleX(1)" } },
-        shimmer: { from: { backgroundPosition: "-400px 0" }, to: { backgroundPosition: "400px 0" } },
       },
       animation: {
-        "fade-up": `fade-up .32s ${EASE} both`,
         "fade-in": `fade-in .24s ${EASE} both`,
-        "scale-in": `scale-in .2s ${EASE} both`,
         "grow-x": `grow-x .8s ${EASE} both`,
-        shimmer: "shimmer 1.4s linear infinite",
       },
     },
   },

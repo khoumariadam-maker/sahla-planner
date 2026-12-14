@@ -1,5 +1,5 @@
 import { SkeletonPage } from "@/components/skeletons";
 
 export default function Loading() {
-  return <SkeletonPage kind="generic" />;
+  return <SkeletonPage kind="settings" />;
 }

@@ -72,7 +72,7 @@ export function PhoneCard({ publicKey, devices }: { publicKey: string; devices: 
           {state === "on" ? <BellRing className="h-5 w-5" /> : state === "denied" ? <BellOff className="h-5 w-5" /> : <Smartphone className="h-5 w-5" />}
         </span>
         <div className="min-w-0 flex-1">
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="popLayout" initial={false}>
             <motion.div key={state} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={snap}>
               {state === "loading" && <div className="skeleton h-10 w-full" />}
               {state === "unsupported" && (
@@ -111,7 +111,7 @@ export function PhoneCard({ publicKey, devices }: { publicKey: string; devices: 
           </div>
           <AnimatePresence>
             {msg && (
-              <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={fade}
+              <motion.p layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}
                 className={`overflow-hidden pt-3 text-sm font-medium ${msg.ok ? "text-ink" : "text-brand"}`} role="status">{msg.text}</motion.p>
             )}
           </AnimatePresence>
@@ -198,7 +198,7 @@ export function AndroidPreview({ items, now }: { items: PreviewItem[]; now: stri
         </div>
         <ul className="space-y-1">
           {items.map((n, i) => (
-            <motion.li key={n.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: n.on ? 1 : 0.4, y: 0 }} transition={{ ...snap, delay: 0.05 + i * 0.05 }}
+            <motion.li key={n.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: n.on ? 1 : 0.4, y: 0 }} transition={{ ...snap, delay: i < 6 ? i * 0.025 : 0 }}
               className="rounded-[20px] bg-white px-4 py-3">
               <div className="flex items-center gap-1 text-xs text-neutral-500">
                 <span className="relative flex h-4 w-4 items-center justify-center rounded-full bg-ink text-[8px] font-black text-white">S</span>

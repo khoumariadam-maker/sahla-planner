@@ -6,7 +6,6 @@ import { today } from "@/lib/dates";
 import { AreaSelect, AreaTag, Empty, LineChart, PageHeader } from "@/components/ui";
 import { ConfirmButton, RollingNumber, SubmitButton } from "@/components/client";
 import { addMetricAction, deleteMetricAction } from "@/app/actions";
-import { Reveal } from "@/components/reveal";
 
 const SUGGESTED = ["ad spend $", "bot starts", "buyers", "revenue DA", "study hours", "weight kg", "run km", "sleep h", "pages read"];
 
@@ -39,7 +38,7 @@ export default async function MetricsPage() {
             const diff = prev ? last.value - prev.value : null;
             const a = amap.get(last.areaId);
             return (
-              <Reveal as="section" key={name} className="card">
+              <section key={name} className="card">
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div>
                     <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-muted">{name} {areaId === "all" && <AreaTag area={a} />}</h2>
@@ -70,7 +69,7 @@ export default async function MetricsPage() {
                     ))}
                   </ul>
                 </details>
-              </Reveal>
+              </section>
             );
           })}
         </div>

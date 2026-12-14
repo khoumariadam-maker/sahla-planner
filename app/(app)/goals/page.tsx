@@ -10,7 +10,6 @@ import { AnimatedNumber, GoalStepper, PaceBar, SpringRing } from "@/components/g
 import { GoalForm } from "@/components/forms-client";
 import { deleteGoalAction, setGoalStatusAction } from "@/app/actions";
 import { LABELS } from "@/lib/types";
-import { Reveal } from "@/components/reveal";
 
 export default async function GoalsPage({ searchParams }: { searchParams: { edit?: string; new?: string } }) {
   await requireAuth();
@@ -32,12 +31,12 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
       </PageHeader>
 
       {showForm && (
-        <Reveal as="section" className="card mb-6 animate-scale-in">
+        <section className="card mb-6">
           <h2 className="h2 mb-4">{editing ? "Edit goal" : "New goal"}</h2>
           <GoalForm goal={editing} areas={areas.map((a) => ({ id: a.id, name: a.name }))} areaId={areaId}
             projects={projects.map((p) => ({ id: p.id, name: p.name, areaId: p.areaId }))} metricNames={names} quarter={q} redirect="/goals" />
           {(editing || searchParams.new) && <Link href="/goals" className="mt-3 inline-block text-xs font-medium text-muted hover:text-ink">Cancel</Link>}
-        </Reveal>
+        </section>
       )}
 
       {active.length ? (
@@ -47,7 +46,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
             const color = a?.color ?? "#0A0A0A";
             const reached = g.percent >= 100;
             return (
-              <Reveal as="article" key={g.goal.id} className="card flex flex-col">
+              <article key={g.goal.id} className="card flex flex-col">
                 <div className="flex items-start gap-4">
                   <SpringRing percent={g.percent} color={color} size={76} stroke={6}>
                     <span className="text-sm font-semibold tracking-[-0.02em]"><AnimatedNumber value={g.percent} suffix="%" /></span>
@@ -89,7 +88,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: { edit
                       <button className="icon-btn hover:text-ink" aria-label="Drop" title="Drop this goal"><XCircle className="h-4 w-4" /></button></form>
                   </div>
                 </div>
-              </Reveal>
+              </article>
             );
           })}
         </div>
