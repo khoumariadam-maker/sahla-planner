@@ -88,16 +88,16 @@ export default async function ReviewPage({ searchParams }: { searchParams: { wee
           <div><label className="label" htmlFor="lessons">Lessons</label><textarea id="lessons" name="lessons" rows={4} className="input" placeholder="" dir="auto" /></div>
         </div>
         <div>
-          <p className="label">Top 3 for next week, per area (Sahla first)</p>
+          <p className="label">Next week by area</p>
           <div className="grid gap-3 md:grid-cols-2">
             {areas.map((a) => {
               return (
-                <div key={a.id} className="rounded-xl bg-[#FAFAFA] p-3 ring-1 ring-inset ring-line">
-                  <p className="mb-2 text-sm font-semibold">{a.name}</p>
+                <details key={a.id} className="rounded-xl border border-line p-3">
+                  <summary className="cursor-pointer text-sm font-semibold">{a.name}</summary>
                   <div className="space-y-1">
                     {[1, 2, 3].map((i) => <input key={i} name={`top_${a.id}_${i}`} placeholder={`${i}.`} className="input py-1" dir="auto" />)}
                   </div>
-                </div>
+                </details>
               );
             })}
           </div>

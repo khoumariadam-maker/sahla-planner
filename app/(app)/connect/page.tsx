@@ -1,3 +1,4 @@
+import { CopyChip } from "@/components/notifications";
 import { headers } from "next/headers";
 import { requireAuth } from "@/lib/session";
 import { storageName } from "@/lib/store";
@@ -25,9 +26,11 @@ export default async function ConnectPage() {
           </dl>
         </section>
         <section className="card min-w-0">
-          <h2 className="h2 mb-3">Add to Claude Code</h2>
+          <h2 className="h2 mb-3">Claude Code</h2>
+          <CopyChip text={cmd} label="Copy setup command" />
+          <details className="mt-3"><summary className="cursor-pointer text-sm">Instructions</summary>
           <pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-all rounded-xl bg-mist p-3 font-mono text-xs text-ink ring-1 ring-inset ring-line">{cmd}</pre>
-          <p className="mt-3 text-sm text-muted">Run it once in a terminal, with your token in place of YOUR_MCP_TOKEN.</p>
+          <p className="mt-3 text-sm text-muted">Run it once in a terminal, with your token in place of YOUR_MCP_TOKEN.</p></details>
         </section>
       </div>
     </>

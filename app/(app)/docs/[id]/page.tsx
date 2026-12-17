@@ -17,7 +17,7 @@ export default async function DocPage({ params, searchParams }: { params: { id: 
   const area = areas.find((a) => a.id === doc.areaId);
   return (
     <>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <Link href={project ? `/projects/${project.id}` : "/docs"} className="group inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-ink">
           <ArrowLeft className="h-4 w-4" /> {project ? project.name : "Plans & notes"}
         </Link>
@@ -35,7 +35,7 @@ export default async function DocPage({ params, searchParams }: { params: { id: 
         <article className="card p-6 sm:p-8">
           <div className="mb-2"><AreaTag area={area} /></div>
           <h1 className="h1 mb-1" dir="auto">{doc.title}</h1>
-          <p className="mb-6 text-xs text-muted">Updated {doc.updatedAt.slice(0, 16).replace("T", " ")} · ID <code>{doc.id}</code></p>
+          <p className="mb-6 text-xs text-muted">Updated {doc.updatedAt.slice(0, 16).replace("T", " ")}</p>
           <div className="md" dangerouslySetInnerHTML={{ __html: renderMarkdown(doc.body) }} />
         </article>
       )}

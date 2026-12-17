@@ -19,13 +19,18 @@ export default async function LogPage() {
   return (
     <>
       <PageHeader title="Daily log" area={area} />
-      <form action={addLogAction} className="card mb-8 grid gap-2 p-3 sm:grid-cols-[auto_1fr_auto_auto_auto]">
+      <form action={addLogAction} className="card mb-6 flex flex-wrap items-center gap-2">
         <input type="hidden" name="redirect" value="/log" />
+        <input name="text" required placeholder="What happened today?" className="input min-w-0 flex-1" dir="auto" />
+        <SubmitButton>Add</SubmitButton>
+        <details className="w-full">
+          <summary className="cursor-pointer text-xs font-medium text-muted">Details</summary>
+          <div className="grid gap-2 pt-2 sm:grid-cols-3">
         <input type="date" name="date" defaultValue={today()} className="input" aria-label="Date" />
-        <input name="text" required placeholder="What happened today?" className="input" dir="auto" />
         <AreaSelect areas={areas} defaultValue={areaId} />
         <ProjectSelect projects={projects} />
-        <SubmitButton>Add</SubmitButton>
+          </div>
+        </details>
       </form>
       {days.length ? (
         <div className="relative space-y-8 border-s border-line ps-6">
@@ -41,9 +46,9 @@ export default async function LogPage() {
                     {areaId === "all" && <span>{amap.get(l.areaId)?.name}</span>}
                     {l.projectId && pmap.get(l.projectId) && <span dir="auto">{pmap.get(l.projectId)!.name}</span>}
                     <span className={l.author === "owner" ? "" : "font-medium text-neutral-700"}>{LABELS[l.author]}</span>
-                    <form action={deleteLogAction} className="opacity-0 transition-opacity duration-160 focus-within:opacity-100 group-hover:opacity-100">
+                    <form action={deleteLogAction} className="shrink-0">
                       <input type="hidden" name="id" value={l.id} />
-                      <ConfirmButton message="Delete this entry?" className="rounded-md p-1 text-muted hover:bg-mist hover:text-ink"><X className="h-3.5 w-3.5" /></ConfirmButton>
+                      <ConfirmButton message="Delete this entry?" className="icon-btn"><X className="h-4 w-4" /><span className="sr-only">Delete entry</span></ConfirmButton>
                     </form>
                     </span>
                   </li>

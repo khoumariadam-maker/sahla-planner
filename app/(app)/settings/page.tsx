@@ -70,8 +70,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: { a
             })}
           </ul>
 
+          <details open={!!editing}><summary className="btn-ghost mt-4 w-fit cursor-pointer">{editing ? "Edit area" : "New area"}</summary>
           <form action={saveAreaAction} className="mt-4 space-y-3 rounded-xl bg-[#FAFAFA] p-4 ring-1 ring-inset ring-line" key={editing?.id ?? "new"}>
-            <h3 className="flex items-center gap-1 text-sm font-semibold">{editing ? `Edit “${editing.name}”` : <><Plus className="h-4 w-4" /> New area</>}</h3>
             {editing && <input type="hidden" name="id" value={editing.id} />}
             {editing && <input type="hidden" name="hidden" value={editing.hidden ? "1" : "0"} />}
             <input name="name" required defaultValue={editing?.name} placeholder="Area name" className="input" />
@@ -79,7 +79,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: { a
               <SubmitButton>{editing ? "Save area" : "Add area"}</SubmitButton>
               {editing && <a href="/settings" className="btn-ghost">Cancel</a>}
             </div>
-          </form>
+          </form></details>
         </section>
       </div>
     </>

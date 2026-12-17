@@ -19,14 +19,19 @@ export default async function MetricsPage() {
   return (
     <>
       <PageHeader title="Metrics" area={area} />
-      <form action={addMetricAction} className="card mb-6 grid gap-2 p-3 sm:grid-cols-[auto_1fr_120px_1fr_auto_auto]">
+      <form action={addMetricAction} className="card mb-6 flex flex-wrap items-center gap-2">
         <input type="hidden" name="redirect" value="/metrics" />
+        <input name="name" required list="metric-names" placeholder="Metric" className="input min-w-0 flex-1" />
+        <input name="value" required inputMode="decimal" placeholder="Value" className="input w-20" />
+        <SubmitButton>Add</SubmitButton>
+        <details className="w-full">
+          <summary className="cursor-pointer text-xs font-medium text-muted">Details</summary>
+          <div className="grid gap-2 pt-2 sm:grid-cols-3">
         <input type="date" name="date" defaultValue={today()} className="input" aria-label="Date" />
-        <input name="name" required list="metric-names" placeholder="Metric" className="input" />
-        <input name="value" required inputMode="decimal" placeholder="Value" className="input" />
         <input name="note" placeholder="Note" className="input" dir="auto" />
         <AreaSelect areas={areas} defaultValue={areaId} />
-        <SubmitButton>Add</SubmitButton>
+          </div>
+        </details>
         <datalist id="metric-names">{Array.from(new Set([...allNames, ...SUGGESTED])).map((n) => <option key={n} value={n} />)}</datalist>
       </form>
       {names.length ? (
@@ -61,9 +66,9 @@ export default async function MetricsPage() {
                         <span className="w-24 tabular-nums text-muted">{m.date}</span>
                         <span className="w-20 font-semibold tabular-nums">{m.value}</span>
                         <span className="flex-1 truncate text-muted" dir="auto">{m.note}</span>
-                        <form action={deleteMetricAction} className="opacity-0 transition-opacity duration-160 focus-within:opacity-100 group-hover:opacity-100">
+                        <form action={deleteMetricAction} className="shrink-0">
                           <input type="hidden" name="id" value={m.id} />
-                          <ConfirmButton message="Delete this entry?" className="rounded-md p-1 text-muted hover:text-muted"><X className="h-3.5 w-3.5" /></ConfirmButton>
+                          <ConfirmButton message="Delete this entry?" className="icon-btn"><X className="h-4 w-4" /><span className="sr-only">Delete entry</span></ConfirmButton>
                         </form>
                       </li>
                     ))}

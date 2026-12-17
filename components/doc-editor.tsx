@@ -12,7 +12,14 @@ type View = "write" | "split" | "preview";
 /** Markdown editor with live preview and Ctrl/Cmd+S to save. */
 export function DocEditor({ doc, projects, projectId, areas, areaId }: { doc?: Doc; projects: { id: string; name: string }[]; projectId?: string | null; areas: { id: string; name: string }[]; areaId?: string }) {
   const [body, setBody] = useState(doc?.body ?? "");
-  const [view, setView] = useState<View>("split");
+  const [view, setView] = useState<View>("write");
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const chooseView = () => setView(v => v === "preview" ? v : media.matches ? "split" : "write");
+    chooseView();
+    media.addEventListener("change", chooseView);
+    return () => media.removeEventListener("change", chooseView);
+  }, []);
   const form = useRef<HTMLFormElement>(null);
   const html = useMemo(() => renderMarkdown(body), [body]);
 
@@ -35,10 +42,10 @@ export function DocEditor({ doc, projects, projectId, areas, areaId }: { doc?: D
       {doc && <input type="hidden" name="id" value={doc.id} />}
       <input name="title" defaultValue={doc?.title} required placeholder="Title" className="input border-0 px-0 text-xl font-bold tracking-[-0.02em] shadow-none focus:shadow-none" dir="auto" />
       <div className="flex flex-wrap items-center gap-2">
-        <select name="areaId" defaultValue={doc?.areaId ?? (areaId && areaId !== "all" ? areaId : areas[0]?.id)} className="input w-auto" aria-label="Area">
+        <select name="areaId" defaultValue={doc?.areaId ?? (areaId && areaId !== "all" ? areaId : areas[0]?.id)} className="input w-auto max-w-full" aria-label="Area">
           {areas.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
         </select>
-        <select name="projectId" defaultValue={doc?.projectId ?? projectId ?? ""} className="input w-auto">
+        <select name="projectId" defaultValue={doc?.projectId ?? projectId ?? ""} className="input w-auto max-w-full">
           <option value="">No project</option>
           {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
@@ -71,7 +78,7 @@ export function DocEditor({ doc, projects, projectId, areas, areaId }: { doc?: D
       </div>
       <div className="flex items-center gap-3">
         <SubmitButton>Save</SubmitButton>
-        <span className="text-xs text-muted"><span className="kbd">Ctrl</span> + <span className="kbd">S</span></span>
+        <span className="hidden text-xs text-muted lg:inline"><span className="kbd">Ctrl</span> + <span className="kbd">S</span></span>
       </div>
     </form>
   );

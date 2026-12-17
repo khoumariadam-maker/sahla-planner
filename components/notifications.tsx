@@ -191,15 +191,15 @@ export type PreviewItem = { key: string; title: string; body: string; actions?: 
 export function AndroidPreview({ items, now }: { items: PreviewItem[]; now: string }) {
   return (
     <div className="lg:sticky lg:top-8">
-      <p className="label mb-2 px-1">Preview</p>
-      <div className="rounded-[28px] bg-[#EDEDED] p-2">
+
+      <div className="rounded-2xl bg-[#EDEDED] p-2">
         <div className="mb-2 flex items-center justify-between px-3 pt-1 text-xs font-medium text-neutral-500">
           <span>Notifications</span><span className="tabular-nums">{now}</span>
         </div>
         <ul className="space-y-1">
           {items.map((n, i) => (
             <motion.li key={n.key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: n.on ? 1 : 0.4, y: 0 }} transition={{ ...snap, delay: i < 6 ? i * 0.025 : 0 }}
-              className="rounded-[20px] bg-white px-4 py-3">
+              className="rounded-2xl bg-white px-4 py-3">
               <div className="flex items-center gap-1 text-xs text-neutral-500">
                 <span className="relative flex h-4 w-4 items-center justify-center rounded-full bg-ink text-[8px] font-black text-white">S</span>
                 Sahla Planner <span className="text-neutral-300">·</span> {n.when}{!n.on && <span className="ms-auto text-neutral-400">off</span>}

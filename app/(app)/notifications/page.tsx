@@ -93,17 +93,17 @@ export default async function NotificationsPage() {
 
           {devices.length > 0 && (
             <section className="card">
-              <SectionHeader title="Phones" count={devices.length} className="mb-1" />
+              <details><summary className="h2 cursor-pointer">Phones ({devices.length})</summary>
               <ul className="divide-y divide-line">
                 {devices.map((d) => (
                   <DeviceRow key={d.id} id={d.id} label={d.label} added={fmtDay(localDay(d.createdAt), { day: "numeric", month: "short" })}
                     lastOk={d.lastOk ? ago(d.lastOk) : ""} />
                 ))}
-              </ul>
+              </ul></details>
             </section>
           )}
         </div>
-        <AndroidPreview items={items} now={nowHHMM()} />
+        <details className="card h-fit"><summary className="h2 cursor-pointer">Preview</summary><AndroidPreview items={items} now={nowHHMM()} /></details>
       </div>
     </>
   );
