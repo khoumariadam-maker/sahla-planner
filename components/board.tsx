@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import { useTaskOrigin } from "./task-motion";
 import { anchorSheet } from "./sheet";
 import Link from "next/link";
 import { LayoutGroup, motion } from "framer-motion";
@@ -11,7 +12,6 @@ import { Check3 } from "./task-list";
 import { relDay, today } from "@/lib/dates";
 import { LABELS, TASK_STATUSES, type Task, type TaskStatus } from "@/lib/types";
 import { smooth } from "@/lib/motion";
-
 
 /** Kanban board: drag & drop (desktop), status menu (phone). Cards fly to their new column (shared layout). */
 export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task[]; back: string; color?: string }) {
@@ -65,7 +65,7 @@ export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task
                       transition={smooth}
                       className="group cursor-grab rounded-xl border border-line bg-paper p-3 shadow-soft hover:border-neutral-300 active:cursor-grabbing"
                     >
-                      <div
+                      <TaskSurface title={t.title}
                         draggable
                         onDragStart={(e) => { e.dataTransfer.setData("text/plain", t.id); e.dataTransfer.effectAllowed = "move"; setDrag(t.id); }}
                         onDragEnd={() => { setDrag(null); setOver(null); }}
@@ -83,12 +83,11 @@ export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task
                             {TASK_STATUSES.map((x) => <option key={x} value={x}>{LABELS[x]}</option>)}
                           </select>
 
-
                           {t.due && (
                             <span className={`tabular-nums ${t.status !== "done" && t.due < t0 ? "font-semibold text-brand" : t.due === t0 ? "font-semibold text-ink" : ""}`}>{relDay(t.due)}</span>
                           )}
                         </div>
-                      </div>
+                      </TaskSurface>
                     </motion.article>
                   ))}
                 {!col.length && <p className="rounded-xl border border-dashed border-neutral-200 py-6 text-center text-xs text-neutral-400">Drop tasks here</p>}
@@ -99,4 +98,9 @@ export function Board({ tasks: initial, back, color = "#0A0A0A" }: { tasks: Task
       </div>
     </LayoutGroup>
   );
+}
+
+function TaskSurface({ title, ...props }: React.ComponentPropsWithoutRef<"div"> & { title: string }) {
+  const origin = useTaskOrigin(title);
+  return <div ref={origin} {...props} />;
 }

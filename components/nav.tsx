@@ -116,10 +116,10 @@ export function SideNav({ openTasks }: { openTasks: number }) {
                 <Link key={n.href} href={n.href} onClick={go(n.href)} aria-current={on ? "page" : undefined}
                   className={`group relative flex items-center gap-2 rounded-lg px-2 py-[7px] text-xs ${on ? "" : "hover:bg-black/[.035]"}`}>
                   {on && <Tab id="nav-tab" />}
-                  <n.icon className={`relative h-4 w-4 ${on ? "text-ink" : "text-neutral-400 group-hover:text-neutral-600"}`} strokeWidth={on ? 2.2 : 2} />
+                  <n.icon className={`relative h-4 w-4 ${on ? "text-ink" : "text-neutral-500 group-hover:text-neutral-600"}`} strokeWidth={on ? 2.2 : 2} />
                   <span className={`relative flex-1 ${on ? "font-semibold text-ink" : "font-medium text-neutral-600 group-hover:text-ink"}`}>{n.label}</span>
                   {n.href === "/tasks" && openTasks > 0 && (
-                    <span className="relative text-xs font-medium tabular-nums text-neutral-400">{openTasks}</span>
+                    <span className="relative text-xs font-medium tabular-nums text-neutral-500">{openTasks}</span>
                   )}
                 </Link>
               );
@@ -150,18 +150,18 @@ export function MobileNav() {
               className="relative flex flex-1 flex-col items-center gap-1 py-2 text-xs font-semibold">
               <span className="relative rounded-full px-4 py-1">
                 {on && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-black/[.07]" transition={snap} />}
-                <n.icon className={`relative h-[19px] w-[19px] ${on ? "text-ink" : "text-neutral-400"}`} strokeWidth={on ? 2.3 : 2} />
+                <n.icon className={`relative h-[19px] w-[19px] ${on ? "text-ink" : "text-neutral-500"}`} strokeWidth={on ? 2.3 : 2} />
               </span>
-              <span className={`${on ? "text-ink" : "text-neutral-400"}`}>{n.label}</span>
+              <span className={`${on ? "text-ink" : "text-neutral-500"}`}>{n.label}</span>
             </Link>
           );
         })}
         <button onClick={e => { anchorSheet(e.currentTarget); setOpen(true); }} className="relative flex flex-1 flex-col items-center gap-1 py-2 text-xs font-semibold">
           <span className="relative rounded-full px-4 py-1">
             {moreActive && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-black/[.07]" transition={snap} />}
-            <Ellipsis className={`relative h-[19px] w-[19px] ${moreActive ? "text-ink" : "text-neutral-400"}`} />
+            <Ellipsis className={`relative h-[19px] w-[19px] ${moreActive ? "text-ink" : "text-neutral-500"}`} />
           </span>
-          <span className={moreActive ? "text-ink" : "text-neutral-400"}>More</span>
+          <span className={moreActive ? "text-ink" : "text-neutral-500"}>More</span>
         </button>
       </nav>
       <AnimatePresence>

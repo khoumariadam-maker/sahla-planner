@@ -1,7 +1,7 @@
 import { ProgressRing } from "./progress";
 import Link from "next/link";
 import { ArrowRight, type LucideIcon } from "lucide-react";
-import { LABELS, type Area, type Project } from "@/lib/types";
+import { type Area, type Project } from "@/lib/types";
 import { relDay, today } from "@/lib/dates";
 import type { Lookup } from "./task-list";
 
@@ -50,10 +50,9 @@ export function Ring({ label, ...props }: React.ComponentProps<typeof ProgressRi
   return <ProgressRing {...props}>{label}</ProgressRing>;
 }
 
-/** 14-day bars: done (black, today red) and added (grey). Hover shows the numbers. */
+/** Task activity. Tap or focus a day to read both values. */
 export function ActivityBars({ data }: { data: { date: string; done: number; created: number }[] }) {
   const max = Math.max(1, ...data.map((d) => Math.max(d.done, d.created)));
-  const t = today();
   return (
     <div>
       <div className="flex h-28 items-end gap-1">

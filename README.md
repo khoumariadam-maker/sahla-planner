@@ -1,7 +1,7 @@
 # Sahla Planner
 
 A life planner with **Sahla first**: every task, project, note, habit, goal and metric belongs to an **area**
-(Sahla, Studies, Work, Sport & health, Personal: rename, recolour, reorder or add your own). Built-in **MCP endpoint**
+(Sahla, Studies, Work, Sport & health, Personal: rename, reorder or add your own). Built-in **MCP endpoint**
 so Claude Code can read and update it, and **phone notifications** (morning brief, task reminders, focus timer, evening check-in, habit nudge).
 
 Next.js 14 (App Router) · Tailwind · Framer Motion · Upstash Redis (REST, no SDK) · Vercel · installable on phones (PWA).
@@ -10,8 +10,8 @@ Next.js 14 (App Router) · Tailwind · Framer Motion · Upstash Redis (REST, no 
 
 - **Areas:** switch area in the sidebar (or the chips on a phone); every page filters to it. Sahla is always first.
 - **Today:** everything due or in progress today, grouped by area (Sahla on top), habits, focus timer, week balance.
-- **Dashboard:** day streak, week ring, animated stats, **time balance vs your Sahla target**, Focus + Next up,
-  habits, goals, 14-day activity, status donut, project rings, log timeline, metric trends.
+- **Dashboard:** daily progress, weekly statistics, **time balance vs your Sahla target**, Focus + Next up,
+  habits, goals, 14-day activity, project rings, log timeline, metric trends.
 - **Smart quick-add:** `Revise chapter 3 in:studies !high fri every:mon,thu` · `#project` `in:area` `!high/!med/!low`
   `@me/@claude/@codex/@ag/@dev` `today/tomorrow/mon…sun/+3d/+2w/2026-12-10/10/12` `every:day|week|month|mon,wed,fri`
   `14:30` / `14h30` (phone reminder).
@@ -30,7 +30,7 @@ Next.js 14 (App Router) · Tailwind · Framer Motion · Upstash Redis (REST, no 
   which also shows a live preview.
 - **Settings:** your name, **Sahla target %** (slider), timer lengths, week start (Sunday default), areas manager.
 - **Also:** command palette (`Ctrl/⌘ K`, `/`, `N`, `G` then `Y/D/T/P/N/H/G/R/L/M/S`), drag-and-drop board,
-  markdown notes with live preview (`Ctrl/⌘ S`), log timeline, metric charts, page transitions, reduced-motion support.
+  markdown notes with live preview (`Ctrl/⌘ S`), log timeline, metric charts, page transitions, reduced-motion support. Opening a task from a list shows a draggable drawer. Direct links still open the full editor.
 
 ## Deploy (one time, about 15 minutes)
 

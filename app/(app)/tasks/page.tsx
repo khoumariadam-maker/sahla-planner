@@ -56,14 +56,14 @@ export default async function TasksPage({ searchParams }: { searchParams: Record
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
             <input name="q" defaultValue={q} placeholder="Search" className="input py-[7px] pl-9" type="search" />
           </div>
-          <details className="relative" >
+          <details className="relative">
             <summary className="btn-ghost cursor-pointer">Filters{assignee || project ? " · On" : ""}</summary>
             <div className="absolute right-0 z-20 mt-2 grid w-56 gap-2 rounded-2xl border border-line bg-paper p-3">
-          <AutoSelect name="assignee" defaultValue={assignee ?? ""} className="input w-auto py-[7px]" aria-label="Assignee">
+          <AutoSelect name="assignee" defaultValue={assignee ?? ""} className="input min-w-0 py-2" aria-label="Assignee">
             <option value="">Anyone</option>
             {ASSIGNEES.map((a) => <option key={a} value={a}>{LABELS[a]}</option>)}
           </AutoSelect>
-          <AutoSelect name="project" defaultValue={project ?? ""} className="input w-auto py-[7px]" aria-label="Project">
+          <AutoSelect name="project" defaultValue={project ?? ""} className="input min-w-0 py-2" aria-label="Project">
             <option value="">All projects</option>
             <option value="none">No project</option>
             {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}

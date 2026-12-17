@@ -5,10 +5,10 @@ import { useLayoutEffect, useRef } from "react";
 import { smooth, fade } from "@/lib/motion";
 
 // Only rows created by the current composer may travel. Filtering never replays an entrance.
-const origins = new Map<string, { title: string; top: number; time: number }>();
+const origins = new Map<string, { title: string; top: number }>();
 export function rememberComposer(title: string, form: HTMLElement | null) {
   const id = crypto.randomUUID();
-  if (form) origins.set(id, { title, top: form.getBoundingClientRect().top, time: performance.now() });
+  if (form) origins.set(id, { title, top: form.getBoundingClientRect().top });
   const forget = () => { origins.delete(id); };
   window.setTimeout(forget, 15000);
   return forget;

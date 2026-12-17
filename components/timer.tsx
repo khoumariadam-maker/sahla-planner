@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Coffee, Pause, Play, RotateCcw, Square, Target, Timer as TimerIcon } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { ProgressRing } from "./progress";
 import { RollingNumber } from "./client";
 import Link from "next/link";
@@ -109,7 +110,8 @@ export function FocusTimer({ areas, tasks }: { areas: Opt[]; tasks: TaskOpt[] })
 export function MiniTimer({ areas }: { areas: Opt[] }) {
   const { s, left, running, pause, start } = useTimer();
 
-  const show = running || (s.finished && !s.saved);
+  const path = usePathname();
+  const show = path !== "/today" && path !== "/" && (running || (s.finished && !s.saved));
   return (
     <AnimatePresence>
       {show && (

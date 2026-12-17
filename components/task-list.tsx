@@ -49,7 +49,6 @@ export function Check3({ checked, onToggle, color = "#0A0A0A", size = 20, disabl
   );
 }
 
-
 function Row({ task, projects, areas, showArea, back }: { task: Task; projects: Lookup; areas: Lookup; showArea: boolean; back: string; }) {
   const [done, setDone] = useState(task.status === "done");
   const [, start] = useTransition();
@@ -85,11 +84,10 @@ function Row({ task, projects, areas, showArea, back }: { task: Task; projects: 
   const late = !done && !!task.due && task.due < t0;
   const isToday = !done && task.due === t0;
   return (
-    <div ref={origin} className="group relative -mx-2 flex min-h-[40px] items-center gap-3 rounded-lg px-2 py-1 hover:bg-mist/70">
+    <div ref={origin} className="group relative -mx-2 flex min-h-[40px] items-center gap-2 sm:gap-3 rounded-lg px-2 py-1 hover:bg-mist/70">
       <Check3 checked={done} status={task.status} color={area?.color ?? "#0A0A0A"} onToggle={() => change(!done)} />
       <Link data-task="" scroll={false} onClick={e => anchorSheet(e.currentTarget)} href={`/tasks/${task.id}?back=${encodeURIComponent(back)}`} className="min-w-0 flex-1 rounded-sm" dir="auto">
         <span className={`relative inline-block max-w-full truncate align-middle text-sm ${done ? "text-neutral-400" : "text-ink"}`}>
-
           {task.title}
           <motion.span className="absolute inset-x-0 top-1/2 h-px origin-left bg-neutral-400" initial={false}
             animate={{ scaleX: done ? 1 : 0 }} transition={snap} />
@@ -100,7 +98,6 @@ function Row({ task, projects, areas, showArea, back }: { task: Task; projects: 
       {task.due && (
         <span className={`min-w-[68px] shrink-0 whitespace-nowrap text-right text-xs tabular-nums ${late ? "font-semibold text-brand" : isToday ? "font-semibold text-ink" : "text-muted"}`} title={task.due}>
           {relDay(task.due)}
-
         </span>
       )}
     </div>
@@ -122,7 +119,7 @@ export function TaskList({
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -16 }}
             transition={{ ...smooth, opacity: fade }}
-            className="overflow-hidden px-2 -mx-2"
+            className="px-2 -mx-2"
           >
             <Row task={t} projects={projects} areas={areas} showArea={showArea} back={back} />
           </motion.div>

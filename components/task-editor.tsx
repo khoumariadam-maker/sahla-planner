@@ -16,7 +16,6 @@ export async function TaskEditor({ params, searchParams, compact }: TaskPageProp
   if (!task) notFound();
   const back = searchParams.back?.startsWith("/") && !searchParams.back.startsWith("//") ? searchParams.back : "/tasks";
 
-
   return (
     <>
       {!compact && <Link href={back} className="group mb-4 inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-ink">

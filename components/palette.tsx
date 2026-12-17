@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { quickAddAction } from "@/app/actions";
 import { toast } from "./toast";
-import { fade, snap } from "@/lib/motion";
+import { fade } from "@/lib/motion";
 import { Spinner } from "./client";
 
 type Item = { kind: string; label: string; hint?: string; href?: string; icon: typeof Search; run?: () => void };
@@ -115,9 +115,9 @@ export function CommandPalette({
     {open && (
     <motion.div key="palette" className="fixed inset-0 z-50 flex items-start justify-center bg-ink/20 px-4 pt-[12vh]"
       onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: fade }} transition={snap}>
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
       <motion.div className="w-full max-w-xl overflow-hidden rounded-2xl bg-paper shadow-pop"
-        initial={{ opacity: 0, scale: 0.98, y: -4 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98, transition: fade }} transition={snap}>
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
         <div className="flex items-center gap-3 border-b border-line px-4">
           <Search className="h-4 w-4 text-muted" />
           <input

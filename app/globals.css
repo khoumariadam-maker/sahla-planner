@@ -142,6 +142,9 @@ html[data-sheet="1"] .toast-host {
   }
   label:has(input.sr-only) { justify-content: center; }
   .md a { min-height: auto; }
+  input[type="range"], button + input[type="time"], select { min-height: 44px; }
+  [role="dialog"] button { min-width: 44px; min-height: 44px; }
+
 }
 @media (prefers-reduced-motion: no-preference) {
   :where(button, .btn, .btn-ghost, summary, [role="button"]):active:not(:disabled) {
@@ -185,3 +188,18 @@ html[data-sheet="1"] .toast-host {
 .tg-html b { @apply font-bold; }
 .tg-html i { @apply text-neutral-600; }
 .tg-html code { @apply rounded bg-mist px-1 font-mono text-xs; }
+
+summary:not(.btn):not(.btn-ghost):not(.icon-btn) { display: flex; align-items: center; }
+summary { gap: 8px; }
+summary:not(.btn):not(.btn-ghost):not(.icon-btn)::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-bottom: 1.5px solid;
+    border-right: 1.5px solid;
+    transform: rotate(45deg);
+    margin-inline-start: auto;
+    margin-inline-end: 4px;
+  }
+details[open] > summary:not(.btn):not(.btn-ghost):not(.icon-btn)::after { transform: rotate(225deg); }
+summary:not(.btn):not(.btn-ghost):not(.icon-btn):has(svg)::after { display: none; }

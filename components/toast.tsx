@@ -34,8 +34,8 @@ export function ToastHost() {
       <AnimatePresence initial={false}>
         {items.map((t) => (
           <motion.div key={t.id} layout
-            initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.96, transition: fade }}
-            transition={smooth}
+            initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ ...smooth, opacity: fade }}
             drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.6}
             onDragEnd={(_, i) => { if (Math.abs(i.offset.x) > 80) drop(t.id); }}
             className="pointer-events-auto flex min-h-[44px] max-w-[min(92vw,420px)] cursor-grab items-center gap-3 rounded-xl bg-ink py-2 pl-3 pr-2 text-sm text-white shadow-pop active:cursor-grabbing">

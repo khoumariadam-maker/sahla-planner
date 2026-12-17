@@ -18,14 +18,14 @@ export function ConfirmButton({ message, className, children }: { message: strin
   );
 }
 
-/** Small spinner that takes the text colour. */
+/** Static pending indicator. */
 export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
   return (
     <span className={`${className} inline-flex items-center justify-center`} aria-hidden>…</span>
   );
 }
 
-/** Submit button: while saving, the label fades out and a spinner takes its place (the button keeps its size). */
+/** Submit button: while saving, the label fades out and the pending indicator takes its place (the button keeps its size). */
 export function SubmitButton({ className = "btn", children }: { className?: string; children: React.ReactNode }) {
   const { pending } = useFormStatus();
   return (

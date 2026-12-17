@@ -37,7 +37,7 @@ export default async function ProjectsPage() {
                   </h2>
                 )}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {g.items.map(({ project: p, total, done, open, percent }) => {
+                  {g.items.map(({ project: p, done, open, percent }) => {
 
                     return (
                       <Link key={p.id} href={`/projects/${p.id}`}

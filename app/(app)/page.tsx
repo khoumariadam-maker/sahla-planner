@@ -15,7 +15,6 @@ import { HabitToggle, type HabitView } from "@/components/habits";
 import { BalanceBar } from "@/components/balance";
 import { addLogAction } from "@/app/actions";
 
-
 export default async function Dashboard() {
   await requireAuth();
   const { id: areaId, area, areas } = await currentArea();
